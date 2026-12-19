@@ -35,7 +35,7 @@
     {#if isPlaceholderImage(item.image)}
       <ProductArt department={item.department} categorySlug={item.categorySlug} />
     {:else}
-      <img src={item.image} alt={item.name} class="h-full w-full bg-parchment object-contain" />
+      <img src={item.image} alt={item.name} class="h-full w-full object-cover object-center" />
     {/if}
   </a>
   <div class="flex min-w-0 flex-1 flex-col gap-1.5">

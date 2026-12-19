@@ -48,16 +48,14 @@
       {#if isPlaceholderImage(imageSrc)}
         <ProductArt {lang} department={product.department} categorySlug={product.categorySlug} />
       {:else}
-        <div class="photo-mat h-full w-full">
-          <img
-            bind:this={imageEl}
-            src={imageSrc}
-            alt={product.name}
-            loading="lazy"
-            fetchpriority="low"
-            class="h-full w-full object-contain p-3 mix-blend-multiply transition duration-500 group-hover:scale-105"
-          />
-        </div>
+        <img
+          bind:this={imageEl}
+          src={imageSrc}
+          alt={product.name}
+          loading="lazy"
+          fetchpriority="low"
+          class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+        />
       {/if}
     </AspectRatio.Root>
     {#if stock === 0}
@@ -95,7 +93,7 @@
       {:else}
         <button
           type="button"
-          class="btn-primary w-full shrink-0 px-4 py-2 {added ? '!bg-ink-950 !text-honey-600' : ''}"
+          class="btn-primary w-full shrink-0 px-4 py-2 {added ? '!bg-ink-950 !text-honey-300' : ''}"
           disabled={!product.variants[0] || product.variants[0].stock <= 0}
           onclick={handleAdd}
           data-testid="add-to-cart"

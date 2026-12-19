@@ -5,7 +5,11 @@ import type { CartItem, CartLine } from "$lib/cart";
 import { localized, type Lang } from "$lib/i18n/messages";
 import * as schema from "$lib/server/db/schema";
 import { ftsNormalizeSqlExpr, normalizeArabic } from "$lib/server/arabic";
-import { fallbackProductImage } from "$lib/product-fallback-image";
+import {
+  fallbackProductImage,
+  isSeedLibraryImage,
+  resolveProductImage,
+} from "$lib/product-fallback-image";
 import { isPlaceholderImage } from "$lib/storefront";
 
 export interface ProductVariantSummary {
@@ -195,16 +199,20 @@ export function withVariants(
       .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
       .map((i) => i.url)
       .filter((url) => !isPlaceholderImage(url));
-    // Products seeded without a photo carry the logo placeholder (or no
-    // gallery row). Substitute the closest real photo at read time so the
-    // live catalog converges without a re-seed; own photos always win.
+    // Seed-library photos were reused across packaging forms (the same
+    // small jar for a 30kg jerrycan, a squeeze bottle and a 500g jar), so
+    // they are re-mapped packaging-first at read time — the live catalog
+    // converges without a re-seed. Admin uploads (/media/…) and external
+    // URLs are the product's own photo: they always win, and seed-library
+    // rows are dropped rather than mixed into a real gallery.
     const fallback = fallbackProductImage({
       name: row.name,
       nameEn: row.nameEn,
       categorySlug: categorySlugByProduct.get(row.id) ?? "",
       department: row.department,
     });
-    const images = gallery.length ? gallery : [fallback];
+    const ownGallery = gallery.filter((url) => !isSeedLibraryImage(url));
+    const images = ownGallery.length ? ownGallery : [fallback];
     return {
       id: row.id,
       name: localized(row.name, row.nameEn, lang),
@@ -221,7 +229,9 @@ export function withVariants(
       variants: variants.map((v) => ({
         ...v,
         name: localized(v.name, v.nameEn, lang),
-        image: isPlaceholderImage(v.image) ? fallback : v.image,
+        // Uploaded variant photo wins; placeholder/seed-library variant
+        // photos resolve to the product's (already packaging-correct) image.
+        image: isPlaceholderImage(v.image) || isSeedLibraryImage(v.image) ? images[0] : v.image,
       })),
       minPrice: minPriceOf(variants, 0),
     };
@@ -527,16 +537,20 @@ export async function getSearchSuggestions(
       categorySlug: categorySlugs.get(row.id) ?? "",
       department:
         row.department === "honey" || row.department === "equipment" ? row.department : "honey",
-      image:
+      // Own uploaded photo wins; a seed-library gallery row is re-mapped
+      // packaging-first instead of showing the reused generic jar.
+      image: resolveProductImage(
         (images.get(row.id) ?? [])
+          .slice()
           .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
-          .find((i) => !isPlaceholderImage(i.url))?.url ??
-        fallbackProductImage({
+          .find((i) => !isPlaceholderImage(i.url) && !isSeedLibraryImage(i.url))?.url,
+        {
           name: row.name,
           nameEn: row.nameEn,
           categorySlug: categorySlugs.get(row.id) ?? "",
           department: row.department,
-        }),
+        },
+      ),
       minPrice: minPriceOf(vs, 0),
     };
   });
@@ -626,14 +640,12 @@ export async function resolveCartItems(
         slug: p.slug,
         categorySlug: categorySlugs.get(p.id) ?? "",
         department: p.department,
-        image: isPlaceholderImage(v.image)
-          ? fallbackProductImage({
-              name: p.name,
-              nameEn: p.nameEn,
-              categorySlug: categorySlugs.get(p.id) ?? "",
-              department: p.department,
-            })
-          : v.image,
+        image: resolveProductImage(v.image, {
+          name: p.name,
+          nameEn: p.nameEn,
+          categorySlug: categorySlugs.get(p.id) ?? "",
+          department: p.department,
+        }),
         price: v.price,
         stock: v.stock,
         quantity: Math.min(line.quantity, v.stock),

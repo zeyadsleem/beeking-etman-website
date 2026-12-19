@@ -109,44 +109,52 @@
   --font-wordmark: "Amiri", "Cairo Variable", serif;
   --font-display-en: "Cairo Variable", "Tajawal", sans-serif;
 
-  --color-paper: #faf4e8;
-  --color-paper-deep: #f0e5cf;
-  --color-parchment: #fffdf6;
+  /* Logo palette (sampled from static/images/logo.png): the عتمان hexagons are
+     a single mustard gold — #d0990b is 44.7% of opaque pixels and the top
+     shades (#cf980b, #d29a0d) are the same hue (~43°) — on transparent/white.
+     Every scale below is that hue: honey-500/amber-500 are the logo color
+     verbatim, cocoa/ink are its warm near-black shades, paper/cream/sand its
+     ivory tints. There is no green in the logo, so the old olive ink is gone
+     (the `olive` token name remains only as a deep-bronze alias). */
+  --color-brand: #d0990b;
+  --color-paper: #fef9ec;
+  --color-paper-deep: #f7ebcf;
+  --color-parchment: #fffdf7;
 
-  --color-cocoa-50: #f7f1e5;
-  --color-cocoa-100: #eee5d5;
-  --color-cocoa-200: #d8cdb9;
-  --color-cocoa-300: #b8ab95;
-  --color-cocoa-400: #938674;
-  --color-cocoa-500: #706656;
-  --color-cocoa-600: #4d4539;
-  --color-cocoa-700: #40392e;
-  --color-cocoa-800: #332e26;
-  --color-cocoa-900: #2a2620;
-  --color-cocoa-950: #1c1914;
+  --color-cocoa-50: #f8f3e7;
+  --color-cocoa-100: #f0e7d5;
+  --color-cocoa-200: #dfd1b4;
+  --color-cocoa-300: #c4b28d;
+  --color-cocoa-400: #a48f65;
+  --color-cocoa-500: #7e6e4e;
+  --color-cocoa-600: #605339;
+  --color-cocoa-700: #493e27;
+  --color-cocoa-800: #372d1b;
+  --color-cocoa-900: #272011;
+  --color-cocoa-950: #19140a;
 
-  --color-honey-50: #fbf6e9;
-  --color-honey-100: #f3e8cb;
-  --color-honey-200: #e7d3a2;
-  --color-honey-300: #d4b678;
-  --color-honey-400: #bf9b52;
-  --color-honey-500: #c08a2d;
-  --color-honey-600: #a8741f;
-  --color-honey-700: #8a5d18;
-  --color-honey-800: #6e4a14;
-  --color-honey-900: #3c2b13;
-  --color-honey-950: #291c0c;
+  --color-honey-50: #fef7e7;
+  --color-honey-100: #fceeca;
+  --color-honey-200: #f7dfa1;
+  --color-honey-300: #f0ca6a;
+  --color-honey-400: #e6ad1c;
+  --color-honey-500: #d0990b;
+  --color-honey-600: #ae8009;
+  --color-honey-700: #8d6707;
+  --color-honey-800: #694d07;
+  --color-honey-900: #473406;
+  --color-honey-950: #291f05;
 
-  --color-olive-50: #f2f3e9;
-  --color-olive-100: #e3e7d0;
-  --color-olive-200: #cbd2ab;
-  --color-olive-300: #abb887;
-  --color-olive-400: #899767;
-  --color-olive-500: #6e7b4e;
-  --color-olive-600: #55623d;
-  --color-olive-700: #465331;
-  --color-olive-800: #39452a;
-  --color-olive-900: #303923;
+  --color-olive-50: #f8f0e2;
+  --color-olive-100: #efe1c8;
+  --color-olive-200: #dec69c;
+  --color-olive-300: #caa668;
+  --color-olive-400: #b0853b;
+  --color-olive-500: #8e6929;
+  --color-olive-600: #71521e;
+  --color-olive-700: #563e15;
+  --color-olive-800: #3e2d0f;
+  --color-olive-900: #2a1e09;
 
   --color-clay-50: #fdf3ef;
   --color-clay-100: #fbe3da;
@@ -159,31 +167,31 @@
   --color-clay-800: #7a2f1d;
   --color-clay-900: #64291b;
 
-  --color-ink-950: #303923;
-  --color-ink-900: #39432a;
-  --color-ink-800: #465331;
+  --color-ink-950: #181307;
+  --color-ink-900: #261f0d;
+  --color-ink-800: #342a14;
 
   /* Rich caramel/amber stops for the brand wordmark and honey accent tone —
      a deeper, glossier gold than the honey scale gives on its own. */
-  --color-amber-300: #e7cf9a;
-  --color-amber-400: #d1ae69;
-  --color-amber-500: #bf9b52;
-  --color-amber-600: #9d7836;
-  --color-amber-700: #70521f;
+  --color-amber-300: #f4d27b;
+  --color-amber-400: #f3c03f;
+  --color-amber-500: #d0990b;
+  --color-amber-600: #a57909;
+  --color-amber-700: #7e5c07;
 
   /* Warm ivory surfaces with a touch more depth than pure paper. */
-  --color-cream: #f4ead6;
-  --color-cream-deep: #eadfc6;
+  --color-cream: #f8edd3;
+  --color-cream-deep: #f0e0b7;
 
   /* Sand: the warm studio ground the catalog photography was shot on. It is
      the storefront's only light family and it does not change between themes
      — a product photo always sits on the same plate, so honey colour reads
      true on a light page and on a dark one. */
-  --color-sand-50: #f7f4ea;
-  --color-sand-100: #efe9db;
-  --color-sand-200: #e0d8c4;
-  --color-sand-300: #c9bfa6;
-  --color-sand-400: #a49a80;
+  --color-sand-50: #f5f0e5;
+  --color-sand-100: #ebe3d1;
+  --color-sand-200: #dbcfb3;
+  --color-sand-300: #c2b38e;
+  --color-sand-400: #a7956c;
 
   /* ---------- shadcn-svelte semantic tokens ----------
      Mapped onto the brand cocoa/honey/clay palette so shadcn-style
@@ -195,8 +203,8 @@
   --card-foreground: var(--color-cocoa-900);
   --popover: var(--color-parchment);
   --popover-foreground: var(--color-cocoa-900);
-  --primary: var(--color-ink-950);
-  --primary-foreground: var(--color-parchment);
+  --primary: var(--color-brand);
+  --primary-foreground: var(--color-ink-950);
   --secondary: var(--color-cocoa-100);
   --secondary-foreground: var(--color-cocoa-900);
   --muted: var(--color-cocoa-100);
@@ -207,19 +215,19 @@
   --destructive-foreground: var(--color-parchment);
   --border: var(--color-cocoa-200);
   --input: var(--color-cocoa-200);
-  --ring: var(--color-honey-600);
+  --ring: var(--color-honey-700);
 
   /* Components override container radius so admin panels read as one
      family: the same soft 2xl radius as the existing .paper-panel. */
   --radius: 1rem;
 
-  --shadow-warm-sm: 0 1px 2px rgb(28 25 20 / 0.06);
-  --shadow-warm: 0 8px 24px -12px rgb(28 25 20 / 0.14);
-  --shadow-warm-lg: 0 20px 48px -20px rgb(28 25 20 / 0.18);
+  --shadow-warm-sm: 0 1px 2px rgb(24 19 7 / 0.06);
+  --shadow-warm: 0 8px 24px -12px rgb(24 19 7 / 0.14);
+  --shadow-warm-lg: 0 20px 48px -20px rgb(24 19 7 / 0.18);
 }
 
-/* ---------- storefront dark theme: deep brown, olive + gold ----------
-   The studio hero's olive-and-gold world is the storefront's whole palette,
+/* ---------- storefront dark theme: logo gold on warm near-black ----------
+   The logo's gold (#d0990b, kept verbatim at honey-500) on shades of its own hue is the storefront's whole palette,
    not a homepage treatment. The scales below re-point the same token names, so
    cocoa-50 becomes the page's darkest ground and cocoa-900 becomes ivory text
    and every component flips without touching its markup. Admin routes never
@@ -227,33 +235,33 @@
 html[data-theme="dark"]:has(.storefront-shell) {
   color-scheme: dark;
 
-  --color-paper: #181209;
-  --color-paper-deep: #100c06;
-  --color-parchment: #221a0f;
+  --color-paper: #151004;
+  --color-paper-deep: #0f0b03;
+  --color-parchment: #241c0a;
 
-  --color-cocoa-50: #1e170d;
-  --color-cocoa-100: #2a2013;
-  --color-cocoa-200: #3a2d1a;
-  --color-cocoa-300: #4d3d24;
-  --color-cocoa-400: #6f5c3d;
-  --color-cocoa-500: #97835f;
-  --color-cocoa-600: #b3a07c;
-  --color-cocoa-700: #cdbb96;
-  --color-cocoa-800: #e3d5b4;
-  --color-cocoa-900: #f2e8d2;
-  --color-cocoa-950: #faf3e2;
+  --color-cocoa-50: #1f180a;
+  --color-cocoa-100: #2c2311;
+  --color-cocoa-200: #40341c;
+  --color-cocoa-300: #5a4a2b;
+  --color-cocoa-400: #857047;
+  --color-cocoa-500: #ac976c;
+  --color-cocoa-600: #c2b18e;
+  --color-cocoa-700: #d7c9ac;
+  --color-cocoa-800: #eadec8;
+  --color-cocoa-900: #f7efde;
+  --color-cocoa-950: #fcf7ed;
 
-  --color-honey-50: #2b2513;
-  --color-honey-100: #332c16;
-  --color-honey-200: #453a1d;
-  --color-honey-300: #6d5c31;
-  --color-honey-400: #9a8148;
-  --color-honey-500: #c2a463;
-  --color-honey-600: #d3b87b;
-  --color-honey-700: #e2cd9d;
-  --color-honey-800: #efe3c6;
-  --color-honey-900: #f6efdd;
-  --color-honey-950: #fbf8ee;
+  --color-honey-50: #2b2108;
+  --color-honey-100: #382b0b;
+  --color-honey-200: #503e11;
+  --color-honey-300: #7c611d;
+  --color-honey-400: #bb8e1b;
+  --color-honey-500: #d0990b;
+  --color-honey-600: #f0b319;
+  --color-honey-700: #f1c555;
+  --color-honey-800: #f4da9a;
+  --color-honey-900: #f8ecce;
+  --color-honey-950: #fbf6e9;
 
   --color-clay-50: #2b1710;
   --color-clay-100: #3a1e15;
@@ -266,23 +274,23 @@ html[data-theme="dark"]:has(.storefront-shell) {
   --color-clay-800: #f3c6b3;
   --color-clay-900: #f8ded3;
 
-  --color-ink-950: #0f0b05;
-  --color-ink-900: #171a11;
-  --color-ink-800: #20231a;
+  --color-ink-950: #100d04;
+  --color-ink-900: #1c1608;
+  --color-ink-800: #2a220e;
 
-  --color-olive-50: #171a11;
-  --color-olive-100: #1f2317;
-  --color-olive-200: #2b3021;
-  --color-olive-300: #3d442c;
-  --color-olive-400: #5c6539;
-  --color-olive-500: #7e894a;
-  --color-olive-600: #a3b062;
-  --color-olive-700: #c2cd8c;
-  --color-olive-800: #d8e0ae;
-  --color-olive-900: #eaf0cd;
+  --color-olive-50: #201709;
+  --color-olive-100: #2a200e;
+  --color-olive-200: #3b2e16;
+  --color-olive-300: #574423;
+  --color-olive-400: #7e6130;
+  --color-olive-500: #ae8132;
+  --color-olive-600: #d19f47;
+  --color-olive-700: #dfb977;
+  --color-olive-800: #ecd3a7;
+  --color-olive-900: #f7e8cf;
 
-  --color-cream: #241b10;
-  --color-cream-deep: #2e2314;
+  --color-cream: #2a220e;
+  --color-cream-deep: #372d15;
 
   /* Warm shadows read as depth on a light page; on the dark comb they have to
      be near-black to register at all. */
@@ -297,13 +305,13 @@ html[data-theme="dark"]:has(.storefront-shell) {
 /* Controls that invert on the dark comb: the gold action, gold focus, and the
    light-on-dark pairs the paper theme got for free. */
 html[data-theme="dark"] .storefront-shell .btn-primary {
-  background-color: var(--color-honey-600);
+  background-color: var(--color-brand);
   color: var(--color-ink-950);
   box-shadow: none;
 }
 
 html[data-theme="dark"] .storefront-shell .btn-primary:hover {
-  background-color: var(--color-honey-700);
+  background-color: var(--color-honey-600);
   box-shadow: var(--shadow-warm);
 }
 
@@ -335,7 +343,7 @@ html[data-theme="dark"] .storefront-shell .brand-wordmark {
 }
 
 html[data-theme="dark"] .storefront-shell .brand-seal {
-  filter: sepia(0.12) saturate(0.88) hue-rotate(-6deg) brightness(1.15);
+  /* logo gold reads on the dark ground as-is */
 }
 
 html {
@@ -431,13 +439,13 @@ html:lang(en) body {
 
   /* The logo's theme filters live in Logo.svelte so every placement shares one treatment. */
   .brand-seal {
-    filter: sepia(0.12) saturate(0.88) hue-rotate(-6deg) brightness(1.04);
+    /* no tint: the seal/logo keeps its sampled #d0990b gold */
   }
 
   /* ---------- buttons ---------- */
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink-950 px-6 py-3 text-sm font-semibold text-parchment shadow-warm-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-warm disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-ink-950 shadow-warm-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-honey-400 hover:shadow-warm disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-outline {
@@ -548,8 +556,8 @@ html:lang(en) body {
 /* ---------- keyboard focus ---------- */
 
 @utility chip-active {
-  border-color: var(--color-honey-600);
-  background-color: var(--color-honey-600);
+  border-color: var(--color-brand);
+  background-color: var(--color-brand);
   color: var(--color-ink-950);
   &:hover {
     border-color: var(--color-honey-700);
@@ -901,7 +909,7 @@ html[lang="ar"] .eyebrow {
   z-index: 100;
   padding: 0.75rem 1.25rem;
   border-radius: 0.75rem;
-  background: var(--color-honey-600);
+  background: var(--color-brand);
   color: var(--color-ink-950);
   transform: translateY(-200%);
 }

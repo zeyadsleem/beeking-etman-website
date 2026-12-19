@@ -3,6 +3,7 @@ import {
   addItem,
   adjustQuantity,
   computeTotals,
+  distinctCartCount,
   FREE_SHIPPING_THRESHOLD,
   itemId,
   lineTotal,
@@ -45,6 +46,31 @@ describe("addItem", () => {
   });
   it("never adds a zero-stock variant", () => {
     expect(addItem([], { ...product, stock: 0 }, 1)).toEqual([]);
+  });
+});
+
+describe("distinctCartCount (header badge)", () => {
+  it("counts 5 of the same product as 1 type", () => {
+    const items = addItem([], { ...product, stock: 10 }, 5);
+    expect(items[0].quantity).toBe(5);
+    expect(distinctCartCount(items)).toBe(1);
+    expect(distinctCartCount([item({ ...product, stock: 10 }, 5)])).toBe(1);
+  });
+  it("counts a second product type as 2", () => {
+    const other = { ...product, variantId: "v2", productId: "p2", name: "عسل برسيم" };
+    const items = addItem(addItem([], { ...product, stock: 10 }, 5), other, 3);
+    expect(distinctCartCount(items)).toBe(2);
+  });
+  it("counts different variants of one product as separate lines", () => {
+    const otherSize = { ...product, variantId: "v2", variantName: "1 ك" };
+    expect(distinctCartCount([item(product, 5), item(otherSize, 1)])).toBe(2);
+  });
+  it("is 0 for an empty cart, while totals stay quantity-based", () => {
+    expect(distinctCartCount([])).toBe(0);
+    const other = { ...product, variantId: "v2", productId: "p2" };
+    const items = [item({ ...product, stock: 10 }, 5), item(other, 1)];
+    expect(distinctCartCount(items)).toBe(2);
+    expect(computeTotals(items).itemCount).toBe(6);
   });
 });
 

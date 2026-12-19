@@ -3,6 +3,7 @@ import {
   addItem,
   adjustQuantity,
   computeTotals,
+  distinctCartCount,
   itemId,
   parseStoredCartItems,
   removeById,
@@ -239,8 +240,9 @@ export function getTotals(): CartTotals {
   return computeTotals(state.items);
 }
 
+/** Header badge count: distinct product lines/types, not total quantity. */
 export function cartCount(): number {
-  return state.items.reduce((n, i) => n + i.quantity, 0);
+  return distinctCartCount(state.items);
 }
 
 /** Check if a specific item is currently syncing to the server. */

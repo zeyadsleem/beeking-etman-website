@@ -83,6 +83,16 @@ export function cartItemPayload(
   };
 }
 
+/**
+ * Number of distinct product lines (types) in the cart — what the header
+ * badge shows. Quantity does not inflate it: 5 of the same variant is 1,
+ * adding a different variant/product makes it 2. Drawer/checkout totals
+ * stay quantity-based via computeTotals().itemCount.
+ */
+export function distinctCartCount(items: CartItem[]): number {
+  return new Set(items.map((item) => item.variantId)).size;
+}
+
 export function lineTotal(item: CartItem): number {
   return item.price * item.quantity;
 }

@@ -58,7 +58,7 @@
     overflow: hidden;
     background:
       radial-gradient(60rem 30rem at 85% -10%, var(--color-honey-100), transparent 65%),
-      radial-gradient(40rem 24rem at 0% 110%, var(--color-olive-100), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 110%, var(--color-honey-200), transparent 60%),
       var(--color-paper);
   }
   .hero-inner {

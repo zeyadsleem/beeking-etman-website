@@ -34,7 +34,7 @@
   <div class="section-heading"><h2 class="headline">{lang === "ar" ? "من الخلية… وإليها" : "From the hive. For the hive."}</h2><a href="/products">{t(lang, "home.allProducts")} <Arrow size={17} /></a></div>
   <div class="category-grid">
     {#each categories as category (category.href)}
-      <a href={category.href} class="category-item"><div><span class="photo-mat block h-full w-full"><img src={`/images/Beeking Etman/${category.image}`} alt="" width="180" height="180" loading="lazy" fetchpriority="low" /></span></div><h3>{lang === "ar" ? category.ar : category.en}</h3></a>
+      <a href={category.href} class="category-item"><div><span class="block h-full w-full"><img src={`/images/Beeking Etman/${category.image}`} alt="" width="180" height="180" loading="lazy" fetchpriority="low" /></span></div><h3>{lang === "ar" ? category.ar : category.en}</h3></a>
     {/each}
   </div>
 </section>
@@ -101,11 +101,10 @@
     text-align: center;
   }
   .category-item > div {
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     border-radius: 1.25rem;
-    background: var(--color-parchment);
+    background: var(--color-cocoa-100);
     border: 1px solid var(--color-cocoa-200);
-    padding: 0.9rem;
     overflow: hidden;
     transition: border-color 0.2s, transform 0.2s;
   }
@@ -113,16 +112,12 @@
     border-color: var(--color-honey-500);
     transform: translateY(-2px);
   }
-  .category-item span {
-    border-radius: 0.75rem;
-    overflow: hidden;
-  }
   .category-item img {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    padding: 0.5rem;
-    mix-blend-mode: multiply;
+    object-fit: cover;
+    object-position: center;
   }
   .category-item h3 {
     font-family: var(--font-display);
@@ -141,7 +136,7 @@
     min-height: 21rem;
     border-radius: 1.5rem;
     overflow: hidden;
-    background: #14180e;
+    background: #181307;
     color: #f5ecd5;
   }
   .honey-story > img {
@@ -169,7 +164,7 @@
     color: #f5ecd5;
   }
   .honey-story .eyebrow {
-    color: #f0cf84;
+    color: #f0ca6a;
   }
   .honey-story a {
     display: inline-flex;
@@ -177,7 +172,7 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     margin-top: 1rem;
-    color: #f0cf84;
+    color: #f0ca6a;
     font-weight: 700;
   }
   .equipment-feature {

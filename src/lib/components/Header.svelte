@@ -217,7 +217,7 @@
         </svg>
         {#if count > 0}
           <span
-            class="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-honey-700 px-1 text-xs font-bold text-parchment ring-2 ring-paper"
+            class="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink-950 px-1 text-xs font-bold text-honey-300 ring-2 ring-paper"
             data-testid="cart-count"
           >
             {count}
