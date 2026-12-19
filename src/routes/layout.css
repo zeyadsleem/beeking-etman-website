@@ -223,7 +223,7 @@
 
   --shadow-warm-sm: 0 1px 3px rgb(31 23 14 / 0.05);
   --shadow-warm: 0 16px 40px -18px rgb(31 23 14 / 0.22);
-  --shadow-warm-lg: 0 32px 64px -28px rgb(31 23 14 / 0.30);
+  --shadow-warm-lg: 0 32px 64px -28px rgb(31 23 14 / 0.3);
 }
 
 /* ---------- storefront dark theme: logo gold on warm near-black ----------
@@ -523,7 +523,9 @@ html:lang(en) body {
   }
 
   /* Clean solid surfaces only — no patterned backgrounds (luxury round). */
-  .paper-grain { background-image: none; }
+  .paper-grain {
+    background-image: none;
+  }
 
   /* ---------- feedback ---------- */
 
