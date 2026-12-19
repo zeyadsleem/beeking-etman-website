@@ -15,7 +15,7 @@
     filter: brightness(0) saturate(100%) invert(20%) sepia(17%) saturate(792%) hue-rotate(44deg) brightness(93%) contrast(89%);
   }
   .brand-logo-on-dark,
-  :global(html:has(.storefront-shell):not([data-theme="light"])) .brand-logo {
+  :global(html[data-theme="dark"]:has(.storefront-shell)) .brand-logo {
     filter: brightness(0) saturate(100%) invert(78%) sepia(20%) saturate(598%) hue-rotate(357deg) brightness(95%) contrast(89%);
   }
 </style>

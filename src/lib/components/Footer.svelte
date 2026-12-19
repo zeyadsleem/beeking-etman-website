@@ -14,7 +14,8 @@
       <a href="/" class="flex items-center gap-3 transition-opacity hover:opacity-90">
         <Logo alt={t(lang, "brand.tagline")} class="h-16 w-16 shrink-0" />
         <span class="flex flex-col leading-none">
-          <span class="font-display text-xl font-bold text-cocoa-900">{t(lang, "brand.name")}</span>
+          <span class="brand-wordmark text-xl">{t(lang, "brand.name")}</span>
+          <span class="mt-1 text-xs font-bold text-honey-700">{lang === "ar" ? "عتمان الأصلي" : "Etman Original"}</span>
         </span>
       </a>
       <p class="mt-4 max-w-xs text-sm leading-relaxed text-cocoa-600">{lang === "ar" ? "عسل ومنتجات خلية النحل، وأدوات لكل مرحلة في المنحل." : "Honey, hive products and equipment for every stage of beekeeping."}</p>

@@ -5,6 +5,7 @@ import { inArray, sql } from "drizzle-orm";
 import * as schema from "../src/lib/server/db/schema";
 import { CATEGORY_TREE } from "../src/lib/server/categories";
 import { CATALOG_PRODUCTS } from "../src/lib/server/catalog-data";
+import { fallbackProductImage } from "../src/lib/product-fallback-image";
 
 const db = drizzle(createClient({ url: process.env.DATABASE_URL ?? "file:local.db" }), { schema });
 
@@ -714,6 +715,11 @@ function chunk<T>(rows: T[], size: number): T[][] {
   return chunks;
 }
 
+/** Seed image fields hold either a legacy IMG key or a direct photo URL. */
+function resolveImage(image: string): string {
+  return IMG[image as keyof typeof IMG] ?? (image.startsWith("/") ? image : PLACEHOLDER_IMG);
+}
+
 function requireId(map: Map<string, string>, key: string): string {
   const id = map.get(key);
   if (id === undefined) throw new Error(`Seed reference missing id for "${key}"`);
@@ -792,7 +798,13 @@ function buildAllProducts(): SeedProduct[] {
     description: cp.name,
     descriptionEn: cp.nameEn,
     category: cp.categorySlug,
-    image: (cp.image ?? "logo") as keyof typeof IMG,
+    image: (cp.image ??
+      fallbackProductImage({
+        name: cp.name,
+        nameEn: cp.nameEn,
+        categorySlug: cp.categorySlug,
+        department: cp.department,
+      })) as keyof typeof IMG,
     featured: cp.featured ?? false,
     variants: [
       {
@@ -800,7 +812,13 @@ function buildAllProducts(): SeedProduct[] {
         nameEn: cp.nameEn,
         price: cp.price,
         stock: cp.stock,
-        image: (cp.image ?? "logo") as keyof typeof IMG,
+        image: (cp.image ??
+          fallbackProductImage({
+            name: cp.name,
+            nameEn: cp.nameEn,
+            categorySlug: cp.categorySlug,
+            department: cp.department,
+          })) as keyof typeof IMG,
       },
     ],
   }));
@@ -942,7 +960,7 @@ async function seed(): Promise<void> {
       nameEn: v.nameEn,
       price: v.price,
       stock: v.stock,
-      image: IMG[v.image] ?? PLACEHOLDER_IMG,
+      image: resolveImage(v.image),
       sortOrder,
     })),
   );
@@ -950,7 +968,7 @@ async function seed(): Promise<void> {
   // Only distinct photos attached to this exact product/variant. Never
   // repeat a photo or borrow a different product to fill gallery slots.
   const imageValues = ALL_PRODUCTS.flatMap((p) =>
-    [...new Set([IMG[p.image], ...p.variants.map((v) => IMG[v.image])])]
+    [...new Set([resolveImage(p.image), ...p.variants.map((v) => resolveImage(v.image))])]
       .filter((url) => url && url !== PLACEHOLDER_IMG)
       .map((url, sortOrder) => ({ productId: requireId(productIds, p.slug), url, sortOrder })),
   );

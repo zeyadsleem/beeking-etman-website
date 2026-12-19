@@ -36,13 +36,13 @@
   } = $props();
 
   let count = $state(0);
-  let theme = $state<"dark" | "light">("dark");
+  let theme = $state<"dark" | "light">("light");
   let mobileOpen = $state(false);
   let touchStart: { x: number; y: number } | null = $state(null);
   const LG_BREAKPOINT = 1024;
 
   onMount(() => {
-    theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     const desktop = window.matchMedia(`(min-width: ${LG_BREAKPOINT}px)`);
     const closeOnDesktop = (): void => {
       if (desktop.matches) mobileOpen = false;
@@ -145,8 +145,9 @@
 <header class="sticky top-0 z-30 border-b border-cocoa-200 bg-paper">
   <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
     <div class="flex min-w-0 items-center gap-4 lg:gap-5">
-      <a href="/" class="flex shrink-0 items-center transition-opacity hover:opacity-90" aria-label={t(lang, "brand.tagline")}>
-        <Logo alt={t(lang, "brand.tagline")} class="h-11 w-11 lg:h-12 lg:w-12" />
+      <a href="/" class="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-90" aria-label={t(lang, "brand.tagline")}>
+        <Logo alt="" class="h-11 w-11 lg:h-12 lg:w-12" />
+        <span class="brand-wordmark whitespace-nowrap text-lg leading-tight sm:text-xl">{t(lang, "brand.name")}</span>
       </a>
 
       <nav class="hidden min-w-0 items-center gap-3 text-sm font-semibold text-cocoa-700 lg:flex xl:gap-4" aria-label={t(lang, "nav.main")}>
@@ -256,7 +257,8 @@
       <Dialog.Title class="sr-only">{t(lang, "nav.main")}</Dialog.Title>
       <header class="flex items-center justify-between border-b border-cocoa-200 px-4 py-3">
         <a href="/" class="flex items-center gap-2.5" onclick={closeMobile}>
-          <Logo alt={t(lang, "brand.tagline")} class="h-11 w-11" />
+          <Logo alt="" class="h-11 w-11" />
+          <span class="brand-wordmark text-lg leading-tight">{t(lang, "brand.name")}</span>
         </a>
         <Dialog.Close
           class="grid h-11 w-11 place-items-center rounded-full text-cocoa-600 transition-colors hover:bg-cocoa-100 hover:text-cocoa-900"

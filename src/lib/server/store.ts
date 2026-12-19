@@ -5,6 +5,8 @@ import type { CartItem, CartLine } from "$lib/cart";
 import { localized, type Lang } from "$lib/i18n/messages";
 import * as schema from "$lib/server/db/schema";
 import { ftsNormalizeSqlExpr, normalizeArabic } from "$lib/server/arabic";
+import { fallbackProductImage } from "$lib/product-fallback-image";
+import { isPlaceholderImage } from "$lib/storefront";
 
 export interface ProductVariantSummary {
   id: string;
@@ -188,10 +190,21 @@ export function withVariants(
     const variants = (variantsByProduct.get(row.id) ?? [])
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder);
-    const images = (imagesByProduct.get(row.id) ?? [])
+    const gallery = (imagesByProduct.get(row.id) ?? [])
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
-      .map((i) => i.url);
+      .map((i) => i.url)
+      .filter((url) => !isPlaceholderImage(url));
+    // Products seeded without a photo carry the logo placeholder (or no
+    // gallery row). Substitute the closest real photo at read time so the
+    // live catalog converges without a re-seed; own photos always win.
+    const fallback = fallbackProductImage({
+      name: row.name,
+      nameEn: row.nameEn,
+      categorySlug: categorySlugByProduct.get(row.id) ?? "",
+      department: row.department,
+    });
+    const images = gallery.length ? gallery : [fallback];
     return {
       id: row.id,
       name: localized(row.name, row.nameEn, lang),
@@ -205,7 +218,11 @@ export function withVariants(
         row.department === "honey" || row.department === "equipment" ? row.department : "honey",
       featured: row.featured,
       createdAt: row.createdAt,
-      variants: variants.map((v) => ({ ...v, name: localized(v.name, v.nameEn, lang) })),
+      variants: variants.map((v) => ({
+        ...v,
+        name: localized(v.name, v.nameEn, lang),
+        image: isPlaceholderImage(v.image) ? fallback : v.image,
+      })),
       minPrice: minPriceOf(variants, 0),
     };
   });
@@ -511,9 +528,15 @@ export async function getSearchSuggestions(
       department:
         row.department === "honey" || row.department === "equipment" ? row.department : "honey",
       image:
-        (images.get(row.id) ?? []).sort(
-          (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id),
-        )[0]?.url ?? "",
+        (images.get(row.id) ?? [])
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+          .find((i) => !isPlaceholderImage(i.url))?.url ??
+        fallbackProductImage({
+          name: row.name,
+          nameEn: row.nameEn,
+          categorySlug: categorySlugs.get(row.id) ?? "",
+          department: row.department,
+        }),
       minPrice: minPriceOf(vs, 0),
     };
   });
@@ -603,7 +626,14 @@ export async function resolveCartItems(
         slug: p.slug,
         categorySlug: categorySlugs.get(p.id) ?? "",
         department: p.department,
-        image: v.image,
+        image: isPlaceholderImage(v.image)
+          ? fallbackProductImage({
+              name: p.name,
+              nameEn: p.nameEn,
+              categorySlug: categorySlugs.get(p.id) ?? "",
+              department: p.department,
+            })
+          : v.image,
         price: v.price,
         stock: v.stock,
         quantity: Math.min(line.quantity, v.stock),

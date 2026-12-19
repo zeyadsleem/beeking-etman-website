@@ -11,56 +11,107 @@
   font-display: swap;
   font-weight: 200 1000;
   src: url("/fonts/cairo-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-0902, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 @font-face {
-  font-family: "Manrope Variable";
+  font-family: "Cairo Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 1000;
+  src: url("/fonts/cairo-latin-wght-normal.woff2") format("woff2-variations");
 }
 @font-face {
-  font-family: "Amiri";
+  font-family: "Tajawal";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("/fonts/amiri-arabic-400-normal.woff2") format("woff2");
+  src: url("/fonts/tajawal-arabic-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-0902, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/tajawal-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/tajawal-arabic-500-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-0902, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/tajawal-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/tajawal-arabic-700-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-0902, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/tajawal-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("/fonts/tajawal-arabic-800-normal.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-0902, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("/fonts/tajawal-latin-800-normal.woff2") format("woff2");
+}
+/* Amiri is reserved for the brand wordmark only. */
 @font-face {
   font-family: "Amiri";
   font-style: normal;
   font-display: swap;
   font-weight: 700;
   src: url("/fonts/amiri-arabic-700-normal.woff2") format("woff2");
-}
-/* The oversized hero word would visibly jump when a fallback face is swapped. */
-@font-face {
-  font-family: "Amiri Hero";
-  font-style: normal;
-  font-display: block;
-  font-weight: 700;
-  src: url("/fonts/amiri-arabic-700-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Newsreader Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/newsreader-latin-wght-normal.woff2") format("woff2-variations");
 }
 
 /* Not `inline`: the utilities must resolve through var() so the storefront
    theme below can re-point the scales for customer-facing routes while admin
    keeps the light paper palette. */
 @theme {
-  --font-sans: "Cairo Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-sans-en: "Manrope Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Amiri", "Cairo Variable", serif;
-  --font-display-en: "Newsreader Variable", "Manrope Variable", serif;
+  --font-sans: "Tajawal", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-sans-en: "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cairo Variable", "Tajawal", sans-serif;
+  --font-wordmark: "Amiri", "Cairo Variable", serif;
+  --font-display-en: "Cairo Variable", "Tajawal", sans-serif;
 
-  --color-paper: #f6f1e6;
-  --color-paper-deep: #eae2d1;
-  --color-parchment: #fffaf0;
+  --color-paper: #faf4e8;
+  --color-paper-deep: #f0e5cf;
+  --color-parchment: #fffdf6;
 
   --color-cocoa-50: #f7f1e5;
   --color-cocoa-100: #eee5d5;
@@ -79,10 +130,10 @@
   --color-honey-200: #e7d3a2;
   --color-honey-300: #d4b678;
   --color-honey-400: #bf9b52;
-  --color-honey-500: #a78039;
-  --color-honey-600: #89662a;
-  --color-honey-700: #70521f;
-  --color-honey-800: #553d18;
+  --color-honey-500: #c08a2d;
+  --color-honey-600: #a8741f;
+  --color-honey-700: #8a5d18;
+  --color-honey-800: #6e4a14;
   --color-honey-900: #3c2b13;
   --color-honey-950: #291c0c;
 
@@ -121,8 +172,8 @@
   --color-amber-700: #70521f;
 
   /* Warm ivory surfaces with a touch more depth than pure paper. */
-  --color-cream: #eee6d6;
-  --color-cream-deep: #e5dbc8;
+  --color-cream: #f4ead6;
+  --color-cream-deep: #eadfc6;
 
   /* Sand: the warm studio ground the catalog photography was shot on. It is
      the storefront's only light family and it does not change between themes
@@ -167,30 +218,30 @@
   --shadow-warm-lg: 0 20px 48px -20px rgb(28 25 20 / 0.18);
 }
 
-/* ---------- storefront theme: the dark comb ----------
+/* ---------- storefront dark theme: deep brown, olive + gold ----------
    The studio hero's olive-and-gold world is the storefront's whole palette,
    not a homepage treatment. The scales below re-point the same token names, so
    cocoa-50 becomes the page's darkest ground and cocoa-900 becomes ivory text
    and every component flips without touching its markup. Admin routes never
    match the :has() and keep the light paper palette above. */
-html:has(.storefront-shell):not([data-theme="light"]) {
+html[data-theme="dark"]:has(.storefront-shell) {
   color-scheme: dark;
 
-  --color-paper: #171a11;
-  --color-paper-deep: #101208;
-  --color-parchment: #1f2318;
+  --color-paper: #181209;
+  --color-paper-deep: #100c06;
+  --color-parchment: #221a0f;
 
-  --color-cocoa-50: #1c1f15;
-  --color-cocoa-100: #262a1e;
-  --color-cocoa-200: #32372a;
-  --color-cocoa-300: #434936;
-  --color-cocoa-400: #616750;
-  --color-cocoa-500: #8a8776;
-  --color-cocoa-600: #a7a28c;
-  --color-cocoa-700: #c5bfa8;
-  --color-cocoa-800: #ded7c1;
-  --color-cocoa-900: #ede9da;
-  --color-cocoa-950: #f7f4ea;
+  --color-cocoa-50: #1e170d;
+  --color-cocoa-100: #2a2013;
+  --color-cocoa-200: #3a2d1a;
+  --color-cocoa-300: #4d3d24;
+  --color-cocoa-400: #6f5c3d;
+  --color-cocoa-500: #97835f;
+  --color-cocoa-600: #b3a07c;
+  --color-cocoa-700: #cdbb96;
+  --color-cocoa-800: #e3d5b4;
+  --color-cocoa-900: #f2e8d2;
+  --color-cocoa-950: #faf3e2;
 
   --color-honey-50: #2b2513;
   --color-honey-100: #332c16;
@@ -215,7 +266,7 @@ html:has(.storefront-shell):not([data-theme="light"]) {
   --color-clay-800: #f3c6b3;
   --color-clay-900: #f8ded3;
 
-  --color-ink-950: #101208;
+  --color-ink-950: #0f0b05;
   --color-ink-900: #171a11;
   --color-ink-800: #20231a;
 
@@ -230,8 +281,8 @@ html:has(.storefront-shell):not([data-theme="light"]) {
   --color-olive-800: #d8e0ae;
   --color-olive-900: #eaf0cd;
 
-  --color-cream: #22261b;
-  --color-cream-deep: #2a2f22;
+  --color-cream: #241b10;
+  --color-cream-deep: #2e2314;
 
   /* Warm shadows read as depth on a light page; on the dark comb they have to
      be near-black to register at all. */
@@ -245,36 +296,45 @@ html:has(.storefront-shell):not([data-theme="light"]) {
 
 /* Controls that invert on the dark comb: the gold action, gold focus, and the
    light-on-dark pairs the paper theme got for free. */
-html:not([data-theme="light"]) .storefront-shell .btn-primary {
+html[data-theme="dark"] .storefront-shell .btn-primary {
   background-color: var(--color-honey-600);
   color: var(--color-ink-950);
   box-shadow: none;
 }
 
-html:not([data-theme="light"]) .storefront-shell .btn-primary:hover {
+html[data-theme="dark"] .storefront-shell .btn-primary:hover {
   background-color: var(--color-honey-700);
   box-shadow: var(--shadow-warm);
 }
 
-html:not([data-theme="light"]) .storefront-shell :is(.badge-out, .badge-warn) {
+html[data-theme="dark"] .storefront-shell :is(.badge-out, .badge-warn) {
   color: var(--color-ink-950);
 }
 
-html:not([data-theme="light"]) .storefront-shell .btn-outline {
+html[data-theme="dark"] .storefront-shell .btn-outline {
   background-color: color-mix(in oklab, var(--color-cocoa-200) 55%, transparent);
 }
 
-html:not([data-theme="light"]) .storefront-shell .btn-outline:hover {
+html[data-theme="dark"] .storefront-shell .btn-outline:hover {
   background-color: color-mix(in oklab, var(--color-cocoa-300) 70%, transparent);
 }
 
-html:not([data-theme="light"]) .storefront-shell ::selection {
+html[data-theme="dark"] .storefront-shell ::selection {
   background: var(--color-honey-600);
   color: var(--color-ink-950);
 }
 
 /* The wax seal remains a separate image treatment. Logo colors live in Logo.svelte. */
-html:not([data-theme="light"]) .storefront-shell .brand-seal {
+html[data-theme="dark"] .storefront-shell .brand-wordmark {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-amber-300),
+    var(--color-amber-500),
+    var(--color-honey-700)
+  );
+}
+
+html[data-theme="dark"] .storefront-shell .brand-seal {
   filter: sepia(0.12) saturate(0.88) hue-rotate(-6deg) brightness(1.15);
 }
 
@@ -287,8 +347,7 @@ body {
   @apply bg-paper font-sans text-cocoa-900 antialiased;
 }
 
-/* English UI uses Manrope, a cleaner Latin sans than Cairo's secondary
-   glyphs, for body copy and the navigation bar. */
+/* Body copy is Tajawal in both languages; headings are Cairo. */
 html:lang(en) body {
   font-family: var(--font-sans-en);
 }
@@ -299,28 +358,26 @@ html:lang(en) body {
 @layer components {
   .headline {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.35;
   }
 
   html:lang(en) .headline {
     font-family: var(--font-display-en);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    font-optical-sizing: auto;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
-  /* Product/card titles: the serif display faces are reserved for large
-     headlines — at card sizes Amiri's intricate letterforms get muddy, so
-     card titles use the clean sans faces (Cairo AR / Manrope EN). */
+  /* Product/card titles use Cairo, like every other heading. */
   .card-title {
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
 
   html:lang(en) .card-title {
-    font-family: var(--font-sans-en);
+    font-family: var(--font-display-en);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -329,17 +386,16 @@ html:lang(en) body {
     @apply text-xs font-bold uppercase tracking-[0.18em] text-honey-700;
   }
 
-  /* The brand name rendered as a wordmark: Amiri serif in Arabic,
-     Newsreader display serif in English, with a warm honey gradient. */
+  /* The brand name rendered as a wordmark: Amiri in Arabic (its only use),
+     Cairo in English, with a warm honey gradient. */
   .brand-wordmark {
     @apply text-xl font-bold sm:text-2xl;
-    font-family: var(--font-display);
+    font-family: var(--font-wordmark);
     font-weight: 700;
     letter-spacing: 0;
     background: linear-gradient(
       135deg,
-      var(--color-amber-300),
-      var(--color-amber-500),
+      var(--color-honey-500),
       var(--color-honey-700),
       var(--color-honey-800)
     );
@@ -353,9 +409,8 @@ html:lang(en) body {
 
   html:lang(en) .brand-wordmark {
     font-family: var(--font-display-en);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.01em;
-    font-optical-sizing: auto;
   }
 
   /* Wordmark on a dark honey surface (used over imagery) — keeps the
