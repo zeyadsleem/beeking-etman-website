@@ -12,12 +12,11 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "مملكة النحل عتمان الأصلي" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "متجر العسل", exact: true })).toHaveAttribute(
-      "href",
-      "/honey",
-    );
     await expect(
-      page.getByRole("link", { name: "متجر أدوات النحالين", exact: true }),
+      page.locator(".hero").getByRole("link", { name: "متجر العسل", exact: true }),
+    ).toHaveAttribute("href", "/honey");
+    await expect(
+      page.locator(".hero").getByRole("link", { name: "متجر أدوات النحالين", exact: true }),
     ).toHaveAttribute("href", "/equipment");
     await expect(page.locator(".hero-main")).toBeVisible();
     await expect(page.getByRole("button", { name: "إيقاف الحركة" })).toHaveCount(0);

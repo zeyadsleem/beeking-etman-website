@@ -147,7 +147,7 @@
     <div class="flex min-w-0 items-center gap-4 lg:gap-5">
       <a href="/" class="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-90" aria-label={t(lang, "brand.tagline")}>
         <Logo alt="" class="h-11 w-11 lg:h-12 lg:w-12" />
-        <span class="brand-wordmark whitespace-nowrap text-lg leading-tight sm:text-xl">{t(lang, "brand.name")}</span>
+        <span class="brand-wordmark whitespace-nowrap text-lg leading-tight sm:text-xl {lang === 'en' ? 'max-xl:hidden' : '' }">{t(lang, "brand.name")}</span>
       </a>
 
       <nav class="hidden min-w-0 items-center gap-3 text-sm font-semibold text-cocoa-700 lg:flex xl:gap-4" aria-label={t(lang, "nav.main")}>
