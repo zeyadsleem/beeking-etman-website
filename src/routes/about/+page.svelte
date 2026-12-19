@@ -94,11 +94,7 @@
 
 
 <!-- Hero -->
-<section class="relative rounded-2xl bg-gradient-to-b from-paper via-paper to-cream">
-  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    <div class="absolute -top-32 end-[-6rem] h-[26rem] w-[26rem] rounded-full bg-honey-200/40 blur-3xl"></div>
-    <div class="absolute bottom-[-8rem] start-[-6rem] h-[20rem] w-[20rem] rounded-full bg-clay-100/40 blur-3xl"></div>
-  </div>
+<section class="relative">
 
   <div class="relative mx-auto max-w-3xl px-4 pb-20 pt-12 text-center sm:pb-28 sm:pt-16">
     <p class="eyebrow">{t(lang, "about.heroEyebrow")}</p>
@@ -110,6 +106,7 @@
       {t(lang, "about.heroSubtitle")}
     </p>
   </div>
+  <div class="mx-auto max-w-7xl px-4 lg:px-6"><img src="/images/luxury/beekeeper-frame.webp" alt={lang === "ar" ? "نحّال يفحص إطار العسل" : "Beekeeper inspecting a honey frame"} class="aspect-[21/9] w-full rounded-3xl object-cover shadow-warm" loading="lazy" width="1600" height="1067" /></div>
 </section>
 
 <!-- Stat strip -->
@@ -132,7 +129,7 @@
 <section class="mx-auto mt-20 max-w-7xl px-4 lg:px-6">
   <div class="grid items-center gap-10 lg:grid-cols-2">
     <div class="aspect-[4/3] overflow-hidden rounded-3xl border border-honey-100 bg-cream shadow-warm">
-      <img src="/images/editorial/honeycomb-study.png" alt={lang === "ar" ? "قرص عسل وشغالات النحل" : "Honeycomb with worker bees"} class="h-full w-full object-cover" loading="lazy" />
+      <img src="/images/luxury/hero-apiary-dawn.webp" alt={lang === "ar" ? "قرص عسل وشغالات النحل" : "Honeycomb with worker bees"} class="h-full w-full object-cover" loading="lazy" />
     </div>
     <div>
       <p class="eyebrow">{t(lang, "about.visionEyebrow")}</p>
@@ -208,11 +205,11 @@
 
 <!-- CTA -->
 <section class="mx-auto mt-20 max-w-7xl px-4 lg:px-6">
-  <div class="relative overflow-hidden rounded-3xl border border-honey-200 bg-gradient-to-br from-honey-100 via-cream to-cream-deep p-8 text-center sm:p-14">
+  <div class="relative overflow-hidden rounded-3xl bg-cocoa-900 p-8 text-center sm:p-14">
     <div class="relative mx-auto max-w-2xl">
       <p class="eyebrow mt-4">{t(lang, "about.ctaEyebrow")}</p>
-      <h2 class="headline mt-3 text-3xl text-cocoa-900">{t(lang, "about.ctaTitle")}</h2>
-      <p class="mt-3 text-cocoa-600">{t(lang, "about.ctaBody")}</p>
+      <h2 class="headline mt-3 text-3xl text-parchment">{t(lang, "about.ctaTitle")}</h2>
+      <p class="mt-3 text-cocoa-200">{t(lang, "about.ctaBody")}</p>
       <Button variant="primary" href="/products" class="mt-6 px-7 py-3">{lang === "ar" ? "تسوق المنتجات" : "Shop products"}</Button>
     </div>
   </div>

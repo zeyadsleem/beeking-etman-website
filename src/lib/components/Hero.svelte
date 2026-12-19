@@ -33,7 +33,7 @@
     <div class="hero-media">
       <img
         class="hero-main"
-        src="/images/generated/hero-apiary.webp"
+        src="/images/luxury/hero-honey-pour.webp"
         alt={lang === "ar"
           ? "خلايا نحل خشبية في حقل برسيم وقت الغروب"
           : "Wooden beehives in a clover field at sunset"}
@@ -43,7 +43,7 @@
       />
       <img
         class="hero-accent"
-        src="/images/generated/honey-jars.webp"
+        src="/images/luxury/jars-lifestyle.webp"
         alt={lang === "ar" ? "برطمانات عسل بدرجات ذهبية مختلفة" : "Jars of honey in golden shades"}
         width="1600"
         height="1024"
@@ -56,10 +56,8 @@
   .hero {
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(60rem 30rem at 85% -10%, var(--color-honey-100), transparent 65%),
-      radial-gradient(40rem 24rem at 0% 110%, var(--color-honey-200), transparent 60%),
-      var(--color-paper);
+    background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-cream) 130%);
+    border-bottom: 1px solid var(--color-cocoa-200);
   }
   .hero-inner {
     width: min(calc(100% - 2rem), 1248px);
@@ -70,18 +68,24 @@
     align-items: center;
   }
   .hero-chip {
-    display: inline-block;
-    padding: 0.3rem 0.9rem;
-    border: 1px solid var(--color-honey-300);
-    border-radius: 999px;
-    background: var(--color-honey-50);
-    color: var(--color-honey-800);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-honey-700);
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .hero-chip::before {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: var(--color-honey-500);
   }
   .hero-title {
     margin-top: 1.1rem;
-    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    font-size: clamp(2.3rem, 5.5vw, 3.9rem);
+    line-height: 1.25;
     color: var(--color-cocoa-900);
     text-wrap: balance;
   }
@@ -138,7 +142,7 @@
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 1.5rem;
+    border-radius: 1.75rem;
     box-shadow: var(--shadow-warm-lg);
   }
   .hero-accent {
@@ -149,7 +153,7 @@
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 1rem;
-    border: 4px solid var(--color-paper);
+    border: 6px solid var(--color-paper);
     box-shadow: var(--shadow-warm-lg);
   }
   @media (min-width: 1024px) {

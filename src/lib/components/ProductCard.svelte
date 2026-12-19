@@ -42,7 +42,7 @@
   }
 </script>
 
-<section class="group flex flex-col overflow-hidden rounded-2xl border border-cocoa-200 bg-parchment transition-all duration-300 hover:-translate-y-0.5 hover:border-cocoa-300 hover:shadow-warm">
+<section class="group flex flex-col overflow-hidden rounded-3xl border border-cocoa-100 bg-parchment shadow-warm-sm transition-all duration-300 hover:-translate-y-1 hover:border-cocoa-200 hover:shadow-warm">
   <a href={href} class="relative block overflow-hidden" onclick={beginImageTransition}>
     <AspectRatio.Root ratio={4 / 3} class="overflow-hidden">
       {#if isPlaceholderImage(imageSrc)}
@@ -64,7 +64,7 @@
       <span class="badge-warn absolute bottom-3 start-3 end-3 justify-center text-center">{t(lang, "product.lowStock")}</span>
     {/if}
   </a>
-  <div class="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+  <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
     <h2 class="card-title text-sm leading-relaxed text-cocoa-900 sm:text-base"><a href={href}>{product.name}</a></h2>
     <div class="mt-auto flex flex-col gap-3">
       <div class="flex w-full flex-col gap-0.5">
