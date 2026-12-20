@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { t, type Lang } from "$lib/i18n/messages";
+import { t, type Lang } from "#lib/i18n/messages.ts";
 
 // Shared person-name validation: the account display name and address
 // recipient names follow the same trim + 2-80 char rule with the

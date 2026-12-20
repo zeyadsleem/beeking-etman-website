@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { formatEGP } from "$lib/currency";
-  import { trackPurchase } from "$lib/analytics-events";
-  import Button from "$lib/components/Button.svelte";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import { formatEGP } from "#lib/currency.ts";
+  import { trackPurchase } from "#lib/analytics-events.ts";
+  import Button from "#lib/components/Button.svelte";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

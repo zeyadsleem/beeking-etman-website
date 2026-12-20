@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { siteOrigin } from "$lib/site";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { siteOrigin } from "#lib/site.ts";
 import type { RequestHandler } from "./$types";
 
 const STATIC_PATHS = ["/", "/products", "/honey", "/equipment", "/about"];

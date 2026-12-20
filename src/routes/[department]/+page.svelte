@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import PageHero from "$lib/components/PageHero.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import StoreBrowser from "$lib/components/StoreBrowser.svelte";
-  import { t } from "$lib/i18n/messages";
-  import type { Lang } from "$lib/i18n/messages";
-  import type { Department } from "$lib/server/store";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import PageHero from "#lib/components/PageHero.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import StoreBrowser from "#lib/components/StoreBrowser.svelte";
+  import { t } from "#lib/i18n/messages.ts";
+  import type { Lang } from "#lib/i18n/messages.ts";
+  import type { Department } from "#lib/server/store.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

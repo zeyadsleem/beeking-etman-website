@@ -1,12 +1,12 @@
 import { eq, inArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import { cartItemPayload, computeTotals } from "$lib/cart";
-import { DEFAULT_GOVERNORATE, type GovernorateCode } from "$lib/shipping";
-import type { CartItem, CartLine } from "$lib/cart";
-import { localized, t, type Lang } from "$lib/i18n/messages";
-import type { PaymentMethod } from "$lib/settlement/types";
-import * as schema from "$lib/server/db/schema";
-import { isBusyError, sleep, SQLITE_BUSY_RETRIES } from "$lib/server/sqlite";
+import { cartItemPayload, computeTotals } from "#lib/cart.ts";
+import { DEFAULT_GOVERNORATE, type GovernorateCode } from "#lib/shipping.ts";
+import type { CartItem, CartLine } from "#lib/cart.ts";
+import { localized, t, type Lang } from "#lib/i18n/messages.ts";
+import type { PaymentMethod } from "#lib/settlement/types.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { isBusyError, sleep, SQLITE_BUSY_RETRIES } from "#lib/server/sqlite.ts";
 
 export interface Customer {
   email: string;

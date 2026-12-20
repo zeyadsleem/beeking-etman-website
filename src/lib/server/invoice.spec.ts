@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { formatEGP } from "$lib/currency";
+import { formatEGP } from "#lib/currency.ts";
 import { generateInvoiceHtml } from "./invoice";
 
 describe("invoice shipping snapshot", () => {

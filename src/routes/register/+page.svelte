@@ -1,8 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import AuthShell from "$lib/components/AuthShell.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import { t } from "$lib/i18n/messages";
+  import AuthShell from "#lib/components/AuthShell.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import { t } from "#lib/i18n/messages.ts";
 
   import type { ActionData, PageData } from "./$types";
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, type Lang } from "$lib/i18n/messages";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let { lang = "ar" }: { lang?: Lang } = $props();
 

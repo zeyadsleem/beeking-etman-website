@@ -7,8 +7,8 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import type { AdminOrderRow } from "$lib/server/admin/orders";
+import * as schema from "#lib/server/db/schema.ts";
+import type { AdminOrderRow } from "#lib/server/admin/orders.ts";
 import type { PageServerData, PageServerLoadEvent } from "./$types";
 
 // The loader imports the shared lazy `db` proxy; point it at this spec's
@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;

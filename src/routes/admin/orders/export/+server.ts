@@ -1,21 +1,21 @@
 import { error } from "@sveltejs/kit";
 import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { parseOrderStatus } from "$lib/server/admin/orders";
-import { storedOrderStatusValues } from "$lib/server/settlement/lifecycle";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { logAdminAction } from "$lib/server/admin/audit";
-import { csvCell } from "$lib/server/csv";
-import { t } from "$lib/i18n/messages";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { parseOrderStatus } from "#lib/server/admin/orders.ts";
+import { storedOrderStatusValues } from "#lib/server/settlement/lifecycle.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
+import { csvCell } from "#lib/server/csv.ts";
+import { t } from "#lib/i18n/messages.ts";
 import {
   ADMIN_PAYMENT_METHOD_LABEL_KEY,
   ADMIN_PAYMENT_STATUS_LABEL_KEY,
   parsePaymentMethod,
   parsePaymentStatus,
   type OrderStatus,
-} from "$lib/settlement/types";
+} from "#lib/settlement/types.ts";
 
 const CAIRO_TZ = "Africa/Cairo";
 

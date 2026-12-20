@@ -1,7 +1,8 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import type { RequestEvent } from "@sveltejs/kit";
 
-import type { KvLikeNamespace } from "$lib/server/admin/upload";
+import type { KvLikeNamespace } from "#lib/server/admin/upload.ts";
 
 // The route module (and its generated $types) only exists once implemented;
 // importing it in beforeAll mirrors the sibling page specs.
@@ -100,21 +101,13 @@ interface MediaEvent {
 
 function mediaEvent(key: string, media: KvLikeNamespace | undefined): MediaEvent {
   const deferred: Array<Promise<unknown>> = [];
+  // Kit 3: MEDIA + waitUntil arrive through the env seam, not event.platform.
+  registerEnv({ MEDIA: media }, (promise) => {
+    deferred.push(promise);
+  });
   const event = {
     params: { key },
     request: new Request(`https://store.example/media/${key}`),
-    ...(media === undefined
-      ? {}
-      : {
-          platform: {
-            env: { MEDIA: media },
-            ctx: {
-              waitUntil: (promise: Promise<unknown>): void => {
-                deferred.push(promise);
-              },
-            },
-          },
-        }),
   } as unknown as RequestEvent;
   return { event, deferred };
 }

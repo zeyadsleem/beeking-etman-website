@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 

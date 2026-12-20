@@ -4,7 +4,7 @@
   import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import LockKeyhole from "@lucide/svelte/icons/lock-keyhole";
-  import { t, type Lang, type MessageKey } from "$lib/i18n/messages";
+  import { t, type Lang, type MessageKey } from "#lib/i18n/messages.ts";
 
   let { lang, onNavigate }: { lang: Lang; onNavigate?: () => void } = $props();
 

@@ -1,7 +1,7 @@
-import { t, type Lang } from "$lib/i18n/messages";
-import { GOVERNORATES, type GovernorateCode } from "$lib/shipping";
-import { V1_PAYMENT_METHODS } from "$lib/settlement/types";
-import { nameSchema } from "$lib/server/name-schema";
+import { t, type Lang } from "#lib/i18n/messages.ts";
+import { GOVERNORATES, type GovernorateCode } from "#lib/shipping.ts";
+import { V1_PAYMENT_METHODS } from "#lib/settlement/types.ts";
+import { nameSchema } from "#lib/server/name-schema.ts";
 import { z } from "zod";
 
 export function createCheckoutSchema(lang: Lang = "ar") {

@@ -1,4 +1,4 @@
-import { V1_PAYMENT_METHODS, type V1PaymentMethod } from "$lib/settlement/types";
+import { V1_PAYMENT_METHODS, type V1PaymentMethod } from "#lib/settlement/types.ts";
 import { normalizeWhatsappNumber } from "./whatsapp";
 
 export const DEFAULT_HOLD_MINUTES = 1440;
@@ -12,7 +12,7 @@ export interface SettlementConfig {
   whatsappNumber: string | null;
 }
 
-type Env = Record<string, string | undefined>;
+type Env = Record<string, unknown>;
 
 function enabledFlag(value: string | undefined, fallback: boolean): boolean {
   if (value === undefined) return fallback;
@@ -28,10 +28,10 @@ function trimmedOrNull(value: string | undefined): string | null {
 /** Reads the v1 settlement configuration; a method is offered only when its inputs exist. */
 export function settlementConfig(env: Env): SettlementConfig {
   return {
-    codEnabled: enabledFlag(env.PAYMENTS_COD_ENABLED, true),
-    instapayAddress: trimmedOrNull(env.PAYMENT_INSTAPAY_ADDRESS),
-    walletNumber: trimmedOrNull(env.PAYMENT_WALLET_NUMBER),
-    whatsappNumber: normalizeWhatsappNumber(env.WHATSAPP_NUMBER),
+    codEnabled: enabledFlag(env.PAYMENTS_COD_ENABLED as string | undefined, true),
+    instapayAddress: trimmedOrNull(env.PAYMENT_INSTAPAY_ADDRESS as string | undefined),
+    walletNumber: trimmedOrNull(env.PAYMENT_WALLET_NUMBER as string | undefined),
+    whatsappNumber: normalizeWhatsappNumber(env.WHATSAPP_NUMBER as string | undefined),
   };
 }
 
@@ -69,8 +69,13 @@ function parseHoldMinutes(raw: string | undefined): number | null {
 
 /** Hold window in minutes; a valid COD_HOLD_MINUTES overrides ORDER_HOLD_MINUTES. */
 export function holdMinutesFor(method: V1PaymentMethod, env: Env): number {
-  const override = method === "cod" ? parseHoldMinutes(env.COD_HOLD_MINUTES) : null;
-  return override ?? parseHoldMinutes(env.ORDER_HOLD_MINUTES) ?? DEFAULT_HOLD_MINUTES;
+  const override =
+    method === "cod" ? parseHoldMinutes(env.COD_HOLD_MINUTES as string | undefined) : null;
+  return (
+    override ??
+    parseHoldMinutes(env.ORDER_HOLD_MINUTES as string | undefined) ??
+    DEFAULT_HOLD_MINUTES
+  );
 }
 
 export function holdDeadline(method: V1PaymentMethod, env: Env, now: number = Date.now()): number {

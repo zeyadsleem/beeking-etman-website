@@ -6,6 +6,7 @@
  * immutable (fresh UUID keys are never rewritten) and edge-cached first.
  */
 import type { RequestHandler } from "./$types";
+import { background, getEnv } from "#lib/server/env.ts";
 
 const MEDIA_KEY_PATTERN = /^products\/[0-9a-f][0-9a-f-]{35}\.(jpg|png|webp)$/;
 
@@ -55,9 +56,9 @@ export const GET: RequestHandler = async (event) => {
     if (cached !== undefined) return cached;
   }
 
-  // A missing binding (no platform) and a missing value both degrade to the
-  // same uniform 404 — neither leaks which part is absent.
-  const value = (await event.platform?.env.MEDIA.get(key, { type: "arrayBuffer" })) ?? null;
+  // A missing binding and a missing value both degrade to the same uniform
+  // 404 — neither leaks which part is absent.
+  const value = (await getEnv().MEDIA?.get(key, { type: "arrayBuffer" })) ?? null;
   if (value === null) return mediaNotFound();
 
   const contentType = contentTypeFor(ext);
@@ -71,18 +72,18 @@ export const GET: RequestHandler = async (event) => {
     },
   });
 
-  // Background-fill rides the Pages ExecutionContext (platform.ctx); where
-  // either the edge cache or a waitUntil surface is absent — e.g. under unit
-  // tests — the route simply serves uncached. The fill is best-effort: a
-  // rejecting (or synchronously throwing) put is logged and swallowed so it
-  // can never surface as an unhandled error after the response was returned.
-  const ctx = event.platform?.ctx;
-  if (cache !== undefined && ctx !== undefined) {
+  // Background-fill rides the registered `cloudflare:workers` waitUntil
+  // (see #lib/server/env.ts); where the edge cache is absent — e.g. under
+  // unit tests — the route simply serves uncached. The fill is best-effort:
+  // a rejecting (or synchronously throwing) put is logged and swallowed so
+  // it can never surface as an unhandled error after the response returned.
+  if (cache !== undefined) {
     try {
-      const fill = cache
-        .put(request, response.clone())
-        .catch((error: unknown) => console.error("media cache put failed", error));
-      ctx.waitUntil(fill);
+      background(
+        cache
+          .put(request, response.clone())
+          .catch((error: unknown) => console.error("media cache put failed", error)),
+      );
     } catch (error) {
       console.error("media cache put failed", error);
     }

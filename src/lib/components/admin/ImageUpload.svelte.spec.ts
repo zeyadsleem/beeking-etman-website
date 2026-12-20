@@ -17,8 +17,8 @@ function previewSrc(): string | null {
 }
 
 describe("ImageUpload", () => {
-  it("shows the initial image when editing an existing record", () => {
-    render(ImageUpload, {
+  it("shows the initial image when editing an existing record", async () => {
+    await render(ImageUpload, {
       props: props({ initialUrl: "https://example.com/g.jpg" }),
     });
 
@@ -27,7 +27,7 @@ describe("ImageUpload", () => {
   });
 
   it("swaps the preview to a blob url when a file is chosen", async () => {
-    render(ImageUpload, {
+    await render(ImageUpload, {
       props: props({ initialUrl: "https://example.com/g.jpg" }),
     });
 
@@ -39,30 +39,30 @@ describe("ImageUpload", () => {
   });
 
   it("shows an inline error for an oversized file and keeps the previous preview", async () => {
-    render(ImageUpload, { props: props({ initialUrl: "https://example.com/g.jpg" }) });
+    await render(ImageUpload, { props: props({ initialUrl: "https://example.com/g.jpg" }) });
 
     const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", {
       type: "image/png",
     });
     await page.getByTestId("image-input").upload(big);
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("كبير جدًا");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("كبير جدًا");
     await expect
       .element(page.getByTestId("image-preview"))
       .toHaveAttribute("src", "https://example.com/g.jpg");
   });
 
   it("shows an inline error for an unsupported file type", async () => {
-    render(ImageUpload, { props: props() });
+    await render(ImageUpload, { props: props() });
 
     const gif = new File([new Uint8Array([0x47, 0x49, 0x46])], "h.gif", { type: "image/gif" });
     await page.getByTestId("image-input").upload(gif);
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("غير مدعومة");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("غير مدعومة");
   });
 
   it("enters dragover and applies a drop on drop", async () => {
-    render(ImageUpload, { props: props() });
+    await render(ImageUpload, { props: props() });
 
     const zone = page.getByRole("button", { name: /اسحب صورة/i });
     const el = zone.element();

@@ -9,7 +9,7 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { eq } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import {
   categoryInputSchema,
   deleteCategory,

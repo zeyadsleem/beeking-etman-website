@@ -1,8 +1,9 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
@@ -10,8 +11,8 @@ const mailEnv = vi.hoisted(() => ({
   ADMIN_NOTIFY_EMAILS: "ops@example.com, owner@example.com",
 }));
 
-vi.mock("$env/dynamic/private", () => ({
-  env: {
+function registerMailEnv(extra: Record<string, unknown> = {}): void {
+  registerEnv({
     ORDER_ACCESS_SECRET: "secret",
     ORIGIN: "https://example.com",
     PAYMENT_INSTAPAY_ADDRESS: "shop@instapay",
@@ -19,8 +20,10 @@ vi.mock("$env/dynamic/private", () => ({
     get ADMIN_NOTIFY_EMAILS() {
       return mailEnv.ADMIN_NOTIFY_EMAILS;
     },
-  },
-}));
+    ...extra,
+  });
+}
+registerMailEnv();
 
 import {
   sendEmail,
@@ -149,8 +152,8 @@ describe("sendEmail", () => {
   it("is a no-op when the EMAIL binding is absent", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    // No platform at all — should not throw.
-    await sendEmail(undefined, {
+    // No EMAIL binding registered — should not throw.
+    await sendEmail({
       to: "test@example.com",
       subject: "Hello",
       html: "<p>Hi</p>",
@@ -162,11 +165,11 @@ describe("sendEmail", () => {
     warn.mockRestore();
   });
 
-  it("is a no-op when platform exists but EMAIL is missing", async () => {
+  it("is a no-op when env exists but EMAIL is missing", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    // Platform with no EMAIL binding — exercises the platform?.env.EMAIL path.
-    await sendEmail({ env: {} } as unknown as App.Platform, {
+    registerMailEnv({ EMAIL: undefined });
+    await sendEmail({
       to: "test@example.com",
       subject: "Hello",
       html: "<p>Hi</p>",
@@ -181,9 +184,9 @@ describe("sendEmail", () => {
     const sendMock = vi.fn().mockResolvedValue({ messageId: "msg-123" });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    const platform = { env: { EMAIL: { send: sendMock } } } as unknown as App.Platform;
+    registerMailEnv({ EMAIL: { send: sendMock } });
 
-    await sendEmail(platform, {
+    await sendEmail({
       to: "user@test.com",
       subject: "Test",
       html: "<p>Body</p>",

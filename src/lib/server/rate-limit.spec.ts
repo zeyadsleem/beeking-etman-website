@@ -3,7 +3,7 @@ import { unlinkSync, existsSync } from "node:fs";
 import { eq, sql } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import { clientAddressKey, createDbRateLimiter } from "./rate-limit";
 
 const DB_FILE = "rate-limit-test.db";

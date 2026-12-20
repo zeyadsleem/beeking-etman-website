@@ -1,9 +1,9 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { applyPaymentTransition, paymentEventStatement } from "$lib/server/settlement/lifecycle";
-import { HOLD_EXTENSION_HOURS } from "$lib/settlement/types";
-import { affectedRowCount, retryOnBusy } from "$lib/server/sqlite";
+import * as schema from "#lib/server/db/schema.ts";
+import { applyPaymentTransition, paymentEventStatement } from "#lib/server/settlement/lifecycle.ts";
+import { HOLD_EXTENSION_HOURS } from "#lib/settlement/types.ts";
+import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
 
 export type SettlementActionResult =
   | { ok: true }

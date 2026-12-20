@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
+import type { BeekingEnv } from "#lib/server/env.ts";
 import type { Cookies } from "@sveltejs/kit";
-import type { CartLine } from "$lib/cart";
+import type { CartLine } from "#lib/cart.ts";
 
 export const CART_COOKIE_NAME = "beeking_cart";
 // Pre-rename cookie name, still read (and retired on write) so carts created
@@ -81,7 +82,7 @@ export function clearCartCookie(cookies: Cookies): void {
   cookies.delete(LEGACY_CART_COOKIE_NAME, { path: "/" });
 }
 
-export function getCartSecret(env: typeof import("$env/dynamic/private").env): string {
+export function getCartSecret(env: BeekingEnv): string {
   if (env.CART_SIGNING_SECRET) return env.CART_SIGNING_SECRET;
   if (env.BETTER_AUTH_SECRET) return deriveCartKey(env.BETTER_AUTH_SECRET);
   if (dev) return "dev-cart-signing-secret";

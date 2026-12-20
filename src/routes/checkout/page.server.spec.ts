@@ -1,33 +1,31 @@
+import { getEnv, registerEnv } from "#lib/server/env.ts";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { Cookies } from "@sveltejs/kit";
-import { env } from "$env/dynamic/private";
 import { actions, load } from "./+page.server";
-import { createOrder } from "$lib/server/orders";
-import { createAddress } from "$lib/server/addresses";
-import { sendOrderConfirmation } from "$lib/server/email";
-import { readOrderAccessCookie } from "$lib/server/order-access";
-import { getCartSecret, readCartCookie, setCartCookie } from "$lib/server/cart-cookie";
-import { t } from "$lib/i18n/messages";
+import { createOrder } from "#lib/server/orders.ts";
+import { createAddress } from "#lib/server/addresses.ts";
+import { sendOrderConfirmation } from "#lib/server/email.ts";
+import { readOrderAccessCookie } from "#lib/server/order-access.ts";
+import { getCartSecret, readCartCookie, setCartCookie } from "#lib/server/cart-cookie.ts";
+import { t } from "#lib/i18n/messages.ts";
 
-vi.mock("$env/dynamic/private", () => ({
-  env: { ORDER_ACCESS_SECRET: "secret", BETTER_AUTH_SECRET: "cart-secret" },
-}));
+registerEnv({ ORDER_ACCESS_SECRET: "secret", BETTER_AUTH_SECRET: "cart-secret" });
 
 // The signing key is derived from the auth secret (T12), so the spec signs
 // and reads through the same resolver the app uses instead of a literal.
-const CART_SECRET = getCartSecret(env);
-vi.mock("$lib/server/db", () => ({ db: {} }));
-vi.mock("$lib/server/orders", () => ({ createOrder: vi.fn() }));
-vi.mock("$lib/server/addresses", () => ({
+const CART_SECRET = getCartSecret(getEnv());
+vi.mock("#lib/server/db/index.ts", () => ({ db: {} }));
+vi.mock("#lib/server/orders.ts", () => ({ createOrder: vi.fn() }));
+vi.mock("#lib/server/addresses.ts", () => ({
   createAddress: vi.fn(),
   listAddressSummaries: vi.fn().mockResolvedValue([]),
 }));
-vi.mock("$lib/server/email", () => ({ sendOrderConfirmation: vi.fn() }));
-vi.mock("$lib/server/rate-limit", () => ({
+vi.mock("#lib/server/email.ts", () => ({ sendOrderConfirmation: vi.fn() }));
+vi.mock("#lib/server/rate-limit.ts", () => ({
   clientAddressKey: () => "test",
   createDbRateLimiter: () => ({ allow: async () => true }),
 }));
-vi.mock("$lib/server/store", () => ({
+vi.mock("#lib/server/store.ts", () => ({
   resolveCartItems: async () => ({ items: [{ price: 100, quantity: 1 }], missing: [] }),
 }));
 
@@ -43,6 +41,7 @@ function cookieJar(): Cookies {
       values.delete(name);
     }),
     serialize: () => "",
+    parse: () => ({ name: "", value: "" }),
   };
 }
 

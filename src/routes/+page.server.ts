@@ -1,6 +1,6 @@
-import { listProducts } from "$lib/server/store";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
+import { listProducts } from "#lib/server/store.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { PageServerLoad } from "./$types";
 
 // Categories are intentionally not fetched here: +layout.server.ts already

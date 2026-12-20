@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 import { and, eq, isNull, or } from "drizzle-orm";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
 import type { RequestHandler } from "./$types";
 
 const BLENDS_CATEGORY_SLUG = "blends";

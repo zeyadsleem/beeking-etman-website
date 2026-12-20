@@ -1,10 +1,10 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { formatEGP } from "$lib/currency";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { customerOrderStatusLabelKey } from "$lib/settlement/types";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import { formatEGP } from "#lib/currency.ts";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { customerOrderStatusLabelKey } from "#lib/settlement/types.ts";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

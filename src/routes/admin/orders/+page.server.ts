@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { listOrders, ORDERS_PAGE_SIZE, parseOrderStatus } from "$lib/server/admin/orders";
-import { parsePaymentStatus } from "$lib/settlement/types";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
+import { listOrders, ORDERS_PAGE_SIZE, parseOrderStatus } from "#lib/server/admin/orders.ts";
+import { parsePaymentStatus } from "#lib/settlement/types.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { PageServerLoad } from "./$types";
 
 // URL search params are untrusted input: normalize `page` here so a malformed

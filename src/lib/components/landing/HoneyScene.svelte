@@ -12,7 +12,7 @@
     let idle = 0;
     const start = () => {
       if (disposed) return;
-      void import("./honey-studio").then(async ({ createHoneyStudio }) => {
+      void import("./honey-studio.ts").then(async ({ createHoneyStudio }) => {
         if (disposed) return;
         const scene = await createHoneyStudio(container, () => progress, () => { if (!disposed) onUnavailable?.(); }, () => { if (!disposed) onReady?.(); });
         if (disposed) scene.destroy();

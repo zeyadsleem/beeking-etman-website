@@ -1,6 +1,6 @@
-import { getCategories } from "$lib/server/store";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
+import { getCategories } from "#lib/server/store.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { LayoutServerLoad } from "./$types";
 
 export const load: LayoutServerLoad = async (event) => {

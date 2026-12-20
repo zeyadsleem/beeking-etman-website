@@ -1,10 +1,10 @@
 import type { RequestHandler } from "./$types";
 import { RPCHandler } from "@orpc/server/fetch";
 import { onError } from "@orpc/server";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import { clientAddressKey, createDbRateLimiter } from "$lib/server/rate-limit";
-import { searchRouter } from "$lib/features/search/router";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
+import { searchRouter } from "#lib/features/search/router.ts";
 
 const SUGGESTIONS_RATE_LIMIT = createDbRateLimiter(db, { windowMs: 60_000, max: 30 });
 

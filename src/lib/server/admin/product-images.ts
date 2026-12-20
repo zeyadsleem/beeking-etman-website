@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 export interface AdminGalleryImage {
   id: string;

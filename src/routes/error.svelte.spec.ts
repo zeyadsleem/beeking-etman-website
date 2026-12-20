@@ -22,11 +22,11 @@ describe("+error page", () => {
     state.page.status = 404;
     state.page.error = { message: "Product not found" };
 
-    render(ErrorPage, { data: { lang: "en" } });
+    await render(ErrorPage, { data: { lang: "en" } });
 
-    await expect.element(page.getByTestId("error-code")).toHaveTextContent("404");
-    await expect.element(page.getByTestId("error-title")).toHaveTextContent("Page not found");
-    await expect.element(page.getByTestId("error-body")).toHaveTextContent("Product not found");
+    await expect.element(page.getByTestId("error-code")).toMatchTextContent("404");
+    await expect.element(page.getByTestId("error-title")).toMatchTextContent("Page not found");
+    await expect.element(page.getByTestId("error-body")).toMatchTextContent("Product not found");
     await expect.element(page.getByTestId("error-home-link")).toHaveAttribute("href", "/");
     await expect.element(page.getByTestId("error-store-link")).toHaveAttribute("href", "/products");
   });
@@ -35,20 +35,22 @@ describe("+error page", () => {
     state.page.status = 500;
     state.page.error = null;
 
-    render(ErrorPage, { data: { lang: "en" } });
+    await render(ErrorPage, { data: { lang: "en" } });
 
-    await expect.element(page.getByTestId("error-code")).toHaveTextContent("500");
-    await expect.element(page.getByTestId("error-title")).toHaveTextContent("Something went wrong");
+    await expect.element(page.getByTestId("error-code")).toMatchTextContent("500");
+    await expect
+      .element(page.getByTestId("error-title"))
+      .toMatchTextContent("Something went wrong");
   });
 
   it("defaults to Arabic when layout data failed to load", async () => {
     state.page.status = 404;
     state.page.error = null;
 
-    render(ErrorPage, { data: null });
+    await render(ErrorPage, { data: null });
 
-    await expect.element(page.getByTestId("error-title")).toHaveTextContent("الصفحة غير موجودة");
-    await expect.element(page.getByTestId("error-store-link")).toHaveTextContent("تصفح المتجر");
+    await expect.element(page.getByTestId("error-title")).toMatchTextContent("الصفحة غير موجودة");
+    await expect.element(page.getByTestId("error-store-link")).toMatchTextContent("تصفح المتجر");
   });
 
   // Header's switchLanguage() saves the cookie then calls invalidateAll(),
@@ -60,11 +62,11 @@ describe("+error page", () => {
     state.page.error = null;
     state.page.data = { lang: "en" };
 
-    render(ErrorPage, { data: { lang: "ar" } });
+    await render(ErrorPage, { data: { lang: "ar" } });
 
-    await expect.element(page.getByTestId("error-title")).toHaveTextContent("Page not found");
+    await expect.element(page.getByTestId("error-title")).toMatchTextContent("Page not found");
     await expect
       .element(page.getByTestId("error-store-link"))
-      .toHaveTextContent("Browse the store");
+      .toMatchTextContent("Browse the store");
   });
 });

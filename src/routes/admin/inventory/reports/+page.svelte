@@ -6,10 +6,10 @@
   import AlertTriangle from "@lucide/svelte/icons/alert-triangle";
   import CalendarClock from "@lucide/svelte/icons/calendar-clock";
   import Boxes from "@lucide/svelte/icons/boxes";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import StatCard from "$lib/components/admin/StatCard.svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import { formatEGP } from "$lib/currency";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import StatCard from "#lib/components/admin/StatCard.svelte";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import { formatEGP } from "#lib/currency.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

@@ -1,20 +1,20 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { tick } from "svelte";
-  import { clearCart } from "$lib/cart-store.svelte";
-  import { formatEGP } from "$lib/currency";
-  import { itemId, lineTotal } from "$lib/cart";
-  import { computeShipping, GOVERNORATE_ORDER } from "$lib/shipping";
-  import { trackBeginCheckout } from "$lib/analytics-events";
-  import Button from "$lib/components/Button.svelte";
-  import CartTotals from "$lib/components/CartTotals.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { t } from "$lib/i18n/messages";
+  import { clearCart } from "#lib/cart-store.svelte.ts";
+  import { formatEGP } from "#lib/currency.ts";
+  import { itemId, lineTotal } from "#lib/cart.ts";
+  import { computeShipping, GOVERNORATE_ORDER } from "#lib/shipping.ts";
+  import { trackBeginCheckout } from "#lib/analytics-events.ts";
+  import Button from "#lib/components/Button.svelte";
+  import CartTotals from "#lib/components/CartTotals.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { t } from "#lib/i18n/messages.ts";
   import {
     PAYMENT_METHOD_HINT_KEY,
     PAYMENT_METHOD_LABEL_KEY,
     type V1PaymentMethod,
-  } from "$lib/settlement/types";
+  } from "#lib/settlement/types.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

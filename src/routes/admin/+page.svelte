@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import {
     ADMIN_ORDER_STATUS_BADGE_CLASS,
     ADMIN_ORDER_STATUS_BAR_CLASS,
     ADMIN_ORDER_STATUS_LABEL_KEY,
     STATUS_ORDER,
-  } from "$lib/settlement/types";
+  } from "#lib/settlement/types.ts";
   import AlertTriangle from "@lucide/svelte/icons/alert-triangle";
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
   import CircleDollarSign from "@lucide/svelte/icons/circle-dollar-sign";
@@ -15,11 +15,11 @@
   import TrendingUp from "@lucide/svelte/icons/trending-up";
   import Trophy from "@lucide/svelte/icons/trophy";
   import Users from "@lucide/svelte/icons/users";
-  import PageHeader from "$lib/components/admin/PageHeader.svelte";
-  import StatCard from "$lib/components/admin/StatCard.svelte";
-  import EmptyState from "$lib/components/admin/EmptyState.svelte";
-  import { formatEGP } from "$lib/currency";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import PageHeader from "#lib/components/admin/PageHeader.svelte";
+  import StatCard from "#lib/components/admin/StatCard.svelte";
+  import EmptyState from "#lib/components/admin/EmptyState.svelte";
+  import { formatEGP } from "#lib/currency.ts";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   // The route's merged PageData also carries layout fields (user, categories);

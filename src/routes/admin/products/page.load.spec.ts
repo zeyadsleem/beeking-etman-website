@@ -10,9 +10,9 @@ import { eq } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { isActionFailure, type RequestEvent } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
-import { t } from "$lib/i18n/messages";
-import { PRODUCTS_PAGE_SIZE } from "$lib/server/admin/products";
+import * as schema from "#lib/server/db/schema.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { PRODUCTS_PAGE_SIZE } from "#lib/server/admin/products.ts";
 
 // The route imports the shared lazy `db` proxy; point it at this spec's
 // file-backed client so load + actions are exercised end-to-end against real SQL.
@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;

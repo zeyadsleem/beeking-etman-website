@@ -7,11 +7,11 @@ import {
   listProductsPage,
   PRODUCTS_PAGE_SIZE,
   resolveCategoryIds,
-} from "$lib/server/store";
-import type { Department, SortOrder } from "$lib/server/store";
-import { db } from "$lib/server/db";
-import { t } from "$lib/i18n/messages";
-import { getLang } from "$lib/server/lang";
+} from "#lib/server/store.ts";
+import type { Department, SortOrder } from "#lib/server/store.ts";
+import { db } from "#lib/server/db/index.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { PageServerLoad } from "./$types";
 
 const SORTS = new Set(["newest", "price-asc", "price-desc"]);

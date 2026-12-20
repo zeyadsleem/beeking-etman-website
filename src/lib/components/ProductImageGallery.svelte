@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AspectRatio } from "bits-ui";
-  import { t, type Lang } from "$lib/i18n/messages";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let {
     images,

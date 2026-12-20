@@ -63,3 +63,6 @@ d1-seed.sql
 
 # D1 backups (production data, never commit)
 /backups/
+
+# adapter-cloudflare 10 build output
+/.cloudflare

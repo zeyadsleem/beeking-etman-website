@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, type Lang } from "$lib/i18n/messages";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
   import SearchSuggestions from "./SearchSuggestions.svelte";
 
   let { lang, initial = "", class: className = "", onSearch, onSelect }: {

@@ -3,8 +3,8 @@
     ADMIN_PAYMENT_STATUS_BADGE_CLASS,
     ADMIN_PAYMENT_STATUS_LABEL_KEY,
     type PaymentStatus,
-  } from "$lib/settlement/types";
-  import { t, type Lang } from "$lib/i18n/messages";
+  } from "#lib/settlement/types.ts";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let { status, lang }: { status: PaymentStatus; lang: Lang } = $props();
 </script>

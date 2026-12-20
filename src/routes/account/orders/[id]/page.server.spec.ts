@@ -1,26 +1,25 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import type { Cookies } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const mockState = vi.hoisted(() => ({ db: undefined as unknown }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db() {
     return mockState.db;
   },
 }));
-vi.mock("$env/dynamic/private", () => ({
-  env: {
-    PAYMENT_INSTAPAY_ADDRESS: "shop@instapay",
-    PAYMENT_WALLET_NUMBER: "01000000000",
-    WHATSAPP_NUMBER: "+20 100 000 0000",
-  },
-}));
+registerEnv({
+  PAYMENT_INSTAPAY_ADDRESS: "shop@instapay",
+  PAYMENT_WALLET_NUMBER: "01000000000",
+  WHATSAPP_NUMBER: "+20 100 000 0000",
+});
 
 import { load } from "./+page.server";
 
@@ -115,6 +114,7 @@ function cookieJar(): Cookies {
       values.delete(name);
     }),
     serialize: () => "",
+    parse: () => ({ name: "", value: "" }),
   };
 }
 

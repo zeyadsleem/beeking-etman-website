@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { CATALOG_PRODUCTS } from "$lib/server/catalog-data";
+import { CATALOG_PRODUCTS } from "#lib/server/catalog-data.ts";
 import {
   FALLBACK_IMAGES,
   fallbackProductImage,

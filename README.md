@@ -6,7 +6,7 @@ optional accounts, and full ar/en i18n.
 
 ## Stack
 
-- SvelteKit 2 (Svelte 5, runes), TypeScript strict
+- SvelteKit 3 (Svelte 5, runes), TypeScript 6 strict
 - Tailwind CSS v4 (Cairo variable font, RTL); UI primitives via `bits-ui` v2
 - Drizzle ORM + SQLite — lazy driver: Cloudflare **D1** in production,
   libsql (`file:local.db`) for local dev/tests

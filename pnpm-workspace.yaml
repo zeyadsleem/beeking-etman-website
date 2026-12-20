@@ -3,31 +3,18 @@ allowBuilds:
   esbuild: true
   sharp: false
   workerd: true
+# Vite+ 1.x unified toolchain (Kit 3 migration): vite/vitest resolve to the
+# Vite+ builds (Vite 8 core + bundled Vitest 5) instead of upstream, matching
+# the proven Mawid/Noor/Portfolio setup.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.9
-  vitest: 4.1.10
-  vite-plus: 0.2.9
-  "@vitest/browser-playwright": 4.1.10
-  "@vitest/coverage-v8": 4.1.10
-minimumReleaseAgeExclude:
-  - "@voidzero-dev/vite-plus-core@0.2.9"
-  - "@voidzero-dev/vite-plus-darwin-arm64@0.2.9"
-  - "@voidzero-dev/vite-plus-darwin-x64@0.2.9"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@0.2.9"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@0.2.9"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@0.2.9"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@0.2.9"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@0.2.9"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@0.2.9"
-  - vite-plus@0.2.9
-  - miniflare@5.20260910.0-alpha
-  - wrangler@4.131.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vitest: 5.1.2
+  vite-plus: 1.11.1
+  "@vitest/browser-playwright": 5.1.2
+  "@vitest/coverage-v8": 5.1.2
 overrides:
   vite: "catalog:"
   vitest: "catalog:"
-  "@sveltejs/kit>cookie": "^0.7.2"
-  lodash: "^4.17.24"
-  esbuild: "^0.25.0"
 peerDependencyRules:
   allowAny:
     - vite
@@ -35,3 +22,5 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     vitest: "*"
+minimumReleaseAgeExclude:
+  - svelte@5.62.0

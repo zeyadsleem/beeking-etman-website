@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "$lib/components/Button.svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { Department } from "$lib/server/store";
-  import type { ProductInput } from "$lib/server/admin/products";
+  import Button from "#lib/components/Button.svelte";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { Department } from "#lib/server/store.ts";
+  import type { ProductInput } from "#lib/server/admin/products.ts";
 
   let {
     lang,

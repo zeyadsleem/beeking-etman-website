@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, notExists, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { z } from "zod";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 // Slug candidates follow the storefront's lowercase ASCII words joined by
 // single hyphens; an Arabic-only source folds to nothing and falls back to

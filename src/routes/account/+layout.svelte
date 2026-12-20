@@ -1,5 +1,5 @@
 <script lang="ts">
-  import AccountSidebar from "$lib/components/account/AccountSidebar.svelte";
+  import AccountSidebar from "#lib/components/account/AccountSidebar.svelte";
   import type { Snippet } from "svelte";
   import type { LayoutData } from "./$types";
 

@@ -22,7 +22,7 @@ function props(overrides: Partial<Record<string, unknown>> = {}) {
 
 describe("ProductImageGallery", () => {
   it("shows the first image and switches when a thumbnail is clicked", async () => {
-    render(ProductImageGallery, { props: props() });
+    await render(ProductImageGallery, { props: props() });
 
     await expect.element(page.getByRole("img").first()).toHaveAttribute("src", IMAGES[0]);
     expect(page.getByRole("tab").elements()).toHaveLength(3);
@@ -34,7 +34,7 @@ describe("ProductImageGallery", () => {
   });
 
   it("opens the lightbox on the main image and shows the counter", async () => {
-    render(ProductImageGallery, { props: props() });
+    await render(ProductImageGallery, { props: props() });
 
     await page.getByRole("button", { name: "فتح معرض الصور" }).click();
 
@@ -43,7 +43,7 @@ describe("ProductImageGallery", () => {
   });
 
   it("navigates with arrow keys and closes with Escape", async () => {
-    render(ProductImageGallery, { props: props({ lang: "en" }) });
+    await render(ProductImageGallery, { props: props({ lang: "en" }) });
 
     await page.getByRole("button", { name: "Open image gallery" }).click();
     await userEvent.keyboard("{ArrowRight}");
@@ -59,7 +59,7 @@ describe("ProductImageGallery", () => {
   });
 
   it("resets to the first image when the active key changes", async () => {
-    const result = render(ProductImageGallery, { props: props() });
+    const result = await render(ProductImageGallery, { props: props() });
 
     await page.getByRole("tab").nth(2).click();
     await expect.element(page.getByRole("img").first()).toHaveAttribute("src", IMAGES[2]);

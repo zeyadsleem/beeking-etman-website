@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
-/** Minimal env surface this module needs; satisfied by $env/dynamic/private. */
+/** Minimal env surface this module needs; satisfied by getEnv() (#lib/server/env.ts). */
 export interface AdminEnv {
   readonly ADMIN_EMAIL?: string | undefined;
 }

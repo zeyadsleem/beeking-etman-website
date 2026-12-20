@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { parsePaymentMethod, parsePaymentStatus } from "$lib/settlement/types";
+import * as schema from "#lib/server/db/schema.ts";
+import { parsePaymentMethod, parsePaymentStatus } from "#lib/settlement/types.ts";
 import { applyPaymentTransition } from "./lifecycle";
 
 export type ClaimResult =

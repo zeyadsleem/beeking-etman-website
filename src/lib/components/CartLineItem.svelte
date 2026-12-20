@@ -2,12 +2,12 @@
   import QuantityPicker from "./QuantityPicker.svelte";
   import Price from "./Price.svelte";
   import ProductArt from "./ProductArt.svelte";
-  import { formatEGP } from "$lib/currency";
-  import { closeDrawer, removeFromCart, setQuantity } from "$lib/cart-store.svelte";
-  import { itemId, lineTotal } from "$lib/cart";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import { productPath, isPlaceholderImage } from "$lib/storefront";
-  import type { CartItem } from "$lib/cart";
+  import { formatEGP } from "#lib/currency.ts";
+  import { closeDrawer, removeFromCart, setQuantity } from "#lib/cart-store.svelte.ts";
+  import { itemId, lineTotal } from "#lib/cart.ts";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import { productPath, isPlaceholderImage } from "#lib/storefront.ts";
+  import type { CartItem } from "#lib/cart.ts";
 
   let { item, lang, size = "page" }: { item: CartItem; lang: Lang; size?: "drawer" | "page" } = $props();
 

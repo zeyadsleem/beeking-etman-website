@@ -26,7 +26,12 @@ test.afterAll(() => {
 });
 
 async function setLang(page: Page, lang: Lang): Promise<void> {
-  const response = await page.request.post(`/api/lang?lang=${lang}`);
+  // Kit 3 CSRF: a POST with no Origin header is forbidden; browsers always
+  // send same-origin Origin, page.request does not — set it explicitly.
+  const origin = page.url().startsWith("http")
+    ? new URL(page.url()).origin
+    : `http://localhost:${process.env.E2E_PORT ?? 4173}`;
+  const response = await page.request.post(`/api/lang?lang=${lang}`, { headers: { origin } });
   expect(response.ok()).toBe(true);
 }
 

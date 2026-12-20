@@ -41,7 +41,9 @@ test("hero headline follows the selected language", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "مملكة النحل عتمان الأصلي" })).toBeVisible();
 
-  await page.request.post("/api/lang?lang=en");
+  await page.request.post("/api/lang?lang=en", {
+    headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+  });
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Kingdom of Honey — Etman Original" }),

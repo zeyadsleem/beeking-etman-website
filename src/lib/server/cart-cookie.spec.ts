@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { parse, serialize } from "cookie";
+import { parseCookie, stringifyCookie } from "cookie";
 import type { Cookies } from "@sveltejs/kit";
-import type { CartLine } from "$lib/cart";
+import type { CartLine } from "#lib/cart.ts";
 import {
   CART_COOKIE_NAME,
   clearCartCookie,
@@ -15,7 +15,11 @@ import {
 const SECRET = "test-secret-for-cookie-signing";
 
 function headerFor(lines: CartLine[]): string {
-  return parse(serialize(CART_COOKIE_NAME, signCartCookie(SECRET, lines)))[CART_COOKIE_NAME] ?? "";
+  return (
+    parseCookie(stringifyCookie({ [CART_COOKIE_NAME]: signCartCookie(SECRET, lines) }))[
+      CART_COOKIE_NAME
+    ] ?? ""
+  );
 }
 
 describe("cart-cookie", () => {

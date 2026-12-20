@@ -6,12 +6,12 @@ import {
   resolveCategoryIds,
   type Department,
   type SortOrder,
-} from "$lib/server/store";
-import { db } from "$lib/server/db";
-import { t, localized } from "$lib/i18n/messages";
-import { getLang } from "$lib/server/lang";
-import * as schema from "$lib/server/db/schema";
-import { getCategoryBySlug } from "$lib/server/categories";
+} from "#lib/server/store.ts";
+import { db } from "#lib/server/db/index.ts";
+import { t, localized } from "#lib/i18n/messages.ts";
+import { getLang } from "#lib/server/lang.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { getCategoryBySlug } from "#lib/server/categories.ts";
 import type { PageServerLoad } from "./$types";
 
 const SORTS = new Set(["newest", "price-asc", "price-desc"]);

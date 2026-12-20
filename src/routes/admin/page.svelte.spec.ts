@@ -1,10 +1,10 @@
 import { page } from "vite-plus/test/browser";
 import { describe, expect, it } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
-import { formatEGP } from "$lib/currency";
-import { t } from "$lib/i18n/messages";
-import type { DashboardStats } from "$lib/server/admin/stats";
-import type { Lang } from "$lib/i18n/messages";
+import { formatEGP } from "#lib/currency.ts";
+import { t } from "#lib/i18n/messages.ts";
+import type { DashboardStats } from "#lib/server/admin/stats.ts";
+import type { Lang } from "#lib/i18n/messages.ts";
 import DashboardPage from "./+page.svelte";
 
 // Intl currency formatting embeds non-breaking spaces; vitest-browser
@@ -41,49 +41,49 @@ async function expectDashboardIn(lang: Lang): Promise<void> {
   // missing catalog entry fails here in either language.
   await expect
     .element(page.getByTestId("admin-stats-title"))
-    .toHaveTextContent(t(lang, "admin.stats.title"));
+    .toMatchTextContent(t(lang, "admin.stats.title"));
   await expect
     .element(page.getByTestId("stat-revenue"))
-    .toHaveTextContent(normalized(formatEGP(stats.kpis.revenue, lang)));
+    .toMatchTextContent(normalized(formatEGP(stats.kpis.revenue, lang)));
   await expect
     .element(page.getByTestId("stat-orders"))
-    .toHaveTextContent(String(stats.kpis.orders));
+    .toMatchTextContent(String(stats.kpis.orders));
   await expect
     .element(page.getByTestId("stat-customers"))
-    .toHaveTextContent(String(stats.kpis.customers));
+    .toMatchTextContent(String(stats.kpis.customers));
   await expect
     .element(page.getByTestId("status-breakdown"))
-    .toHaveTextContent(t(lang, "admin.stats.byStatus"));
+    .toMatchTextContent(t(lang, "admin.stats.byStatus"));
   await expect
     .element(page.getByTestId("status-chip-pending_confirmation"))
-    .toHaveTextContent(t(lang, "admin.orders.pending_confirmation"));
+    .toMatchTextContent(t(lang, "admin.orders.pending_confirmation"));
   await expect
     .element(page.getByTestId("status-chip-cancelled"))
-    .toHaveTextContent(t(lang, "admin.orders.cancelled"));
+    .toMatchTextContent(t(lang, "admin.orders.cancelled"));
   await expect
     .element(page.getByTestId("series-heading"))
-    .toHaveTextContent(t(lang, "admin.stats.last30Days"));
+    .toMatchTextContent(t(lang, "admin.stats.last30Days"));
   await expect
     .element(page.getByTestId("series-table"))
-    .toHaveTextContent(t(lang, "admin.stats.day"));
+    .toMatchTextContent(t(lang, "admin.stats.day"));
   await expect
     .element(page.getByTestId("top-products-table"))
-    .toHaveTextContent(normalized(formatEGP(stats.topProducts[0]!.revenue, lang)));
+    .toMatchTextContent(normalized(formatEGP(stats.topProducts[0]!.revenue, lang)));
   const lowStockLink = page.getByTestId("low-stock-link");
   await expect.element(lowStockLink).toHaveAttribute("href", "/admin/products/p-1");
-  await expect.element(lowStockLink).toHaveTextContent("عسل سدر");
+  await expect.element(lowStockLink).toMatchTextContent("عسل سدر");
 }
 
 describe("admin dashboard page", () => {
   it("renders every section through the Arabic catalog", async () => {
-    render(DashboardPage, { data: { stats, lang: "ar" } });
+    await render(DashboardPage, { data: { stats, lang: "ar" } });
 
     await expectDashboardIn("ar");
     await expect.element(page.getByText(t("ar", "admin.stats.noLowStock"))).not.toBeInTheDocument();
   });
 
   it("renders every section through the English catalog", async () => {
-    render(DashboardPage, { data: { stats, lang: "en" } });
+    await render(DashboardPage, { data: { stats, lang: "en" } });
 
     await expectDashboardIn("en");
     // The Task 3 placeholder hardcoded Arabic section names; none of them may
@@ -92,7 +92,7 @@ describe("admin dashboard page", () => {
   });
 
   it("shows the healthy-stock message instead of links when nothing is low", async () => {
-    render(DashboardPage, { data: { stats: { ...stats, lowStock: [] }, lang: "en" } });
+    await render(DashboardPage, { data: { stats: { ...stats, lowStock: [] }, lang: "en" } });
 
     await expect.element(page.getByText(t("en", "admin.stats.noLowStock"))).toBeInTheDocument();
     await expect.element(page.getByTestId("low-stock-link")).not.toBeInTheDocument();

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { productPhotos } from "$lib/product-media";
+  import { productPhotos } from "#lib/product-media.ts";
   import { AspectRatio } from "bits-ui";
-  import { addToCart } from "$lib/cart-store.svelte";
-  import { cartItemPayload } from "$lib/cart";
+  import { addToCart } from "#lib/cart-store.svelte.ts";
+  import { cartItemPayload } from "#lib/cart.ts";
   import Price from "./Price.svelte";
   import ProductArt from "./ProductArt.svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { ProductSummary } from "$lib/server/store";
-  import { isPlaceholderImage, productPath } from "$lib/storefront";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { ProductSummary } from "#lib/server/store.ts";
+  import { isPlaceholderImage, productPath } from "#lib/storefront.ts";
 
   let { lang = "ar", product }: { lang?: Lang; product: ProductSummary } = $props();
 

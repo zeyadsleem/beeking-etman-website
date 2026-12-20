@@ -1,13 +1,13 @@
 <script lang="ts">
   import { Select, ToggleGroup } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
-  import HoneycombIcon from "$lib/components/HoneycombIcon.svelte";
-  import ProductCard from "$lib/components/ProductCard.svelte";
-  import SearchSuggestions from "$lib/components/SearchSuggestions.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
+  import ProductCard from "#lib/components/ProductCard.svelte";
+  import SearchSuggestions from "#lib/components/SearchSuggestions.svelte";
   import { goto } from "$app/navigation";
-  import { getDir, t, type Lang } from "$lib/i18n/messages";
-  import type { Department, SortOrder } from "$lib/server/store";
-  import type { StorePageData } from "$lib/server/store-page";
+  import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
+  import type { Department, SortOrder } from "#lib/server/store.ts";
+  import type { StorePageData } from "#lib/server/store-page.ts";
 
   let {
     data,

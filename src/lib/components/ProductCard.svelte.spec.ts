@@ -5,7 +5,7 @@ import ProductCard from "./ProductCard.svelte";
 
 describe("ProductCard", () => {
   it("does not label an available product sold out when its first size is unavailable", async () => {
-    render(ProductCard, {
+    await render(ProductCard, {
       lang: "en",
       product: {
         id: "mixed-stock",
@@ -33,7 +33,7 @@ describe("ProductCard", () => {
   });
 
   it("renders product name and formatted price", async () => {
-    render(ProductCard, {
+    await render(ProductCard, {
       product: {
         id: "p1",
         name: "عسل سدر مصري",
@@ -73,7 +73,7 @@ describe("ProductCard", () => {
   });
 
   it("shows out-of-stock state and disabled button", async () => {
-    render(ProductCard, {
+    await render(ProductCard, {
       product: {
         id: "p2",
         name: "عسل السدر الجبلي",

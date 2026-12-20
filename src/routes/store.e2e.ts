@@ -79,7 +79,7 @@ test("sort dropdown shows translated labels in Arabic", async ({ page }) => {
   await page.goto("/products", { waitUntil: "domcontentloaded" });
   await waitForApp(page);
 
-  const sortTrigger = page.getByRole("button", { name: "ترتيب المنتجات" });
+  const sortTrigger = page.getByRole("combobox", { name: "ترتيب المنتجات" });
   await expect(sortTrigger).toContainText("الأحدث");
   await expect(sortTrigger).not.toContainText("newest");
 });

@@ -1,17 +1,17 @@
 import { error, fail } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
-import { env } from "$env/dynamic/private";
-import { db } from "$lib/server/db";
-import { getOrderAccessSecret, readOrderAccessCookie } from "$lib/server/order-access";
-import { getLang } from "$lib/server/lang";
-import * as schema from "$lib/server/db/schema";
-import { t, type MessageKey } from "$lib/i18n/messages";
-import { receivingAccountFor, settlementConfig } from "$lib/server/settlement/config";
-import { submitClaim, type ClaimResult } from "$lib/server/settlement/claims";
-import { sendPaymentClaimed } from "$lib/server/email";
-import { customerOrderWhatsappText, whatsappLink } from "$lib/server/settlement/whatsapp";
-import { parsePaymentMethod, parsePaymentStatus } from "$lib/settlement/types";
-import { clientAddressKey, createDbRateLimiter } from "$lib/server/rate-limit";
+import { getEnv } from "#lib/server/env.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getOrderAccessSecret, readOrderAccessCookie } from "#lib/server/order-access.ts";
+import { getLang } from "#lib/server/lang.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { t, type MessageKey } from "#lib/i18n/messages.ts";
+import { receivingAccountFor, settlementConfig } from "#lib/server/settlement/config.ts";
+import { submitClaim, type ClaimResult } from "#lib/server/settlement/claims.ts";
+import { sendPaymentClaimed } from "#lib/server/email.ts";
+import { customerOrderWhatsappText, whatsappLink } from "#lib/server/settlement/whatsapp.ts";
+import { parsePaymentMethod, parsePaymentStatus } from "#lib/settlement/types.ts";
+import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
 import type { Actions, PageServerLoad, RequestEvent } from "./$types";
 
 // Spec §3.4.3: 5 claims per order per hour, 20 per IP per hour.
@@ -67,7 +67,7 @@ async function loadAccessibleOrder(event: RequestEvent, id: string): Promise<Ord
   const hasCapability = await readOrderAccessCookie(
     event.cookies,
     row.id,
-    getOrderAccessSecret(env),
+    getOrderAccessSecret(getEnv()),
   );
   if (!ownsOrder && !hasCapability) return null;
   return row;
@@ -80,7 +80,7 @@ export const load: PageServerLoad = async (event) => {
   const row = await loadAccessibleOrder(event, params.id);
   if (!row) error(404, t(lang, "order.notFound"));
 
-  const config = settlementConfig(env);
+  const config = settlementConfig(getEnv());
   const method = parsePaymentMethod(row.paymentMethod);
   const isTransfer = method === "instapay" || method === "wallet";
   const paymentStatus = parsePaymentStatus(row.paymentStatus);

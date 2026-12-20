@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Dialog } from "bits-ui";
-  import { formatEGP } from "$lib/currency";
-  import { closeDrawer, getSyncError, getTotals, loadCart, state as cartState } from "$lib/cart-store.svelte";
-  import { itemId } from "$lib/cart";
+  import { formatEGP } from "#lib/currency.ts";
+  import { closeDrawer, getSyncError, getTotals, loadCart, state as cartState } from "#lib/cart-store.svelte.ts";
+  import { itemId } from "#lib/cart.ts";
   import Button from "./Button.svelte";
   import CartLineItem from "./CartLineItem.svelte";
   import CartDrawerSkeleton from "./CartDrawerSkeleton.svelte";
   import HoneycombIcon from "./HoneycombIcon.svelte";
   import Price from "./Price.svelte";
-  import { getDir, t, type Lang } from "$lib/i18n/messages";
+  import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
 
   let { lang = "ar" }: { lang?: Lang } = $props();
   let loaded = $state(false);

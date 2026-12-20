@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Combobox } from "bits-ui";
-  import { formatEGP } from "$lib/currency";
-  import { trackSearch } from "$lib/analytics-events";
-  import { getDir, t, type Lang } from "$lib/i18n/messages";
-  import { productPath } from "$lib/storefront";
-  import { searchClient } from "$lib/features/search/client";
+  import { formatEGP } from "#lib/currency.ts";
+  import { trackSearch } from "#lib/analytics-events.ts";
+  import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
+  import { productPath } from "#lib/storefront.ts";
+  import { searchClient } from "#lib/features/search/client.ts";
   import Button from "./Button.svelte";
   import SearchSkeleton from "./SearchSkeleton.svelte";
 

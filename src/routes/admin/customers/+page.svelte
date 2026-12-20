@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
-  import { formatEGP } from "$lib/currency";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import { scrollable } from "#lib/actions/scrollable.ts";
+  import { formatEGP } from "#lib/currency.ts";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

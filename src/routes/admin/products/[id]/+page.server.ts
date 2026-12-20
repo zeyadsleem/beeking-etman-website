@@ -1,28 +1,29 @@
+import { getEnv } from "#lib/server/env.ts";
 import { error, fail } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { listCategoriesWithCounts } from "$lib/server/admin/categories";
+import { listCategoriesWithCounts } from "#lib/server/admin/categories.ts";
 import {
   addProductImage,
   deleteProductImage,
   listProductImages,
   reorderProductImages,
   setCoverUrl,
-} from "$lib/server/admin/product-images";
-import { deleteVariant, getProductForEdit, upsertVariant } from "$lib/server/admin/products";
-import { logAdminAction } from "$lib/server/admin/audit";
-import { isAdminRole } from "$lib/server/admin/roles";
+} from "#lib/server/admin/product-images.ts";
+import { deleteVariant, getProductForEdit, upsertVariant } from "#lib/server/admin/products.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
 import {
   applyProductForm,
   parseVariantForm,
   productFormFailure,
-} from "$lib/server/admin/product-form";
-import { saveProductImage } from "$lib/server/admin/upload";
-import { localized, t } from "$lib/i18n/messages";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { getLang } from "$lib/server/lang";
-import type { Department } from "$lib/server/store";
+} from "#lib/server/admin/product-form.ts";
+import { saveProductImage } from "#lib/server/admin/upload.ts";
+import { localized, t } from "#lib/i18n/messages.ts";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { getLang } from "#lib/server/lang.ts";
+import type { Department } from "#lib/server/store.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
@@ -104,9 +105,9 @@ export const actions: Actions = {
       .get();
     if (!existing) return fail(404, { message: t(lang, "errors.unexpected") });
 
-    const platform = event.platform;
-    if (!platform) return fail(503, { message: t(lang, "errors.storageUnavailable") });
-    const upload = await saveProductImage(platform.env.MEDIA, raw);
+    const media = getEnv().MEDIA;
+    if (!media) return fail(503, { message: t(lang, "errors.storageUnavailable") });
+    const upload = await saveProductImage(media, raw);
     if (!upload.ok) {
       const failure = productFormFailure(upload.reason);
       return fail(failure.status, { message: t(lang, failure.messageKey) });
@@ -129,9 +130,9 @@ export const actions: Actions = {
 
     let url: string;
     if (raw instanceof File && raw.size > 0) {
-      const platform = event.platform;
-      if (!platform) return fail(503, { message: t(lang, "errors.storageUnavailable") });
-      const upload = await saveProductImage(platform.env.MEDIA, raw);
+      const media = getEnv().MEDIA;
+      if (!media) return fail(503, { message: t(lang, "errors.storageUnavailable") });
+      const upload = await saveProductImage(media, raw);
       if (!upload.ok) {
         const failure = productFormFailure(upload.reason);
         return fail(failure.status, { message: t(lang, failure.messageKey) });

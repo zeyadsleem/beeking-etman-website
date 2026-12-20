@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import {
   allowedTransitions,
   ORDER_STATUSES,
@@ -10,14 +10,14 @@ import {
   type OrderStatus,
   type PaymentMethod,
   type PaymentStatus,
-} from "$lib/settlement/types";
+} from "#lib/settlement/types.ts";
 import {
   applyOrderTransition,
   canTransitionOrder,
   storedOrderStatusValues,
   type BatchStatement,
-} from "$lib/server/settlement/lifecycle";
-import { affectedRowCount, retryOnBusy } from "$lib/server/sqlite";
+} from "#lib/server/settlement/lifecycle.ts";
+import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
 
 export { allowedTransitions, ORDER_STATUSES, parseOrderStatus };
 export type { OrderStatus };

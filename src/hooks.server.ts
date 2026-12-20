@@ -1,12 +1,22 @@
-import type { Handle } from "@sveltejs/kit";
-import { building } from "$app/environment";
-import { auth } from "$lib/server/auth";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import { clientAddressKey, createDbRateLimiter, AUTH_RATE_LIMITS } from "$lib/server/rate-limit";
-import { getDir, t } from "$lib/i18n/messages";
-import { applySecurityHeaders } from "$lib/server/security-headers";
+import type { Handle } from "@sveltejs/kit/hooks";
+import { building } from "$app/env";
+import { env as workerEnv, waitUntil } from "cloudflare:workers";
+import { ensureEnvValidated, registerEnv, type BeekingEnv } from "#lib/server/env.ts";
+import { auth } from "#lib/server/auth.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { clientAddressKey, createDbRateLimiter, AUTH_RATE_LIMITS } from "#lib/server/rate-limit.ts";
+import { getDir, t } from "#lib/i18n/messages.ts";
+import { applySecurityHeaders } from "#lib/server/security-headers.ts";
 import { svelteKitHandler } from "better-auth/svelte-kit";
+
+// Kit 3 + adapter-cloudflare 10: bindings/secrets come from
+// `cloudflare:workers` (stubbed by the adapter in `vp dev`, real in
+// workerd/Pages). This is the ONLY module that imports it; everything else
+// reads through getEnv() (#lib/server/env.ts). Registration runs at module
+// evaluation, before the first request reaches `handle` below; auth/db
+// construction is lazy, so nothing reads env before this point.
+registerEnv(workerEnv as BeekingEnv, waitUntil);
 
 // Better Auth's JSON API (POST /api/auth/sign-in/email, /api/auth/sign-up/email)
 // is served by the svelteKitHandler below and would otherwise bypass the
@@ -54,6 +64,7 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 // the server for English visitors so first paint is already LTR — otherwise
 // hydration flips direction after paint, shifting the whole layout (CLS).
 export const handle: Handle = async ({ event, resolve }) => {
+  ensureEnvValidated();
   const lang = getLang(event);
   const response = await handleBetterAuth({
     event,

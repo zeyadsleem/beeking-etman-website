@@ -1,16 +1,16 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { z } from "zod";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import { t } from "$lib/i18n/messages";
-import { isAdminRole } from "$lib/server/admin/roles";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
 import {
   createTransfer,
   listTransfers,
   listWarehouses,
   completeTransfer,
   INVENTORY_PAGE_SIZE,
-} from "$lib/server/admin/inventory";
+} from "#lib/server/admin/inventory.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 const pageParam = z.coerce

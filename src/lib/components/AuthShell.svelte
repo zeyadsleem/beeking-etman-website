@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { type Lang } from "$lib/i18n/messages";
+  import { type Lang } from "#lib/i18n/messages.ts";
   let { lang = "ar", title, helper, children }: { lang?: Lang; title: string; helper?: string; children: import("svelte").Snippet } = $props();
 </script>
 <section class="mx-auto my-8 w-full max-w-lg rounded-2xl border border-cocoa-200 bg-parchment px-5 py-8 sm:my-12 sm:px-10 sm:py-10" lang={lang}>

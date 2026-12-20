@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { db } from "$lib/server/db";
+import { db } from "#lib/server/db/index.ts";
 import { sql } from "drizzle-orm";
 import type { RequestHandler } from "./$types";
 

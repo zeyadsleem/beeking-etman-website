@@ -1,8 +1,8 @@
 import { page } from "vite-plus/test/browser";
 import { describe, expect, it } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
-import { t } from "$lib/i18n/messages";
-import type { AdminOrderRow } from "$lib/server/admin/orders";
+import { t } from "#lib/i18n/messages.ts";
+import type { AdminOrderRow } from "#lib/server/admin/orders.ts";
 import type { PageData } from "./$types";
 import OrdersPage from "./+page.svelte";
 
@@ -44,16 +44,16 @@ function listData(overrides: Partial<ListData> = {}): { data: ListData } {
 
 describe("admin orders list", () => {
   it("renders the payment method column and the payment status badge", async () => {
-    render(OrdersPage, listData());
+    await render(OrdersPage, listData());
 
     const row = page.getByTestId("admin-order-row");
-    await expect.element(row).toHaveTextContent(t("ar", "admin.orders.paymentColumn"));
-    await expect.element(row).toHaveTextContent(t("ar", "checkout.method.instapay"));
-    await expect.element(row).toHaveTextContent(t("ar", "admin.orders.payment.pending_review"));
+    await expect.element(row).toMatchTextContent(t("ar", "admin.orders.paymentColumn"));
+    await expect.element(row).toMatchTextContent(t("ar", "checkout.method.instapay"));
+    await expect.element(row).toMatchTextContent(t("ar", "admin.orders.payment.pending_review"));
   });
 
   it("links the review-queue shortcut to the pending review filter", async () => {
-    render(OrdersPage, listData({ status: "shipped", payment: "paid" }));
+    await render(OrdersPage, listData({ status: "shipped", payment: "paid" }));
 
     await expect
       .element(page.getByTestId("review-queue-shortcut"))
@@ -61,7 +61,7 @@ describe("admin orders list", () => {
   });
 
   it("keeps the other active filters when flipping one payment chip", async () => {
-    render(OrdersPage, listData({ q: "HNY", status: "shipped", payment: "paid" }));
+    await render(OrdersPage, listData({ q: "HNY", status: "shipped", payment: "paid" }));
 
     const unpaid = page.getByRole("link", {
       name: t("ar", "admin.orders.payment.unpaid"),
@@ -73,7 +73,7 @@ describe("admin orders list", () => {
   });
 
   it("links status chips and pagination with the payment filter preserved", async () => {
-    render(OrdersPage, listData({ q: "HNY", status: "shipped", payment: "paid", total: 25 }));
+    await render(OrdersPage, listData({ q: "HNY", status: "shipped", payment: "paid", total: 25 }));
 
     const confirmed = page.getByRole("link", {
       name: t("ar", "admin.orders.confirmed"),
@@ -90,7 +90,7 @@ describe("admin orders list", () => {
   });
 
   it("exports with the active status and payment filters", async () => {
-    render(OrdersPage, listData({ status: "shipped", payment: "paid" }));
+    await render(OrdersPage, listData({ status: "shipped", payment: "paid" }));
 
     await expect
       .element(page.getByRole("link", { name: t("ar", "admin.orders.exportCsv"), exact: true }))

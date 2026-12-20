@@ -1,16 +1,16 @@
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
-import { CATEGORY_TREE, getCategoryBySlug } from "$lib/server/categories";
+import { CATEGORY_TREE, getCategoryBySlug } from "#lib/server/categories.ts";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import type { CartItem, CartLine } from "$lib/cart";
-import { localized, type Lang } from "$lib/i18n/messages";
-import * as schema from "$lib/server/db/schema";
-import { ftsNormalizeSqlExpr, normalizeArabic } from "$lib/server/arabic";
+import type { CartItem, CartLine } from "#lib/cart.ts";
+import { localized, type Lang } from "#lib/i18n/messages.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { ftsNormalizeSqlExpr, normalizeArabic } from "#lib/server/arabic.ts";
 import {
   fallbackProductImage,
   isSeedLibraryImage,
   resolveProductImage,
-} from "$lib/product-fallback-image";
-import { isPlaceholderImage } from "$lib/storefront";
+} from "#lib/product-fallback-image.ts";
+import { isPlaceholderImage } from "#lib/storefront.ts";
 
 export interface ProductVariantSummary {
   id: string;

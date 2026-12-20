@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 for (const lang of ["en", "ar"]) {
   test(`${lang} mobile menu opens from the burger side`, async ({ page }) => {
-    await page.request.post(`/api/lang?lang=${lang}`);
+    await page.request.post(`/api/lang?lang=${lang}`, {
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const burger = page.getByRole("button", { name: lang === "en" ? "Menu" : "القائمة" });
@@ -23,7 +25,9 @@ for (const lang of ["en", "ar"]) {
 
 for (const lang of ["en", "ar"]) {
   test(`${lang} cart drawer opens from the cart button side`, async ({ page }) => {
-    await page.request.post(`/api/lang?lang=${lang}`);
+    await page.request.post(`/api/lang?lang=${lang}`, {
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+    });
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const cartButton = page.getByRole("button", {
@@ -45,7 +49,9 @@ for (const lang of ["en", "ar"]) {
   });
 
   test(`${lang} cart drawer is wider on mobile`, async ({ page }) => {
-    await page.request.post(`/api/lang?lang=${lang}`);
+    await page.request.post(`/api/lang?lang=${lang}`, {
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page
@@ -65,7 +71,9 @@ for (const [lang, edge] of [
   ["ar", "left"],
 ] as const) {
   test(`${lang} edge swipe from the ${edge} opens the mobile menu`, async ({ page }) => {
-    await page.request.post(`/api/lang?lang=${lang}`);
+    await page.request.post(`/api/lang?lang=${lang}`, {
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.evaluate((fromRight) => {
@@ -94,7 +102,9 @@ for (const [lang, edge] of [
 
 for (const lang of ["en", "ar"]) {
   test(`${lang} storefront supports mobile search and keyboard navigation`, async ({ page }) => {
-    await page.request.post(`/api/lang?lang=${lang}`);
+    await page.request.post(`/api/lang?lang=${lang}`, {
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 4173}` },
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.screenshot({ path: `/tmp/opencode/storefront-${lang}-mobile.png`, fullPage: true });

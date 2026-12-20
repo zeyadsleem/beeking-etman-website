@@ -1,8 +1,8 @@
 import { and, eq, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { affectedRowCount, retryOnBusy } from "$lib/server/sqlite";
-import { TRANSFER_PAYMENT_METHODS } from "$lib/settlement/types";
+import * as schema from "#lib/server/db/schema.ts";
+import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
+import { TRANSFER_PAYMENT_METHODS } from "#lib/settlement/types.ts";
 import { paymentEventStatement } from "./lifecycle";
 
 /**

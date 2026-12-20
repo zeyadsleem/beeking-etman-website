@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
+  import Button from "#lib/components/Button.svelte";
 
   let {
     open,

@@ -1,19 +1,19 @@
 import { error, redirect } from "@sveltejs/kit";
 import { and, asc, eq } from "drizzle-orm";
-import { env } from "$env/dynamic/private";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { t } from "$lib/i18n/messages";
-import { getLang } from "$lib/server/lang";
-import { loginRedirectPath } from "$lib/server/login-redirect";
-import { receivingAccountFor, settlementConfig } from "$lib/server/settlement/config";
-import { customerOrderWhatsappText, whatsappLink } from "$lib/server/settlement/whatsapp";
+import { getEnv } from "#lib/server/env.ts";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { loginRedirectPath } from "#lib/server/login-redirect.ts";
+import { receivingAccountFor, settlementConfig } from "#lib/server/settlement/config.ts";
+import { customerOrderWhatsappText, whatsappLink } from "#lib/server/settlement/whatsapp.ts";
 import {
   isV1PaymentMethod,
   parsePaymentMethod,
   parsePaymentStatus,
   PAYMENT_METHOD_LABEL_KEY,
-} from "$lib/settlement/types";
+} from "#lib/settlement/types.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {
@@ -53,7 +53,7 @@ export const load: PageServerLoad = async (event) => {
     .where(eq(schema.orderItem.orderId, order.id))
     .orderBy(asc(schema.orderItem.productName));
 
-  const config = settlementConfig(env);
+  const config = settlementConfig(getEnv());
   const method = parsePaymentMethod(order.paymentMethod);
   const isTransfer = method === "instapay" || method === "wallet";
   const paymentStatus = parsePaymentStatus(order.paymentStatus);

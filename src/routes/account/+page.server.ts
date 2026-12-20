@@ -1,12 +1,12 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { APIError } from "better-auth/api";
-import { auth } from "$lib/server/auth";
-import { db } from "$lib/server/db";
-import { clientAddressKey, createDbRateLimiter } from "$lib/server/rate-limit";
-import { getLang } from "$lib/server/lang";
-import { loginRedirectPath } from "$lib/server/login-redirect";
-import { nameSchema } from "$lib/server/name-schema";
-import { t } from "$lib/i18n/messages";
+import { auth } from "#lib/server/auth.ts";
+import { db } from "#lib/server/db/index.ts";
+import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { loginRedirectPath } from "#lib/server/login-redirect.ts";
+import { nameSchema } from "#lib/server/name-schema.ts";
+import { t } from "#lib/i18n/messages.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 const accountLimiter = createDbRateLimiter(db, { windowMs: 60_000, max: 15 });

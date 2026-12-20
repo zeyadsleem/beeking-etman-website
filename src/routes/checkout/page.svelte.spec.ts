@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
 import { page } from "vite-plus/test/browser";
-import type { SubmitFunction } from "@sveltejs/kit";
+import type { SubmitFunction } from "$app/forms";
 import CheckoutPage from "./+page.svelte";
 import type { PageData } from "./$types";
-import { state } from "$lib/cart-store.svelte";
+import { state } from "#lib/cart-store.svelte.ts";
 
 const enhanced = vi.hoisted(() => ({ submit: undefined as SubmitFunction | undefined }));
 vi.mock("$app/forms", () => ({
@@ -12,7 +12,7 @@ vi.mock("$app/forms", () => ({
     enhanced.submit = submit;
   },
 }));
-vi.mock("$lib/analytics-events", () => ({
+vi.mock("#lib/analytics-events.ts", () => ({
   trackBeginCheckout: vi.fn(),
   trackAddToCart: vi.fn(),
   trackRemoveFromCart: vi.fn(),
@@ -42,7 +42,7 @@ describe("enhanced checkout redirects", () => {
     { location: "/checkout/success/order-id?replayed=1", remaining: 1 },
     { location: "/checkout/success/order-id", remaining: 0 },
   ])("leaves $remaining cart lines after $location", async ({ location, remaining }) => {
-    render(CheckoutPage, {
+    await render(CheckoutPage, {
       data: {
         lang: "en",
         nonce: crypto.randomUUID(),
@@ -90,7 +90,7 @@ describe("payment method field", () => {
   }
 
   it("renders a radio per offered method", async () => {
-    render(CheckoutPage, { data: baseData(["cod", "instapay"]), form: null });
+    await render(CheckoutPage, { data: baseData(["cod", "instapay"]), form: null });
     await expect.element(page.getByRole("radio", { name: /Cash on delivery/ })).toBeVisible();
     await expect.element(page.getByRole("radio", { name: /InstaPay transfer/ })).toBeVisible();
     await expect
@@ -99,7 +99,7 @@ describe("payment method field", () => {
   });
 
   it("shows the no-methods notice and disables submit", async () => {
-    render(CheckoutPage, { data: baseData([]), form: null });
+    await render(CheckoutPage, { data: baseData([]), form: null });
     await expect
       .element(page.getByText("No payment method is available right now", { exact: false }))
       .toBeVisible();

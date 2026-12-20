@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import { t } from "$lib/i18n/messages";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import { t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

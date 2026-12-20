@@ -1,5 +1,5 @@
 <script lang="ts">
-  import AdminShell from "$lib/components/admin/AdminShell.svelte";
+  import AdminShell from "#lib/components/admin/AdminShell.svelte";
   import type { LayoutData } from "./$types";
 
   let { children, data }: { children: import("svelte").Snippet; data: LayoutData } = $props();

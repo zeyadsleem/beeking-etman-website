@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { affectedRowCount } from "$lib/server/sqlite";
+import * as schema from "#lib/server/db/schema.ts";
+import { affectedRowCount } from "#lib/server/sqlite.ts";
 import {
   allowedTransitions,
   type OrderStatus,
@@ -9,9 +9,9 @@ import {
   type PaymentEventType,
   type PaymentMethod,
   type PaymentStatus,
-} from "$lib/settlement/types";
+} from "#lib/settlement/types.ts";
 
-export { parseOrderStatus, parsePaymentStatus } from "$lib/settlement/types";
+export { parseOrderStatus, parsePaymentStatus } from "#lib/settlement/types.ts";
 
 // --- Transition guards ---
 

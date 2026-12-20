@@ -1,5 +1,5 @@
 import { implement } from "@orpc/server";
-import { getSearchSuggestions } from "$lib/server/store";
+import { getSearchSuggestions } from "#lib/server/store.ts";
 import { searchContract } from "./contract";
 import type { SearchRpcContext } from "./context";
 

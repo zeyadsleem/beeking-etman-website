@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import ProductForm from "$lib/components/admin/ProductForm.svelte";
-  import VariantEditor from "$lib/components/admin/VariantEditor.svelte";
-  import GalleryEditor from "$lib/components/admin/GalleryEditor.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { t } from "$lib/i18n/messages";
+  import ProductForm from "#lib/components/admin/ProductForm.svelte";
+  import VariantEditor from "#lib/components/admin/VariantEditor.svelte";
+  import GalleryEditor from "#lib/components/admin/GalleryEditor.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

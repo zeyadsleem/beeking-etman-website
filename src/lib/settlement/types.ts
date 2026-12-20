@@ -1,4 +1,4 @@
-import type { MessageKey } from "$lib/i18n/messages";
+import type { MessageKey } from "#lib/i18n/messages.ts";
 
 // --- Fulfillment lifecycle (spec docs/superpowers/specs/2026-09-17-manual-settlement-design.md §3.1) ---
 

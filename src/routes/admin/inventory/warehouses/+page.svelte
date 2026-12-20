@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import EmptyState from "$lib/components/admin/EmptyState.svelte";
-  import { t } from "$lib/i18n/messages";
+  import { scrollable } from "#lib/actions/scrollable.ts";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import EmptyState from "#lib/components/admin/EmptyState.svelte";
+  import { t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

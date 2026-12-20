@@ -2,9 +2,9 @@
   import { onMount } from "svelte";
   import { afterNavigate, beforeNavigate, onNavigate } from "$app/navigation";
   import { page } from "$app/state";
-  import { getDir, t } from "$lib/i18n/messages";
-  import { initPostHog, setPersonProperties, getPostHog } from "$lib/analytics";
-  import { posthogKey } from "$lib/site";
+  import { getDir, t } from "#lib/i18n/messages.ts";
+  import { initPostHog, setPersonProperties, getPostHog } from "#lib/analytics.ts";
+  import { posthogKey } from "#lib/site.ts";
   import "./layout.css";
   // Critical font subsets preloaded per language so first paint already uses
   // the webfont (swap + metric fallback covers the rest, no CLS). URLs are
@@ -16,11 +16,11 @@
   import plexLatin400 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2?url";
   import plexLatin700 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2?url";
   import amiriArabic700 from "@fontsource/amiri/files/amiri-arabic-700-normal.woff2?url";
-  import Header from "$lib/components/Header.svelte";
-  import Footer from "$lib/components/Footer.svelte";
-  import CartDrawer from "$lib/components/CartDrawer.svelte";
-  import ScrollToTop from "$lib/components/ScrollToTop.svelte";
-  import TopProgressBar from "$lib/components/TopProgressBar.svelte";
+  import Header from "#lib/components/Header.svelte";
+  import Footer from "#lib/components/Footer.svelte";
+  import CartDrawer from "#lib/components/CartDrawer.svelte";
+  import ScrollToTop from "#lib/components/ScrollToTop.svelte";
+  import TopProgressBar from "#lib/components/TopProgressBar.svelte";
   import type { LayoutData } from "./$types";
 
   let { children, data }: { children: import("svelte").Snippet; data: LayoutData } = $props();

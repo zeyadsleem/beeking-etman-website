@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
   import LockKeyhole from "@lucide/svelte/icons/lock-keyhole";
-  import { t } from "$lib/i18n/messages";
+  import { t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

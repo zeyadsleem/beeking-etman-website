@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { canonicalUrl } from "$lib/site";
-  import type { JsonLdObject } from "$lib/seo";
+  import { canonicalUrl } from "#lib/site.ts";
+  import type { JsonLdObject } from "#lib/seo.ts";
 
   let {
     title,

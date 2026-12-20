@@ -1,6 +1,116 @@
-import { building, dev } from "$app/environment";
-import { env } from "$env/dynamic/private";
-import { normalizeWhatsappNumber } from "$lib/server/settlement/whatsapp";
+/**
+ * Runtime environment access (Kit 3 + adapter-cloudflare 10).
+ *
+ * `event.platform` no longer exists; bindings and secrets come from the
+ * `cloudflare:workers` module. Only `src/hooks.server.ts` imports that
+ * module (the adapter stubs it in `vp dev`, workerd/Pages provide it in
+ * production) and registers the bindings here via {@link registerEnv}, so
+ * the rest of the server code — and plain Node scripts/tests, which never
+ * load hooks — can read env without a Workers-only static import.
+ * `process.env` is the fallback layer (local dev, tests, e2e .dev.vars via
+ * wrangler); registered worker bindings/secrets win over it.
+ */
+import { building, dev } from "$app/env";
+import type { KvLikeNamespace } from "#lib/server/admin/upload.ts";
+import { normalizeWhatsappNumber } from "#lib/server/settlement/whatsapp.ts";
+
+/** Minimal structural view of D1 (the shape Drizzle's D1 driver exercises);
+ * kept local so workers-types globals don't leak into client code. */
+export interface D1DatabaseLike {
+  prepare(query: string): {
+    bind(...values: unknown[]): unknown;
+    first<T = unknown>(colName?: string): Promise<T | null>;
+    run<T = unknown>(): Promise<{ results?: unknown[]; success: boolean; meta: unknown }>;
+    all<T = unknown>(): Promise<{ results?: T[]; success: boolean; meta: unknown }>;
+    raw<T = unknown>(): Promise<T[]>;
+  };
+  exec(query: string): Promise<{ results?: unknown[]; success: boolean; meta: unknown }>;
+  batch<T extends readonly unknown[]>(statements: T): Promise<unknown[]>;
+  dump(): Promise<ArrayBuffer>;
+}
+
+/** Minimal structural view of the Cloudflare Email Service send() binding. */
+export interface EmailSendBinding {
+  send(options: {
+    to: string | string[];
+    from: string | { email: string; name: string };
+    subject: string;
+    html?: string;
+    text?: string;
+    cc?: string | string[];
+    bcc?: string | string[];
+    replyTo?: string | { email: string; name: string };
+  }): Promise<{ messageId: string }>;
+}
+
+export interface BeekingEnv {
+  DB?: D1DatabaseLike;
+  MEDIA?: KvLikeNamespace;
+  EMAIL?: EmailSendBinding;
+  ASSETS?: { fetch(input: string | Request): Promise<Response> };
+  BETTER_AUTH_SECRET?: string;
+  ORDER_ACCESS_SECRET?: string;
+  CART_SIGNING_SECRET?: string;
+  ORIGIN?: string;
+  ADMIN_EMAIL?: string;
+  ADMIN_NOTIFY_EMAILS?: string;
+  EMAIL_FROM?: string;
+  WHATSAPP_NUMBER?: string;
+  DATABASE_URL?: string;
+  PAYMENT_INSTAPAY_ADDRESS?: string;
+  PAYMENT_WALLET_NUMBER?: string;
+  PAYMENTS_COD_ENABLED?: string;
+  COD_HOLD_MINUTES?: string;
+  ORDER_HOLD_MINUTES?: string;
+  [key: string]: unknown;
+}
+
+type WaitUntil = (promise: Promise<unknown>) => void;
+
+const globalRef = globalThis as typeof globalThis & {
+  __beeking_env?: BeekingEnv;
+  __beeking_wait_until?: WaitUntil;
+  __beeking_env_validated?: boolean;
+};
+
+/** Called once from hooks.server.ts with the `cloudflare:workers` env. */
+export function registerEnv(env: BeekingEnv | undefined | null, waitUntil?: WaitUntil): void {
+  if (env && Object.keys(env).length) globalRef.__beeking_env = env;
+  if (waitUntil) globalRef.__beeking_wait_until = waitUntil;
+}
+
+/** Test seam: drop registered bindings so specs start from process.env. */
+export function clearRegisteredEnv(): void {
+  globalRef.__beeking_env = undefined;
+  globalRef.__beeking_wait_until = undefined;
+  globalRef.__beeking_env_validated = undefined;
+}
+
+export function getEnv(): BeekingEnv {
+  const fromProcess: BeekingEnv =
+    typeof process !== "undefined" && process.env ? (process.env as BeekingEnv) : {};
+  const merged: BeekingEnv = { ...fromProcess };
+  for (const [key, value] of Object.entries(globalRef.__beeking_env ?? {})) {
+    if (value !== undefined && value !== "") merged[key] = value;
+  }
+  return merged;
+}
+
+/**
+ * Background work after the response (edge-cache fills). Uses the
+ * `cloudflare:workers` waitUntil registered by hooks; elsewhere the promise
+ * is simply observed so rejections never go unhandled.
+ */
+export function background(promise: Promise<unknown>): void {
+  const observed = promise.catch((error: unknown) =>
+    console.error("background task failed", error),
+  );
+  try {
+    globalRef.__beeking_wait_until?.(observed);
+  } catch (error) {
+    console.error("background task failed", error);
+  }
+}
 
 const MIN_SECRET_LENGTH = 32;
 // Plausibility, not RFC completeness: one @ separating local part from a
@@ -12,8 +122,8 @@ function isPlausibleEmail(value: string): boolean {
 }
 
 /**
- * Pure production-env contract, exercised directly by unit tests and by the
- * boot-time check below. Throws on any misconfiguration so production fails
+ * Pure production-env contract, exercised directly by unit tests and by
+ * ensureEnvValidated() below. Throws on any misconfiguration so production fails
  * fast at startup instead of misbehaving per-request. Optional vars must be
  * well-formed when present; absent vars stay legal.
  */
@@ -73,13 +183,14 @@ export function validateProductionEnv(vars: Record<string, string | undefined>):
   }
 }
 
-function validateEnv(): void {
-  // SvelteKit imports the server bundle during the build step (postbuild
-  // analysis) with `building = true`; skip validation then so `vite build`
-  // works without secrets set. Production runtime still fails fast.
-  if (building) return;
-  if (dev) return;
-  validateProductionEnv(env);
+/**
+ * Boot-time production contract check, run once from hooks.server.ts on the
+ * first request (registration must happen first, so this can no longer be a
+ * module side effect). Skipped while building and in dev.
+ */
+export function ensureEnvValidated(): void {
+  if (globalRef.__beeking_env_validated) return;
+  globalRef.__beeking_env_validated = true;
+  if (building || dev) return;
+  validateProductionEnv(getEnv() as Record<string, string | undefined>);
 }
-
-validateEnv();

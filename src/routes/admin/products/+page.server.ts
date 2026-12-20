@@ -1,13 +1,17 @@
 import { fail } from "@sveltejs/kit";
 import { asc, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { deleteProduct, listAdminProducts, PRODUCTS_PAGE_SIZE } from "$lib/server/admin/products";
-import { logAdminAction } from "$lib/server/admin/audit";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { t } from "$lib/i18n/messages";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { getLang } from "$lib/server/lang";
+import {
+  deleteProduct,
+  listAdminProducts,
+  PRODUCTS_PAGE_SIZE,
+} from "#lib/server/admin/products.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 // URL search params are untrusted input: normalize `page` here so a malformed

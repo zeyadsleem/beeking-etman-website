@@ -1,4 +1,5 @@
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
+import type { BeekingEnv } from "#lib/server/env.ts";
 import type { Cookies } from "@sveltejs/kit";
 
 // Guest order access: a per-order HMAC capability token stored in an
@@ -75,7 +76,7 @@ export async function readOrderAccessCookie(
   return verifyOrderToken(raw, orderId, secret);
 }
 
-export function getOrderAccessSecret(env: typeof import("$env/dynamic/private").env): string {
+export function getOrderAccessSecret(env: BeekingEnv): string {
   if (env.ORDER_ACCESS_SECRET) return env.ORDER_ACCESS_SECRET;
   if (dev) return "dev-order-access-signing-secret";
   throw new Error("ORDER_ACCESS_SECRET is required to sign the order access cookie");

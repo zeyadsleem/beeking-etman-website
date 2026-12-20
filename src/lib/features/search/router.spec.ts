@@ -5,9 +5,9 @@ import { drizzle } from "drizzle-orm/libsql";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { call } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import * as schema from "$lib/server/db/schema";
-import { createDbRateLimiter } from "$lib/server/rate-limit";
-import { ftsNormalizeSqlExpr } from "$lib/server/arabic";
+import * as schema from "#lib/server/db/schema.ts";
+import { createDbRateLimiter } from "#lib/server/rate-limit.ts";
+import { ftsNormalizeSqlExpr } from "#lib/server/arabic.ts";
 import { searchRouter } from "./router";
 import type { SearchRpcContext } from "./context";
 

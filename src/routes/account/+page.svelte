@@ -1,8 +1,8 @@
 <script lang="ts">
   import LogOut from "@lucide/svelte/icons/log-out";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { t } from "$lib/i18n/messages";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

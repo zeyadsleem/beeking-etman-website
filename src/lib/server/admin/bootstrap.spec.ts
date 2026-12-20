@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import { isAdminEmail, promoteAdminByEmail, type AdminEnv } from "./bootstrap";
 
 // Plain records satisfy AdminEnv, so tests inject env directly instead of

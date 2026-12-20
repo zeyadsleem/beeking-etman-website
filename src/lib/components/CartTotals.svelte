@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { formatEGP } from "$lib/currency";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { CartTotals } from "$lib/cart";
+  import { formatEGP } from "#lib/currency.ts";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { CartTotals } from "#lib/cart.ts";
 
   let { totals, lang, itemCount }: { totals: CartTotals; lang: Lang; itemCount?: number } = $props();
 </script>

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import EmptyState from "$lib/components/admin/EmptyState.svelte";
-  import { t, type Lang, type MessageKey } from "$lib/i18n/messages";
-  import { formatDate } from "$lib/i18n/messages";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import EmptyState from "#lib/components/admin/EmptyState.svelte";
+  import { t, type Lang, type MessageKey } from "#lib/i18n/messages.ts";
+  import { formatDate } from "#lib/i18n/messages.ts";
   import type { PageData, ActionData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData | null } = $props();

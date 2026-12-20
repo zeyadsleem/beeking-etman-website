@@ -6,11 +6,11 @@ import {
   updateUserRole,
   USER_ROLES,
   USERS_PAGE_SIZE,
-} from "$lib/server/admin/roles";
-import { t } from "$lib/i18n/messages";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import type { UserRole } from "$lib/server/admin/roles";
+} from "#lib/server/admin/roles.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import type { UserRole } from "#lib/server/admin/roles.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 const MAX_SAFE_INTEGER = 2 ** 53 - 1;

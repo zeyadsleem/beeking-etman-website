@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Dialog } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { AddressInput, SavedAddress } from "$lib/server/addresses";
+  import Button from "#lib/components/Button.svelte";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { AddressInput, SavedAddress } from "#lib/server/addresses.ts";
 
   let {
     lang,

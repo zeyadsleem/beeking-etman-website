@@ -1,3 +1,4 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 
@@ -9,8 +10,8 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { isActionFailure, type RequestEvent } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
-import { t } from "$lib/i18n/messages";
+import * as schema from "#lib/server/db/schema.ts";
+import { t } from "#lib/i18n/messages.ts";
 
 // The route imports the shared lazy `db` proxy; point it at this spec's
 // file-backed client so load + action are exercised end-to-end against real SQL.
@@ -18,7 +19,7 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;
@@ -131,23 +132,23 @@ interface EventOptions {
   langCookie?: "ar" | "en";
   fields?: Record<string, string>;
   files?: Record<string, File>;
-  /** Omitted entirely when undefined — exercises the no-platform guard. */
-  platform?: { env: { MEDIA: unknown } };
+  /** Omitted entirely when undefined — exercises the no-binding guard. */
+  media?: unknown;
 }
 
 // The loader reads `url`, `cookies.get`, and request headers (getLang); the
 // action additionally reads `locals.user?.role`, the multipart body, and
-// `platform.env.MEDIA` — fabricate exactly that surface.
+// MEDIA is injected through registerEnv (the Kit 3 env seam).
 function fakeEvent(opts: EventOptions = {}): RequestEvent {
   const body = new FormData();
   for (const [key, value] of Object.entries(opts.fields ?? {})) body.set(key, value);
   for (const [key, file] of Object.entries(opts.files ?? {})) body.set(key, file);
+  registerEnv({ MEDIA: opts.media as never });
   return {
     url: new URL("http://localhost/admin/products/new"),
     cookies: { get: (name: string) => (name === "lang" ? opts.langCookie : undefined) },
     request: new Request("http://localhost/admin/products/new", { method: "POST", body }),
     locals: { user: opts.role === undefined ? undefined : { role: opts.role } },
-    ...(opts.platform === undefined ? {} : { platform: opts.platform }),
   } as unknown as RequestEvent;
 }
 
@@ -395,7 +396,7 @@ describe("admin new product default action", () => {
           fields: baseFields(categoryId),
           files: { image: pngFile() },
           role: "admin",
-          platform: { env: { MEDIA: ns } },
+          media: ns,
         }),
       ),
     ).rejects.toMatchObject({ status: 303 });
@@ -433,7 +434,7 @@ describe("admin new product default action", () => {
             fields: baseFields(categoryId),
             files: { image: file() },
             role: "admin",
-            platform: { env: { MEDIA: ns } },
+            media: ns,
           }),
         ),
       );
@@ -455,7 +456,7 @@ describe("admin new product default action", () => {
           fields: baseFields(categoryId),
           files: { image: pngFile() },
           role: "admin",
-          platform: { env: { MEDIA: ns } },
+          media: ns,
         }),
       ),
     );
@@ -487,7 +488,7 @@ describe("admin new product default action", () => {
           fields: { ...baseFields(categoryId), imageUrl: "https://cdn.example.com/pasted.jpg" },
           role: "admin",
           files: { image: pngFile() },
-          platform: { env: { MEDIA: ns } },
+          media: ns,
         }),
       ),
     ).rejects.toMatchObject({ status: 303 });

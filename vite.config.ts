@@ -8,7 +8,16 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    // Docs are prose, not code; oxfmt reformatting them only creates churn.
+    ignorePatterns: [
+      "docs/**",
+      ".impeccable/**",
+      "pnpm-lock.yaml",
+      ".svelte-kit/**",
+      ".cloudflare/**",
+    ],
+  },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
@@ -23,10 +32,18 @@ export default defineConfig({
           filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
       },
       adapter: adapter(),
-      typescript: {
-        config: (config) => {
-          config.include.push("../drizzle.config.ts");
-        },
+      // Kit 3 CSRF: form-action POSTs are accepted from the request's own
+      // origin plus these explicit trusted origins (production Pages domain
+      // and local dev/e2e). Better Auth JSON POSTs are rate-limited in
+      // hooks.server.ts and carry their own origin checks.
+      csrf: {
+        trustedOrigins: [
+          "https://beeking-etman-website.pages.dev",
+          "http://localhost:4173",
+          "http://127.0.0.1:4173",
+          "http://localhost:5173",
+          "http://127.0.0.1:5173",
+        ],
       },
     }),
   ]),
@@ -103,6 +120,19 @@ export default defineConfig({
 
       {
         extends: "./vite.config.ts",
+        resolve: {
+          alias: [
+            {
+              // adapter-cloudflare adds the `workerd` resolve condition,
+              // which would give server specs the web build of libsql
+              // (no `file:` URLs). Specs run in Node against file-backed
+              // SQLite, so pin the Node entry here; production bundles
+              // keep the workerd entry and use D1.
+              find: /^@libsql\/client$/,
+              replacement: "@libsql/client/node",
+            },
+          ],
+        },
         test: {
           name: "server",
           environment: "node",

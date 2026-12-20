@@ -1,7 +1,7 @@
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { listWarehouses } from "$lib/server/admin/inventory";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { listWarehouses } from "#lib/server/admin/inventory.ts";
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 

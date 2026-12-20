@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowLeft, ArrowRight, PackageCheck, Truck } from "@lucide/svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let { lang = "ar" }: { lang?: Lang } = $props();
   const Arrow = $derived(lang === "ar" ? ArrowLeft : ArrowRight);

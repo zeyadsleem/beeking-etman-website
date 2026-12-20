@@ -3,8 +3,8 @@
  * can compose them from load data; all URLs are absolute against the site
  * origin. Prices are stored in piastres and emitted in EGP.
  */
-import { canonicalUrl, siteOrigin } from "$lib/site";
-import type { Lang } from "$lib/i18n/messages";
+import { canonicalUrl, siteOrigin } from "#lib/site.ts";
+import type { Lang } from "#lib/i18n/messages.ts";
 
 export type JsonLdObject = Record<string, unknown>;
 

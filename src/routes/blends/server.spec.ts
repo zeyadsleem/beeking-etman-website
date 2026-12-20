@@ -3,7 +3,7 @@ import { existsSync, unlinkSync } from "node:fs";
 import { isRedirect } from "@sveltejs/kit";
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import type { RequestEvent } from "./$types";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;

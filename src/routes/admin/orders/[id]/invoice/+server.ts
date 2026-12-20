@@ -1,9 +1,9 @@
 import { error } from "@sveltejs/kit";
-import { getOrderWithItems } from "$lib/server/admin/orders";
-import { generateInvoiceHtml } from "$lib/server/invoice";
-import { db } from "$lib/server/db";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { logAdminAction } from "$lib/server/admin/audit";
+import { getOrderWithItems } from "#lib/server/admin/orders.ts";
+import { generateInvoiceHtml } from "#lib/server/invoice.ts";
+import { db } from "#lib/server/db/index.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async (event) => {

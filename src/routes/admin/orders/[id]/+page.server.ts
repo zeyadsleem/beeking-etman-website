@@ -7,7 +7,7 @@ import {
   parseOrderStatus,
   transitionOrderStatus,
   type TransitionResult,
-} from "$lib/server/admin/orders";
+} from "#lib/server/admin/orders.ts";
 import {
   cleanSettlementText,
   extendHold,
@@ -15,25 +15,25 @@ import {
   refundPayment,
   verifyPayment,
   type SettlementActionResult,
-} from "$lib/server/admin/settlement";
-import { HOLD_EXTENSION_HOURS } from "$lib/settlement/types";
-import { logAdminAction } from "$lib/server/admin/audit";
-import { t } from "$lib/i18n/messages";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { getLang } from "$lib/server/lang";
-import { isAdminRole } from "$lib/server/admin/roles";
+} from "#lib/server/admin/settlement.ts";
+import { HOLD_EXTENSION_HOURS } from "#lib/settlement/types.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
 import {
   sendOrderStatusUpdate,
   sendPaymentConfirmed,
   sendPaymentFailed,
   sendRefund,
-} from "$lib/server/email";
+} from "#lib/server/email.ts";
 import {
   adminOrderWhatsappText,
   normalizeWhatsappNumber,
   whatsappLink,
-} from "$lib/server/settlement/whatsapp";
+} from "#lib/server/settlement/whatsapp.ts";
 import type { Actions, PageServerLoad, RequestEvent } from "./$types";
 
 /** Display label for the reviewing admin; falls back to the stored user id. */

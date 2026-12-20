@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test";
 import { unlinkSync, existsSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import {
   MAX_ADDRESSES,
   addressSchema,

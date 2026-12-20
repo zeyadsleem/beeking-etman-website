@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { listStockAlerts, listWarehouses } from "$lib/server/admin/inventory";
-import * as schema from "$lib/server/db/schema";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { listStockAlerts, listWarehouses } from "#lib/server/admin/inventory.ts";
+import * as schema from "#lib/server/db/schema.ts";
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 

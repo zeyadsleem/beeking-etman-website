@@ -1,7 +1,7 @@
 import { and, desc, eq, ne, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { logAdminAction } from "$lib/server/admin/audit";
+import * as schema from "#lib/server/db/schema.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
 import {
   USER_ROLES,
   type UserRole,
@@ -10,7 +10,7 @@ import {
   isUserRole,
   isAdminRole,
   isRoleManager,
-} from "$lib/admin-roles";
+} from "#lib/admin-roles.ts";
 
 export {
   USER_ROLES,
@@ -20,7 +20,7 @@ export {
   isUserRole,
   isAdminRole,
   isRoleManager,
-} from "$lib/admin-roles";
+} from "#lib/admin-roles.ts";
 
 export interface AdminUserRow {
   id: string;

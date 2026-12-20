@@ -8,8 +8,8 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import type { OrderStatus } from "$lib/settlement/types";
+import * as schema from "#lib/server/db/schema.ts";
+import type { OrderStatus } from "#lib/settlement/types.ts";
 import {
   cairoTodayMidnightMs,
   LOW_STOCK_THRESHOLD,

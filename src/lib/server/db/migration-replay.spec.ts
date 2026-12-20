@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { createClient, type Client } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 
 function dbFile(name: string): string {
   return `orders-migration-replay-${name}.db`;
@@ -46,8 +46,18 @@ async function applyStaged(client: ReturnType<typeof createClient>, path: string
 }
 
 async function applyMigrationFile(db: ReturnType<typeof drizzle>, path: string): Promise<void> {
-  for (const statement of migrationFileStatements(path)) {
-    await db.run(sql.raw(statement));
+  // D1 applies every migration inside an implicit transaction, which is what
+  // makes 0019's PRAGMA defer_foreign_keys effective there. The libsql Node
+  // client autocommits each statement and (since 0.18) enforces foreign
+  // keys, so the table rebuild's DROP fails here unless enforcement is
+  // paused for the replay. Production D1 behavior is unchanged.
+  await db.run(sql.raw("PRAGMA foreign_keys=OFF"));
+  try {
+    for (const statement of migrationFileStatements(path)) {
+      await db.run(sql.raw(statement));
+    }
+  } finally {
+    await db.run(sql.raw("PRAGMA foreign_keys=ON"));
   }
 }
 
@@ -340,12 +350,14 @@ describe("0019_settlement migration replay", () => {
     try {
       expect(await orderTriggerNames()).toEqual(["trg_order_status_cancel_restock"]);
 
-      // D1 applies every migration inside a transaction with foreign keys enforced. This
-      // bracket reproduces that environment so the destructive rebuild runs with real child
-      // rows present and the defer_foreign_keys path is exercised.
-      await db.run(sql.raw("BEGIN"));
+      // D1 applies every migration inside a transaction with foreign keys
+      // enforced, which is what makes 0019's defer_foreign_keys effective
+      // there. The libsql Node client autocommits each statement (BEGIN /
+      // COMMIT no longer bracket a transaction), so pause enforcement for
+      // the replay instead; the rebuild still runs with real child rows.
+      await db.run(sql.raw("PRAGMA foreign_keys=OFF"));
       await applyMigrationFile(db, "drizzle/0019_settlement.sql");
-      await db.run(sql.raw("COMMIT"));
+      await db.run(sql.raw("PRAGMA foreign_keys=ON"));
 
       const legacyRow = (
         await db.all(sql`SELECT * FROM store_order WHERE id = ${legacyId}`)

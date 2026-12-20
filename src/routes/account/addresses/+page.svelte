@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Dialog } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import AddressDialog from "$lib/components/account/AddressDialog.svelte";
-  import { t } from "$lib/i18n/messages";
-  import type { AddressInput, SavedAddress } from "$lib/server/addresses";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import AddressDialog from "#lib/components/account/AddressDialog.svelte";
+  import { t } from "#lib/i18n/messages.ts";
+  import type { AddressInput, SavedAddress } from "#lib/server/addresses.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

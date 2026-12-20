@@ -1,4 +1,4 @@
-import { isLang, LANG_COOKIE_NAME, type Lang } from "$lib/i18n/messages";
+import { isLang, LANG_COOKIE_NAME, type Lang } from "#lib/i18n/messages.ts";
 import type { RequestEvent } from "@sveltejs/kit";
 
 // The store targets an Arabic-speaking audience, so Arabic wins whenever the

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, lt, lte, ne, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import { ORDER_STATUSES, parseOrderStatus, type OrderStatus } from "./orders";
 
 /**

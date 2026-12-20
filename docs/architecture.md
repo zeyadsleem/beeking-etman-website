@@ -4,7 +4,7 @@ Living description of the honey storefront system.
 
 ## Stack
 
-- SvelteKit 2.70 (Svelte 5, runes), TypeScript strict
+- SvelteKit 3.5 (Svelte 5, runes), TypeScript 6 strict
 - Tailwind CSS v4 with Cairo variable font; Arabic RTL layout (`dir="rtl"`)
 - Drizzle ORM + SQLite (`local.db`, libsql client), drizzle-kit for schema
 - Better Auth (`auth` package) with password provider; tables in

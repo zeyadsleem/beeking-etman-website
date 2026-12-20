@@ -1,11 +1,11 @@
 import { fail, redirect } from "@sveltejs/kit";
-import { listCategoriesWithCounts } from "$lib/server/admin/categories";
-import { applyProductForm, productFormFailure } from "$lib/server/admin/product-form";
-import { logAdminAction } from "$lib/server/admin/audit";
-import { isAdminRole } from "$lib/server/admin/roles";
-import { localized, t } from "$lib/i18n/messages";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
+import { listCategoriesWithCounts } from "#lib/server/admin/categories.ts";
+import { applyProductForm, productFormFailure } from "#lib/server/admin/product-form.ts";
+import { logAdminAction } from "#lib/server/admin/audit.ts";
+import { isAdminRole } from "#lib/server/admin/roles.ts";
+import { localized, t } from "#lib/i18n/messages.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {

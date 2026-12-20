@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
-import { getLang } from "$lib/server/lang";
-import { loginRedirectPath } from "$lib/server/login-redirect";
+import { getLang } from "#lib/server/lang.ts";
+import { loginRedirectPath } from "#lib/server/login-redirect.ts";
 import type { LayoutServerLoad } from "./$types";
 
 export const load: LayoutServerLoad = (event) => {

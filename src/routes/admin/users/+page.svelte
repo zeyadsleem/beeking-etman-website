@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
   import Search from "@lucide/svelte/icons/search";
   import UsersRound from "@lucide/svelte/icons/users-round";
-  import EmptyState from "$lib/components/admin/EmptyState.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { USER_ROLES, type UserRole } from "$lib/admin-roles";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import EmptyState from "#lib/components/admin/EmptyState.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { USER_ROLES, type UserRole } from "#lib/admin-roles.ts";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

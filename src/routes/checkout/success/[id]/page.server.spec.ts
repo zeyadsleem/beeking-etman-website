@@ -1,11 +1,12 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import type { Cookies } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
-import { setOrderAccessCookie } from "$lib/server/order-access";
-import { t } from "$lib/i18n/messages";
+import * as schema from "#lib/server/db/schema.ts";
+import { setOrderAccessCookie } from "#lib/server/order-access.ts";
+import { t } from "#lib/i18n/messages.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
@@ -17,22 +18,20 @@ const mockState = vi.hoisted(() => ({
   limiterCalls: [] as string[],
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db() {
     return mockState.db;
   },
 }));
-vi.mock("$env/dynamic/private", () => ({
-  env: {
-    ORDER_ACCESS_SECRET: "secret",
-    ORIGIN: "https://example.com",
-    PAYMENT_INSTAPAY_ADDRESS: "shop@instapay",
-    PAYMENT_WALLET_NUMBER: "01000000000",
-    WHATSAPP_NUMBER: "+20 100 000 0000",
-    ADMIN_NOTIFY_EMAILS: "ops@example.com",
-  },
-}));
-vi.mock("$lib/server/rate-limit", () => ({
+registerEnv({
+  ORDER_ACCESS_SECRET: "secret",
+  ORIGIN: "https://example.com",
+  PAYMENT_INSTAPAY_ADDRESS: "shop@instapay",
+  PAYMENT_WALLET_NUMBER: "01000000000",
+  WHATSAPP_NUMBER: "+20 100 000 0000",
+  ADMIN_NOTIFY_EMAILS: "ops@example.com",
+});
+vi.mock("#lib/server/rate-limit.ts", () => ({
   clientAddressKey: () => "test",
   createDbRateLimiter: (_db: unknown, options: { windowMs: number; max: number }) => {
     mockState.limiterOptions.push(options);
@@ -171,6 +170,7 @@ function cookieJar(): Cookies {
       values.delete(name);
     }),
     serialize: () => "",
+    parse: () => ({ name: "", value: "" }),
   };
 }
 

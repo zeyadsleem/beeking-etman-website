@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { z } from "zod";
-import { t, type Lang } from "$lib/i18n/messages";
-import { formatZodErrors } from "$lib/server/checkout-schema";
-import { nameSchema } from "$lib/server/name-schema";
-import * as schema from "$lib/server/db/schema";
+import { t, type Lang } from "#lib/i18n/messages.ts";
+import { formatZodErrors } from "#lib/server/checkout-schema.ts";
+import { nameSchema } from "#lib/server/name-schema.ts";
+import * as schema from "#lib/server/db/schema.ts";
 
 export { formatZodErrors };
 

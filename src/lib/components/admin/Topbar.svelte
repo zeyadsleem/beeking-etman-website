@@ -3,8 +3,8 @@
   import { Dialog } from "bits-ui";
   import LogOut from "@lucide/svelte/icons/log-out";
   import Menu from "@lucide/svelte/icons/menu";
-  import Button from "$lib/components/Button.svelte";
-  import { t, type Lang, type MessageKey } from "$lib/i18n/messages";
+  import Button from "#lib/components/Button.svelte";
+  import { t, type Lang, type MessageKey } from "#lib/i18n/messages.ts";
 
   let {
     lang,

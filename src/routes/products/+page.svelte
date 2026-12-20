@@ -1,15 +1,15 @@
 <script lang="ts">
   import { Select, ToggleGroup } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
-  import Breadcrumb from "$lib/components/Breadcrumb.svelte";
-  import HoneycombIcon from "$lib/components/HoneycombIcon.svelte";
-  import PageHero from "$lib/components/PageHero.svelte";
-  import ProductCard from "$lib/components/ProductCard.svelte";
-  import SearchSuggestions from "$lib/components/SearchSuggestions.svelte";
-  import Seo from "$lib/components/Seo.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
+  import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
+  import PageHero from "#lib/components/PageHero.svelte";
+  import ProductCard from "#lib/components/ProductCard.svelte";
+  import SearchSuggestions from "#lib/components/SearchSuggestions.svelte";
+  import Seo from "#lib/components/Seo.svelte";
   import { goto } from "$app/navigation";
-  import { getDir, t } from "$lib/i18n/messages";
-  import type { Department, SortOrder } from "$lib/server/store";
+  import { getDir, t } from "#lib/i18n/messages.ts";
+  import type { Department, SortOrder } from "#lib/server/store.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

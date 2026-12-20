@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "$lib/components/Button.svelte";
-  import HoneycombIcon from "$lib/components/HoneycombIcon.svelte";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { VariantInput } from "$lib/server/admin/products";
+  import Button from "#lib/components/Button.svelte";
+  import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { VariantInput } from "#lib/server/admin/products.ts";
 
   let {
     lang,

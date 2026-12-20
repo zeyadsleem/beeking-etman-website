@@ -1,5 +1,5 @@
-import { isLang } from "$lib/i18n/messages";
-import { setLangCookie } from "$lib/server/lang";
+import { isLang } from "#lib/i18n/messages.ts";
+import { setLangCookie } from "#lib/server/lang.ts";
 import { json } from "@sveltejs/kit";
 
 export function POST({ url, cookies }: { url: URL; cookies: import("@sveltejs/kit").Cookies }) {

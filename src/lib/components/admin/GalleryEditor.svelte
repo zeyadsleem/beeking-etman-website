@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { t } from "$lib/i18n/messages";
-  import type { Lang } from "$lib/i18n/messages";
-  import type { AdminGalleryImage } from "$lib/server/admin/product-images";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { t } from "#lib/i18n/messages.ts";
+  import type { Lang } from "#lib/i18n/messages.ts";
+  import type { AdminGalleryImage } from "#lib/server/admin/product-images.ts";
 
   let {
     lang,

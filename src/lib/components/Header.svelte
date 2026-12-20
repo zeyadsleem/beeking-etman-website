@@ -5,9 +5,9 @@
   import { onMount } from "svelte";
   import LayoutDashboard from "@lucide/svelte/icons/layout-dashboard";
   import { Moon, Sun } from "@lucide/svelte";
-  import { cartCount, openDrawer } from "$lib/cart-store.svelte";
-  import { edgeForDir, isEdgeSwipe } from "$lib/edge-swipe";
-  import { getDir, t, type Lang } from "$lib/i18n/messages";
+  import { cartCount, openDrawer } from "#lib/cart-store.svelte.ts";
+  import { edgeForDir, isEdgeSwipe } from "#lib/edge-swipe.ts";
+  import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
   import Button from "./Button.svelte";
   import GlobeIcon from "./GlobeIcon.svelte";
   import HeaderSearch from "./HeaderSearch.svelte";

@@ -9,14 +9,18 @@
 
 import { eq, or, isNull } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import { env } from "$env/dynamic/private";
-import * as schema from "$lib/server/db/schema";
-import type { OrderStatus } from "$lib/server/admin/orders";
-import { localized } from "$lib/i18n/messages";
-import { formatEGP } from "$lib/currency";
-import { isV1PaymentMethod, parsePaymentMethod, type V1PaymentMethod } from "$lib/settlement/types";
-import { receivingAccountFor, settlementConfig } from "$lib/server/settlement/config";
-import type { ReleasedHoldStatus } from "$lib/server/settlement/expiry";
+import { getEnv } from "#lib/server/env.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import type { OrderStatus } from "#lib/server/admin/orders.ts";
+import { localized } from "#lib/i18n/messages.ts";
+import { formatEGP } from "#lib/currency.ts";
+import {
+  isV1PaymentMethod,
+  parsePaymentMethod,
+  type V1PaymentMethod,
+} from "#lib/settlement/types.ts";
+import { receivingAccountFor, settlementConfig } from "#lib/server/settlement/config.ts";
+import type { ReleasedHoldStatus } from "#lib/server/settlement/expiry.ts";
 
 // ---------------------------------------------------------------------------
 // Email sending
@@ -33,17 +37,15 @@ interface SendEmailParams {
  * Send a single email through the Cloudflare Email Service binding.
  * When the binding is missing, logs a warning and returns silently.
  */
-export async function sendEmail(
-  platform: Readonly<App.Platform> | undefined,
-  params: SendEmailParams,
-): Promise<void> {
-  const binding = platform?.env.EMAIL;
+export async function sendEmail(params: SendEmailParams): Promise<void> {
+  const binding = getEnv().EMAIL;
   if (!binding) {
     console.warn("[email] EMAIL binding unavailable — skipping send");
     return;
   }
 
-  const fromAddress = env.EMAIL_FROM || "Beeking Etman <noreply@beeking-etman-website.pages.dev>";
+  const fromAddress =
+    getEnv().EMAIL_FROM || "Beeking Etman <noreply@beeking-etman-website.pages.dev>";
 
   await binding.send({
     to: params.to,
@@ -105,10 +107,7 @@ export async function enqueueEmail(
  * (with `sentAt`) on success, or `failed` if the send throws. Best-effort:
  * individual failures never abort the rest of the queue.
  */
-export async function flushOutbox(
-  platform: Readonly<App.Platform> | undefined,
-  db: LibSQLDatabase<typeof schema>,
-): Promise<void> {
+export async function flushOutbox(db: LibSQLDatabase<typeof schema>): Promise<void> {
   const pending = await db
     .select()
     .from(schema.notification)
@@ -117,7 +116,7 @@ export async function flushOutbox(
   for (const row of pending) {
     try {
       const payload = JSON.parse(row.body) as { html?: string; text?: string };
-      await sendEmail(platform, {
+      await sendEmail({
         to: row.recipient,
         subject: row.subject,
         html: payload.html ?? "",
@@ -198,7 +197,7 @@ function formatPrice(price: number): string {
 }
 
 function origin(): string {
-  return env.ORIGIN || "https://beeking-etman-website.pages.dev";
+  return getEnv().ORIGIN || "https://beeking-etman-website.pages.dev";
 }
 
 function trackingUrlFor(orderId: string): string {
@@ -206,7 +205,7 @@ function trackingUrlFor(orderId: string): string {
 }
 
 function adminRecipients(): string[] {
-  return (env.ADMIN_NOTIFY_EMAILS || "")
+  return (getEnv().ADMIN_NOTIFY_EMAILS || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
@@ -271,7 +270,7 @@ export async function sendOrderConfirmation(
   // due on delivery. No copy claims a payment was received.
   const parsedMethod = parsePaymentMethod(row.paymentMethod);
   const method = parsedMethod && isV1PaymentMethod(parsedMethod) ? parsedMethod : null;
-  const transferAccount = method ? receivingAccountFor(settlementConfig(env), method) : null;
+  const transferAccount = method ? receivingAccountFor(settlementConfig(getEnv()), method) : null;
 
   const html = buildOrderConfirmationHtml(row, items, trackingUrl, method, transferAccount);
   const text = buildOrderConfirmationText(row, items, trackingUrl, method, transferAccount);

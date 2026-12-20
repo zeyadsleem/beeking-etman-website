@@ -5,10 +5,10 @@ import { unlinkSync, existsSync } from "node:fs";
 import { eq, sql } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { t } from "$lib/i18n/messages";
+import * as schema from "#lib/server/db/schema.ts";
+import { t } from "#lib/i18n/messages.ts";
 import { createOrder, isNonceConflict } from "./orders";
-import { isBusyError } from "$lib/server/sqlite";
+import { isBusyError } from "#lib/server/sqlite.ts";
 import type { Customer } from "./orders";
 
 const DB_FILE = "orders-test.db";

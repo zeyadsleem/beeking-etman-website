@@ -1,13 +1,13 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { APIError } from "better-auth/api";
-import { promoteAdminByEmail } from "$lib/server/admin/bootstrap";
-import { auth } from "$lib/server/auth";
-import { db } from "$lib/server/db";
-import { env } from "$env/dynamic/private";
-import { getLang } from "$lib/server/lang";
-import { safeRedirectTarget } from "$lib/server/login-redirect";
-import { AUTH_RATE_LIMITS, clientAddressKey, createDbRateLimiter } from "$lib/server/rate-limit";
-import { t } from "$lib/i18n/messages";
+import { promoteAdminByEmail } from "#lib/server/admin/bootstrap.ts";
+import { auth } from "#lib/server/auth.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getEnv } from "#lib/server/env.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { safeRedirectTarget } from "#lib/server/login-redirect.ts";
+import { AUTH_RATE_LIMITS, clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
+import { t } from "#lib/i18n/messages.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 const loginLimiter = createDbRateLimiter(db, AUTH_RATE_LIMITS.login);
@@ -34,7 +34,7 @@ export const actions: Actions = {
         return fail(400, { message: t(lang, "errors.invalidCredentials") });
       return fail(500, { message: t(lang, "errors.unexpected") });
     }
-    await promoteAdminByEmail(db, email, { ADMIN_EMAIL: env.ADMIN_EMAIL });
+    await promoteAdminByEmail(db, email, { ADMIN_EMAIL: getEnv().ADMIN_EMAIL });
     redirect(302, safeRedirectTarget(event.url.searchParams.get("redirectTo")));
   },
 };

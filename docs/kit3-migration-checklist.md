@@ -1,7 +1,17 @@
 # Kit 3 + Vite+ 1.x migration checklist (prep, 2026-12-20)
 
-Status: PREP ONLY. Do last, alone, after Portfolio/Mawid/Noor/Delivery prove
-the stack. Real store — staging verify + fresh D1 backup before starting.
+Status: DONE 2026-12-20. Kit 3.5.3 + adapter-cloudflare 10.0.1 + Vite+ 1.11.1
+deployed to production Pages (deployment 290bb78b) after preview staging
+(kit3-preview branch) proved `cloudflare:workers` on real Pages. Gates:
+svelte-check 0 errors, vp check 0 errors, unit 643/643, coverage green,
+e2e 68/68, mobile audit 80/80 (320/360/390/414/1280, ar/en, light/dark).
+Key adaptations: env seam in src/lib/server/env.ts (hooks registers
+cloudflare:workers env; plain_text Pages vars are NOT exposed there — all
+production vars are secret_text, keep them that way), lazy auth/db proxies,
+scripts/assemble-pages-output.mjs reshapes adapter-10 Workers output into
+the Pages advanced-mode layout CI deploys. HoneyScene/gsap/three/lottie
+deps removed; honey-studio.ts is a stub (files remain, snapshot cannot
+delete). Rollback: previous production deployment a24b1d0e.
 Plan: `~/workspace/research/stack-upgrade-plan-2026-12-20.md`.
 
 ## Current → target

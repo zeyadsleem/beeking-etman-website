@@ -1,5 +1,5 @@
-import { formatEGP } from "$lib/currency";
-import { parseOrderStatus } from "$lib/settlement/types";
+import { formatEGP } from "#lib/currency.ts";
+import { parseOrderStatus } from "#lib/settlement/types.ts";
 
 interface InvoiceOrder {
   number: string;

@@ -2,10 +2,10 @@
   import X from "@lucide/svelte/icons/x";
   import { Dialog } from "bits-ui";
   import { onMount } from "svelte";
-  import Logo from "$lib/components/Logo.svelte";
+  import Logo from "#lib/components/Logo.svelte";
   import Sidebar from "./Sidebar.svelte";
   import Topbar from "./Topbar.svelte";
-  import { getDir, t, type Lang } from "$lib/i18n/messages";
+  import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
 
   let {
     children,

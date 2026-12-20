@@ -1,8 +1,8 @@
 import { redirect } from "@sveltejs/kit";
 import { desc, eq, sql } from "drizzle-orm";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { loginRedirectPath } from "$lib/server/login-redirect";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { loginRedirectPath } from "#lib/server/login-redirect.ts";
 import type { PageServerLoad } from "./$types";
 
 const ORDERS_PAGE_SIZE = 12;

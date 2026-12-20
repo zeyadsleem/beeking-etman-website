@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { t } from "$lib/i18n/messages";
+import { t } from "#lib/i18n/messages.ts";
 import {
   adminOrderWhatsappText,
   customerOrderWhatsappText,

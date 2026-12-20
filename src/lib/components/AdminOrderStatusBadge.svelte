@@ -2,9 +2,9 @@
   import {
     ADMIN_ORDER_STATUS_BADGE_CLASS,
     ADMIN_ORDER_STATUS_LABEL_KEY,
-  } from "$lib/settlement/types";
-  import { t, type Lang } from "$lib/i18n/messages";
-  import type { OrderStatus } from "$lib/server/admin/orders";
+  } from "#lib/settlement/types.ts";
+  import { t, type Lang } from "#lib/i18n/messages.ts";
+  import type { OrderStatus } from "#lib/server/admin/orders.ts";
 
   let { status, lang }: { status: OrderStatus; lang: Lang } = $props();
 </script>

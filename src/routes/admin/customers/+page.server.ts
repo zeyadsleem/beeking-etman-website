@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { listCustomers, CUSTOMERS_PAGE_SIZE } from "$lib/server/admin/customers";
-import { db } from "$lib/server/db";
-import { getLang } from "$lib/server/lang";
+import { listCustomers, CUSTOMERS_PAGE_SIZE } from "#lib/server/admin/customers.ts";
+import { db } from "#lib/server/db/index.ts";
+import { getLang } from "#lib/server/lang.ts";
 import type { PageServerLoad } from "./$types";
 
 // URL search params are untrusted input: normalize `page` here so a malformed

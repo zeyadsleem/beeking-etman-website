@@ -1,7 +1,7 @@
 import { and, eq, lt, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import { isBusyError, sleep, SQLITE_BUSY_RETRIES } from "$lib/server/sqlite";
-import * as schema from "$lib/server/db/schema";
+import { isBusyError, sleep, SQLITE_BUSY_RETRIES } from "#lib/server/sqlite.ts";
+import * as schema from "#lib/server/db/schema.ts";
 
 const GLOBAL_PRUNE_PROBABILITY = 0.01;
 const GLOBAL_PRUNE_WINDOW_MS = 2 * 60 * 60 * 1000;

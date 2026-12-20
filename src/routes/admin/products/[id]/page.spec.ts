@@ -1,3 +1,4 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 
@@ -10,8 +11,8 @@ import { eq } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { isActionFailure, type RequestEvent } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
-import { t } from "$lib/i18n/messages";
+import * as schema from "#lib/server/db/schema.ts";
+import { t } from "#lib/i18n/messages.ts";
 
 // The route imports the shared lazy `db` proxy; point it at this spec's
 // file-backed client so load + actions are exercised end-to-end against real SQL.
@@ -19,7 +20,7 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;
@@ -232,24 +233,25 @@ interface EventOptions {
   langCookie?: "ar" | "en";
   fields?: Record<string, string>;
   files?: Record<string, File>;
-  /** Omitted entirely when undefined — exercises the no-platform guard. */
-  platform?: { env: { MEDIA: unknown } };
+  /** Omitted entirely when undefined — exercises the no-binding guard. */
+  media?: unknown;
 }
 
 // The handlers read `params`, `locals.user?.role`, `cookies.get`, request
-// headers (getLang), the multipart body, and `platform.env.MEDIA` — fabricate
+// headers (getLang) and the multipart body; MEDIA is injected through
+// registerEnv (the Kit 3 env seam) — fabricate
 // exactly that surface.
 function fakeEvent(id: string, opts: EventOptions = {}): RequestEvent {
   const body = new FormData();
   for (const [key, value] of Object.entries(opts.fields ?? {})) body.set(key, value);
   for (const [key, file] of Object.entries(opts.files ?? {})) body.set(key, file);
+  registerEnv({ MEDIA: opts.media as never });
   return {
     params: { id },
     url: new URL(`http://localhost/admin/products/${id}`),
     cookies: { get: (name: string) => (name === "lang" ? opts.langCookie : undefined) },
     request: new Request(`http://localhost/admin/products/${id}`, { method: "POST", body }),
     locals: { user: opts.role === undefined ? undefined : { role: opts.role } },
-    ...(opts.platform === undefined ? {} : { platform: opts.platform }),
   } as unknown as RequestEvent;
 }
 
@@ -452,7 +454,7 @@ describe("admin edit product details action", () => {
         fields: { ...DETAILS_FIELDS, categoryId },
         role: "admin",
         files: { image: pngFile() },
-        platform: { env: { MEDIA: ns } },
+        media: ns,
       }),
     );
 
@@ -472,7 +474,7 @@ describe("admin edit product details action", () => {
           fields: { ...DETAILS_FIELDS, categoryId },
           role: "admin",
           files: { image: pngFile() },
-          platform: { env: { MEDIA: makeFailingNamespace() } },
+          media: makeFailingNamespace(),
         }),
       ),
     );
@@ -523,7 +525,7 @@ describe("admin edit product uploadImage action", () => {
       await uploadImage(
         fakeEvent(id, {
           role: "admin",
-          platform: { env: { MEDIA: makeNamespace() } },
+          media: makeNamespace(),
         }),
       ),
     );
@@ -542,7 +544,7 @@ describe("admin edit product uploadImage action", () => {
       fakeEvent(id, {
         role: "admin",
         files: { image: pngFile() },
-        platform: { env: { MEDIA: ns } },
+        media: ns,
       }),
     );
 
@@ -574,7 +576,7 @@ describe("admin edit product uploadImage action", () => {
       fakeEvent(id, {
         role: "admin",
         files: { image: pngFile() },
-        platform: { env: { MEDIA: ns } },
+        media: ns,
       }),
     );
 
@@ -592,7 +594,7 @@ describe("admin edit product uploadImage action", () => {
         fakeEvent(id, {
           role: "admin",
           files: { image: pngFile() },
-          platform: { env: { MEDIA: makeNamespace() } },
+          media: makeNamespace(),
         }),
       ),
     );
@@ -633,9 +635,7 @@ describe("admin edit product uploadImage action", () => {
           fakeEvent(id, {
             role: "admin",
             files: { image: file() },
-            platform: {
-              env: { MEDIA: failingStorage ? makeFailingNamespace() : makeNamespace() },
-            },
+            media: failingStorage ? makeFailingNamespace() : makeNamespace(),
           }),
         ),
       );
@@ -921,7 +921,7 @@ describe("admin edit product galleryAdd action", () => {
     const result = await galleryAdd(
       fakeEvent(id, {
         files: { image: pngFile("g.png") },
-        platform: { env: { MEDIA: ns } },
+        media: ns,
         role: "admin",
       }),
     );

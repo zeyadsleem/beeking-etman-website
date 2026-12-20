@@ -1,12 +1,12 @@
 <script lang="ts">
   import { ArrowLeft, ArrowRight } from "@lucide/svelte";
-  import Hero from "$lib/components/Hero.svelte";
-  import ProductCard from "$lib/components/ProductCard.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import Seo from "$lib/components/Seo.svelte";
-  import { organizationJsonLd, websiteJsonLd } from "$lib/seo";
-  import { productPhotos } from "$lib/product-media";
-  import { t } from "$lib/i18n/messages";
+  import Hero from "#lib/components/Hero.svelte";
+  import ProductCard from "#lib/components/ProductCard.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import Seo from "#lib/components/Seo.svelte";
+  import { organizationJsonLd, websiteJsonLd } from "#lib/seo.ts";
+  import { productPhotos } from "#lib/product-media.ts";
+  import { t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
   let { data }: { data: PageData } = $props();
   const lang = $derived(data.lang);

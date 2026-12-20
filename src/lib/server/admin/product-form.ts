@@ -6,9 +6,9 @@
  */
 import { z } from "zod";
 import type { RequestEvent } from "@sveltejs/kit";
-import type { MessageKey } from "$lib/i18n/messages";
+import type { MessageKey } from "#lib/i18n/messages.ts";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
+import * as schema from "#lib/server/db/schema.ts";
 import {
   createProduct,
   generateSlug,
@@ -18,7 +18,8 @@ import {
   type ProductInput,
   type VariantInput,
 } from "./products";
-import { saveProductImage } from "./upload";
+import { saveProductImage } from "./upload.ts";
+import { getEnv } from "#lib/server/env.ts";
 import { setCoverUrl } from "./product-images";
 
 /** Sanity cap only: 10M EGP is far above any honey jar. */
@@ -101,7 +102,7 @@ export type ProductFormResult =
  */
 export async function applyProductForm(
   db: LibSQLDatabase<typeof schema>,
-  event: Pick<RequestEvent, "request" | "platform">,
+  event: Pick<RequestEvent, "request">,
   productId?: string,
 ): Promise<ProductFormResult> {
   const form = await event.request.formData();
@@ -127,9 +128,9 @@ export async function applyProductForm(
   let uploadedUrl: string | null = null;
   const file = form.get("image");
   if (isBlankFile(file)) {
-    const platform = event.platform;
-    if (!platform) return { ok: false, reason: "storage_unavailable" };
-    const upload = await saveProductImage(platform.env.MEDIA, file);
+    const media = getEnv().MEDIA;
+    if (!media) return { ok: false, reason: "storage_unavailable" };
+    const upload = await saveProductImage(media, file);
     if (!upload.ok) return { ok: false, reason: upload.reason };
     uploadedUrl = upload.url;
   }

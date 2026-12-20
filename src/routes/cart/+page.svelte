@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import Button from "$lib/components/Button.svelte";
-  import CartLineItem from "$lib/components/CartLineItem.svelte";
-  import CartTotals from "$lib/components/CartTotals.svelte";
-  import HoneycombIcon from "$lib/components/HoneycombIcon.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { clearCart, getTotals, loadCart, state as cartState } from "$lib/cart-store.svelte";
-  import { itemId } from "$lib/cart";
-  import { t } from "$lib/i18n/messages";
+  import Button from "#lib/components/Button.svelte";
+  import CartLineItem from "#lib/components/CartLineItem.svelte";
+  import CartTotals from "#lib/components/CartTotals.svelte";
+  import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { clearCart, getTotals, loadCart, state as cartState } from "#lib/cart-store.svelte.ts";
+  import { itemId } from "#lib/cart.ts";
+  import { t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { readFileSync, readdirSync } from "node:fs";
-import * as schema from "$lib/server/db/schema";
-import { getProductWithVariants, getSearchSuggestions } from "$lib/server/store";
+import * as schema from "#lib/server/db/schema.ts";
+import { getProductWithVariants, getSearchSuggestions } from "#lib/server/store.ts";
 import { listAdminProducts, productInputSchema } from "./products";
 import { listProductImages, setCoverUrl } from "./product-images";
 import { applyProductForm } from "./product-form";
@@ -90,7 +90,6 @@ describe("catalog authority", () => {
       await applyProductForm(
         db,
         {
-          platform: undefined,
           request: new Request("https://example.com", { method: "POST", body: form }),
         },
         "p",

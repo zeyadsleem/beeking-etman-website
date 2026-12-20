@@ -10,8 +10,8 @@
   import AlertTriangle from "@lucide/svelte/icons/alert-triangle";
   import ChartColumn from "@lucide/svelte/icons/chart-column";
   import Store from "@lucide/svelte/icons/store";
-  import Logo from "$lib/components/Logo.svelte";
-  import { t, type Lang, type MessageKey } from "$lib/i18n/messages";
+  import Logo from "#lib/components/Logo.svelte";
+  import { t, type Lang, type MessageKey } from "#lib/i18n/messages.ts";
 
   let { lang, onNavigate }: { lang: Lang; onNavigate?: () => void } = $props();
 

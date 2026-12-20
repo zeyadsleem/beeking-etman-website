@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
   import { Dialog } from "bits-ui";
-  import { formatEGP } from "$lib/currency";
-  import AdminOrderStatusBadge from "$lib/components/AdminOrderStatusBadge.svelte";
-  import AdminPaymentStatusBadge from "$lib/components/AdminPaymentStatusBadge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { formatDate, t } from "$lib/i18n/messages";
+  import { formatEGP } from "#lib/currency.ts";
+  import AdminOrderStatusBadge from "#lib/components/AdminOrderStatusBadge.svelte";
+  import AdminPaymentStatusBadge from "#lib/components/AdminPaymentStatusBadge.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { formatDate, t } from "#lib/i18n/messages.ts";
   import {
     ADMIN_PAYMENT_METHOD_LABEL_KEY,
     HOLD_EXTENSION_HOURS,
     paymentEventTypeLabelKey,
-  } from "$lib/settlement/types";
+  } from "#lib/settlement/types.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: {

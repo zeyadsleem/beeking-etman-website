@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { scrollable } from "$lib/actions/scrollable";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
   import { Dialog } from "bits-ui";
-  import Button from "$lib/components/Button.svelte";
-  import HoneycombIcon from "$lib/components/HoneycombIcon.svelte";
-  import SectionTitle from "$lib/components/SectionTitle.svelte";
-  import { formatEGP } from "$lib/currency";
-  import { t } from "$lib/i18n/messages";
+  import Button from "#lib/components/Button.svelte";
+  import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
+  import SectionTitle from "#lib/components/SectionTitle.svelte";
+  import { formatEGP } from "#lib/currency.ts";
+  import { t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

@@ -46,7 +46,7 @@ describe("ProductPage", () => {
     const first = product("p1", "منتج أول", "https://example.com/first.jpg");
     const second = product("p2", "منتج ثاني", "https://example.com/second.jpg");
 
-    const result = render(ProductPage, { data: pageData(first) });
+    const result = await render(ProductPage, { data: pageData(first) });
     await expect.element(page.getByRole("img").first()).toHaveAttribute("src", first.image);
 
     await result.rerender({ data: pageData(second) });

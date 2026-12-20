@@ -3,8 +3,8 @@ import { existsSync, unlinkSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "$lib/server/db/schema";
-import { sendHoldExpired } from "$lib/server/email";
+import * as schema from "#lib/server/db/schema.ts";
+import { sendHoldExpired } from "#lib/server/email.ts";
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 

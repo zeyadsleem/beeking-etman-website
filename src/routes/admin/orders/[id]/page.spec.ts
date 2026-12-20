@@ -1,3 +1,4 @@
+import { registerEnv } from "#lib/server/env.ts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { existsSync, unlinkSync } from "node:fs";
 
@@ -10,9 +11,9 @@ import { eq } from "drizzle-orm";
 import { createClient } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { isActionFailure, type RequestEvent } from "@sveltejs/kit";
-import * as schema from "$lib/server/db/schema";
-import type { AdminOrderItemRow, AdminOrderRow, OrderStatus } from "$lib/server/admin/orders";
-import { t, type Lang } from "$lib/i18n/messages";
+import * as schema from "#lib/server/db/schema.ts";
+import type { AdminOrderItemRow, AdminOrderRow, OrderStatus } from "#lib/server/admin/orders.ts";
+import { t, type Lang } from "#lib/i18n/messages.ts";
 
 // The route imports the shared lazy `db` proxy; point it at this spec's
 // file-backed client so load + action are exercised end-to-end against real SQL.
@@ -20,19 +21,17 @@ const state = vi.hoisted(() => ({
   database: null as LibSQLDatabase<typeof schema> | null,
 }));
 
-vi.mock("$lib/server/db", () => ({
+vi.mock("#lib/server/db/index.ts", () => ({
   get db(): LibSQLDatabase<typeof schema> {
     if (!state.database) throw new Error("test database not initialized");
     return state.database;
   },
 }));
 
-vi.mock("$env/dynamic/private", () => ({
-  env: {
-    ORIGIN: "https://example.com",
-    ADMIN_NOTIFY_EMAILS: "",
-  },
-}));
+registerEnv({
+  ORIGIN: "https://example.com",
+  ADMIN_NOTIFY_EMAILS: "",
+});
 
 const DB_FILE = "admin-order-detail-test.db";
 

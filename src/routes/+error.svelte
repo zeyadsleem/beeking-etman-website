@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { getDir, t } from "$lib/i18n/messages";
-  import Button from "$lib/components/Button.svelte";
+  import { getDir, t } from "#lib/i18n/messages.ts";
+  import Button from "#lib/components/Button.svelte";
 
   // Layout data is absent when the root layout load itself failed. Prefer the
   // reactive `page.data.lang`: invalidateAll() (language switch) patches it
@@ -10,10 +10,10 @@
   let {
     data,
   }: {
-    data?: { lang?: import("$lib/i18n/messages").Lang } | null;
+    data?: { lang?: import("#lib/i18n/messages.ts").Lang } | null;
   } = $props();
 
-  const lang = $derived((page.data as { lang?: import("$lib/i18n/messages").Lang }).lang ?? data?.lang ?? "ar");
+  const lang = $derived((page.data as { lang?: import("#lib/i18n/messages.ts").Lang }).lang ?? data?.lang ?? "ar");
   const status = $derived(page.status);
   const isNotFound = $derived(status === 404);
   const thrownMessage = $derived(page.error?.message ?? "");

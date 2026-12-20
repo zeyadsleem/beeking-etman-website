@@ -4,7 +4,7 @@
  * All public functions are safe to call server-side (they become no-ops)
  * and safe to call before initialization completes.
  */
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import type { PostHog } from "posthog-js";
 
 let instance: PostHog | null = null;

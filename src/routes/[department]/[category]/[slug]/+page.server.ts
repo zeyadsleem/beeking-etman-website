@@ -5,14 +5,14 @@ import {
   getRelatedProducts,
   isDepartment,
   type Department,
-} from "$lib/server/store";
-import { db } from "$lib/server/db";
-import * as schema from "$lib/server/db/schema";
-import { localized } from "$lib/i18n/messages";
-import { t } from "$lib/i18n/messages";
-import { getLang } from "$lib/server/lang";
-import { getCategoryBySlug } from "$lib/server/categories";
-import { productPath } from "$lib/server/store";
+} from "#lib/server/store.ts";
+import { db } from "#lib/server/db/index.ts";
+import * as schema from "#lib/server/db/schema.ts";
+import { localized } from "#lib/i18n/messages.ts";
+import { t } from "#lib/i18n/messages.ts";
+import { getLang } from "#lib/server/lang.ts";
+import { getCategoryBySlug } from "#lib/server/categories.ts";
+import { productPath } from "#lib/server/store.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async (event) => {

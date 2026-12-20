@@ -1,15 +1,26 @@
 import { page } from "vite-plus/test/browser";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
-import { formatEGP } from "$lib/currency";
-import { formatDate, t } from "$lib/i18n/messages";
+import { formatEGP } from "#lib/currency.ts";
+import { formatDate, t } from "#lib/i18n/messages.ts";
 import type {
   AdminOrderItemRow,
   AdminOrderRow,
   AdminOrderSettlement,
   OrderStatus,
-} from "$lib/server/admin/orders";
+} from "#lib/server/admin/orders.ts";
 import type { ActionData } from "./$types";
+// Kit 3's enhance() reaches for client hooks that only exist inside a
+// running SvelteKit app; these component tests render the page standalone,
+// so stub it out (form submission itself is covered by the server specs).
+vi.mock("$app/forms", () => ({
+  enhance: (form: HTMLFormElement) => {
+    const prevent = (event: Event) => event.preventDefault();
+    form.addEventListener("submit", prevent);
+    return { destroy: () => form.removeEventListener("submit", prevent) };
+  },
+}));
+
 import OrderDetailPage from "./+page.svelte";
 
 // Intl currency formatting embeds non-breaking spaces; vitest-browser
@@ -113,7 +124,7 @@ function detailData(
 
 describe("admin order detail transitions", () => {
   it("keeps non-destructive transitions as direct form submits", async () => {
-    render(OrderDetailPage, detailData(["shipped", "delivered"]));
+    await render(OrderDetailPage, detailData(["shipped", "delivered"]));
 
     const shipped = page.getByRole("button", { name: t("ar", "admin.order.markShipped") });
     await expect.element(shipped).toHaveAttribute("type", "submit");
@@ -124,7 +135,7 @@ describe("admin order detail transitions", () => {
   });
 
   it("opens a confirmation dialog instead of submitting on cancel", async () => {
-    render(OrderDetailPage, detailData(["shipped", "cancelled"]));
+    await render(OrderDetailPage, detailData(["shipped", "cancelled"]));
 
     const trigger = page.getByRole("button", { name: t("ar", "admin.order.cancel") });
     // The trigger must not be a submit button: one click can never fire the
@@ -134,11 +145,11 @@ describe("admin order detail transitions", () => {
 
     const dialog = page.getByTestId("cancel-confirm-dialog");
     await expect.element(dialog).toBeInTheDocument();
-    await expect.element(dialog).toHaveTextContent(t("ar", "admin.order.confirmCancel"));
+    await expect.element(dialog).toMatchTextContent(t("ar", "admin.order.confirmCancel"));
   });
 
   it("closes the dialog without cancelling when dismissed", async () => {
-    render(OrderDetailPage, detailData(["cancelled"]));
+    await render(OrderDetailPage, detailData(["cancelled"]));
 
     await page.getByRole("button", { name: t("ar", "admin.order.cancel") }).click();
     const dialog = page.getByTestId("cancel-confirm-dialog");
@@ -153,7 +164,7 @@ describe("admin order detail transitions", () => {
 
 describe("admin order WhatsApp CTA", () => {
   it("links to the customer phone with a prefilled message", async () => {
-    render(
+    await render(
       OrderDetailPage,
       detailData(["confirmed"], "https://wa.me/201000000000?text=%D8%B7%D9%84%D8%A8"),
     );
@@ -163,14 +174,14 @@ describe("admin order WhatsApp CTA", () => {
   });
 
   it("renders no CTA when the phone cannot be normalized", async () => {
-    render(OrderDetailPage, detailData(["confirmed"], null));
+    await render(OrderDetailPage, detailData(["confirmed"], null));
     await expect.element(page.getByTestId("customer-whatsapp")).not.toBeInTheDocument();
   });
 });
 
 describe("admin order settlement panel", () => {
   it("renders the payment summary, timeline, and review actions for a claim", async () => {
-    render(
+    await render(
       OrderDetailPage,
       detailData(["confirmed", "cancelled"], null, {
         order: {
@@ -194,17 +205,17 @@ describe("admin order settlement panel", () => {
 
     const panel = page.getByTestId("settlement-panel");
     await expect.element(panel).toBeInTheDocument();
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.title"));
-    await expect.element(panel).toHaveTextContent(t("ar", "checkout.method.wallet"));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.orders.payment.pending_review"));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.reference"));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.holdDeadline"));
-    await expect.element(panel).toHaveTextContent(normalized(formatEGP(order.total, "ar")));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.title"));
+    await expect.element(panel).toMatchTextContent(t("ar", "checkout.method.wallet"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.orders.payment.pending_review"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.reference"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.holdDeadline"));
+    await expect.element(panel).toMatchTextContent(normalized(formatEGP(order.total, "ar")));
     await expect
       .element(panel)
-      .toHaveTextContent(formatDate("ar", Date.parse("2026-08-24T10:00:00Z")));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.timeline"));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.event.claim"));
+      .toMatchTextContent(formatDate("ar", Date.parse("2026-08-24T10:00:00Z")));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.timeline"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.event.claim"));
 
     await expect
       .element(page.getByRole("button", { name: t("ar", "admin.order.verify") }))
@@ -231,7 +242,7 @@ describe("admin order settlement panel", () => {
   });
 
   it("renders the paid summary with the paid-at, reviewer, and the refund action", async () => {
-    render(
+    await render(
       OrderDetailPage,
       detailData(["shipped", "delivered"], null, {
         order: {
@@ -246,13 +257,13 @@ describe("admin order settlement panel", () => {
     );
 
     const panel = page.getByTestId("settlement-panel");
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.orders.payment.paid"));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.paidAt"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.orders.payment.paid"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.paidAt"));
     await expect
       .element(panel)
-      .toHaveTextContent(formatDate("ar", Date.parse("2026-08-23T12:00:00Z")));
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.order.settlement.reviewedBy"));
-    await expect.element(panel).toHaveTextContent("منى");
+      .toMatchTextContent(formatDate("ar", Date.parse("2026-08-23T12:00:00Z")));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.order.settlement.reviewedBy"));
+    await expect.element(panel).toMatchTextContent("منى");
     await expect
       .element(page.getByRole("button", { name: t("ar", "admin.order.refund") }))
       .toBeInTheDocument();
@@ -262,10 +273,10 @@ describe("admin order settlement panel", () => {
   });
 
   it("offers no settlement actions for a legacy simulated order", async () => {
-    render(OrderDetailPage, detailData(["confirmed", "cancelled"]));
+    await render(OrderDetailPage, detailData(["confirmed", "cancelled"]));
 
     const panel = page.getByTestId("settlement-panel");
-    await expect.element(panel).toHaveTextContent(t("ar", "admin.orders.payment.simulated"));
+    await expect.element(panel).toMatchTextContent(t("ar", "admin.orders.payment.simulated"));
     await expect
       .element(page.getByRole("button", { name: t("ar", "admin.order.verify") }))
       .not.toBeInTheDocument();
