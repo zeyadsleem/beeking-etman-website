@@ -57,7 +57,7 @@
     <div role="region" use:scrollable aria-label={t(lang, "admin.customers.title")} class="mt-8 overflow-x-auto rounded-2xl border border-cocoa-100 bg-parchment shadow-warm-sm">
       <table class="w-full min-w-max text-sm" data-testid="admin-customers-table">
         <thead>
-          <tr class="border-b border-cocoa-100 text-left text-xs uppercase tracking-wide text-cocoa-500">
+          <tr class="border-b border-cocoa-100 text-start text-xs uppercase tracking-wide text-cocoa-500">
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.customers.columns.name")}</th>
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.customers.columns.email")}</th>
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.customers.columns.phone")}</th>

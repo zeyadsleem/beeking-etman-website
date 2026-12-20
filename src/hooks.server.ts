@@ -4,7 +4,7 @@ import { auth } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import { getLang } from "$lib/server/lang";
 import { clientAddressKey, createDbRateLimiter, AUTH_RATE_LIMITS } from "$lib/server/rate-limit";
-import { t } from "$lib/i18n/messages";
+import { getDir, t } from "$lib/i18n/messages";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 
 // Better Auth's JSON API (POST /api/auth/sign-in/email, /api/auth/sign-up/email)
@@ -49,4 +49,18 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
   return svelteKitHandler({ event, resolve, auth, building });
 };
 
-export const handle: Handle = handleBetterAuth;
+// app.html is authored ar/rtl (the primary audience). Rewrite lang/dir on
+// the server for English visitors so first paint is already LTR — otherwise
+// hydration flips direction after paint, shifting the whole layout (CLS).
+export const handle: Handle = ({ event, resolve }) => {
+  const lang = getLang(event);
+  return handleBetterAuth({
+    event,
+    resolve: (e, opts) =>
+      resolve(e, {
+        ...opts,
+        transformPageChunk: ({ html }) =>
+          html.replace('<html lang="ar" dir="rtl">', `<html lang="${lang}" dir="${getDir(lang)}">`),
+      }),
+  });
+};

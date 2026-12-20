@@ -96,7 +96,7 @@
     <ToggleGroup.Item value={dept} class="chip data-[state=on]:chip-active flex items-center gap-1.5">
       {t(lang, DEPT_LABELS[dept].key)}
       {#if DEPT_LABELS[dept].badge != null && DEPT_LABELS[dept].badge! > 0}
-        <span class="ml-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-honey-100 px-1 text-[10px] font-bold text-honey-800">
+        <span class="ms-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-honey-100 px-1 text-[10px] font-bold text-honey-800">
           {DEPT_LABELS[dept].badge}
         </span>
       {/if}

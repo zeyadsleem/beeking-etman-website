@@ -118,7 +118,7 @@
     <div role="region" use:scrollable aria-label={t(lang, "admin.users.title")} class="mt-8 hidden overflow-x-auto rounded-2xl border border-cocoa-100 bg-parchment shadow-warm-sm md:block" data-testid="admin-users-table">
       <table class="w-full min-w-max text-sm">
         <thead>
-          <tr class="border-b border-cocoa-100 text-left text-xs uppercase tracking-wide text-cocoa-500">
+          <tr class="border-b border-cocoa-100 text-start text-xs uppercase tracking-wide text-cocoa-500">
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.users.columns.name")}</th>
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.users.columns.email")}</th>
             <th class="px-4 py-3 font-semibold">{t(lang, "admin.users.columns.role")}</th>

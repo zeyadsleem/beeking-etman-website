@@ -27,13 +27,13 @@
       class="data-[state=open]:animate-fade-in fixed inset-0 z-40 bg-cocoa-950/40 backdrop-blur-sm"
     />
     <Dialog.Content
-      class="data-[state=open]:animate-fade-up fixed start-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-cocoa-100 bg-parchment p-6 shadow-warm-lg"
+      class="data-[state=open]:animate-fade-up fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-cocoa-100 bg-parchment p-6 shadow-warm-lg"
     >
       <Dialog.Title class="headline text-lg text-cocoa-900">{title}</Dialog.Title>
       <Dialog.Description class="mt-2 text-sm leading-relaxed text-cocoa-600">
         {description}
       </Dialog.Description>
-      <div class="mt-6 flex justify-end gap-3 ltr:flex-row rtl:flex-row-reverse">
+      <div class="mt-6 flex justify-end gap-3">
         <Dialog.Close>
           <Button variant="outline" disabled={busy}>{cancelLabel}</Button>
         </Dialog.Close>

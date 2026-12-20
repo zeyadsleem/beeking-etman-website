@@ -6,6 +6,16 @@
   import { initPostHog, setPersonProperties, getPostHog } from "$lib/analytics";
   import { posthogKey } from "$lib/site";
   import "./layout.css";
+  // Critical font subsets preloaded per language so first paint already uses
+  // the webfont (swap + metric fallback covers the rest, no CLS). URLs are
+  // the same hashed assets Fontsource's @font-face rules reference.
+  import cairoArabic from "@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2?url";
+  import cairoLatin from "@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2?url";
+  import plexArabic400 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url";
+  import plexArabic700 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url";
+  import plexLatin400 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2?url";
+  import plexLatin700 from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2?url";
+  import amiriArabic700 from "@fontsource/amiri/files/amiri-arabic-700-normal.woff2?url";
   import Header from "$lib/components/Header.svelte";
   import Footer from "$lib/components/Footer.svelte";
   import CartDrawer from "$lib/components/CartDrawer.svelte";
@@ -105,6 +115,9 @@
 
 <svelte:window onclickcapture={onClick} oncontextmenu={onContextMenu} ondragstart={onDragStart} />
 <svelte:head>
+  {#each data.lang === "ar" ? [cairoArabic, plexArabic400, plexArabic700, amiriArabic700] : [cairoLatin, plexLatin400, plexLatin700] as fontUrl (fontUrl)}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+  {/each}
   <link rel="icon" href="/images/logo.png" type="image/png" />
   <title>{t(data.lang, "brand.tagline")}</title>
 </svelte:head>

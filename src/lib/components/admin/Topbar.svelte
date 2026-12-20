@@ -65,13 +65,13 @@
             {user.name ?? user.email}
           </p>
           {#if user.name && user.email}
-            <p class="max-w-[12rem] truncate text-xs text-cocoa-400">{user.email}</p>
+            <p class="bidi-isolate max-w-[12rem] truncate text-xs text-cocoa-400" dir="ltr">{user.email}</p>
           {/if}
         </div>
       </div>
       <form method="POST" action="/admin/logout">
         <Button variant="ghost" type="submit" aria-label={t(lang, "admin.shell.signOut")}>
-          <LogOut class="h-4 w-4" strokeWidth={2} />
+          <LogOut class="h-4 w-4 rtl:rotate-180" strokeWidth={2} />
           <span class="hidden sm:inline">{t(lang, "admin.shell.signOut")}</span>
         </Button>
       </form>

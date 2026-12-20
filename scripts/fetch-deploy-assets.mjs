@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Generated WebP imagery and some font files ship in the Cloudflare Pages
+// Generated WebP imagery ships in the Cloudflare Pages
 // deploy assets but are not in git (snapshot pushes are text-only). A fresh
-// CI checkout therefore builds a site with broken images/fonts, which fails
+// CI checkout therefore builds a site with broken images, which fails
 // E2E geometry checks — and a CI deploy would overwrite production without
 // those assets. Fetch any missing file from the live site before building.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -10,15 +10,6 @@ import { dirname } from "node:path";
 const BASE = process.env.ASSET_BASE_URL ?? "https://beeking-etman-website.pages.dev";
 
 const FILES = [
-  "fonts/cairo-latin-wght-normal.woff2",
-  "fonts/tajawal-arabic-400-normal.woff2",
-  "fonts/tajawal-arabic-500-normal.woff2",
-  "fonts/tajawal-arabic-700-normal.woff2",
-  "fonts/tajawal-arabic-800-normal.woff2",
-  "fonts/tajawal-latin-400-normal.woff2",
-  "fonts/tajawal-latin-500-normal.woff2",
-  "fonts/tajawal-latin-700-normal.woff2",
-  "fonts/tajawal-latin-800-normal.woff2",
   "images/generated/hero-apiary.webp",
   "images/generated/honey-jars.webp",
   "images/generated/beekeeper-work.webp",

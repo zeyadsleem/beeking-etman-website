@@ -5,4 +5,4 @@
   let { amount, lang = "ar", className = "" }: { amount: number; lang?: Lang; className?: string } = $props();
 </script>
 
-<span class={className}>{formatEGP(amount, lang)}</span>
+<span class="bidi-isolate {className}">{formatEGP(amount, lang)}</span>

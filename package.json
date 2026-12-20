@@ -29,6 +29,9 @@
     "auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes"
   },
   "dependencies": {
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@libsql/client": "^0.17.3",
     "@lucide/svelte": "^1.38.0",
     "@orpc/client": "1.15.0",

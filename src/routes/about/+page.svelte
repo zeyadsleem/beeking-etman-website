@@ -101,7 +101,7 @@
     <h1 class="headline mt-5 text-4xl leading-tight text-cocoa-900 sm:text-5xl lg:text-6xl">
       {t(lang, "about.heroTitle")}
     </h1>
-    <div class="mx-auto mt-7 h-1 w-28 rounded-full bg-gradient-to-r from-honey-200 via-honey-500 to-honey-800" aria-hidden="true"></div>
+    <div class="mx-auto mt-7 h-1 w-28 rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-honey-200 via-honey-500 to-honey-800" aria-hidden="true"></div>
     <p class="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-cocoa-600">
       {t(lang, "about.heroSubtitle")}
     </p>

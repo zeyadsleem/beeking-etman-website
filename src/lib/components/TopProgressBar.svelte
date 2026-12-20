@@ -29,7 +29,7 @@
 
 {#if visible}
   <div
-    class="fixed top-0 left-0 z-[9999] h-[3px] w-full overflow-hidden bg-transparent"
+    class="progress-bar-rtl fixed top-0 start-0 z-[9999] h-[3px] w-full overflow-hidden bg-transparent"
     role="progressbar"
     aria-valuemin={0}
     aria-valuemax={100}
