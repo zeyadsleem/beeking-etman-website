@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ArrowLeft, ArrowRight, PackageCheck, SlidersHorizontal, Truck } from "@lucide/svelte";
+  import { ArrowLeft, ArrowRight, PackageCheck, Truck } from "@lucide/svelte";
   import { t, type Lang } from "$lib/i18n/messages";
 
-  let { lang = "ar", productCount }: { lang?: Lang; productCount: number } = $props();
+  let { lang = "ar" }: { lang?: Lang } = $props();
   const Arrow = $derived(lang === "ar" ? ArrowLeft : ArrowRight);
 </script>
 
@@ -18,15 +18,9 @@
         <a class="btn-primary hero-cta" href="/honey">{t(lang, "nav.storeHoney")}<Arrow size={18} /></a>
         <a class="btn-outline hero-cta" href="/equipment">{t(lang, "nav.storeEquipment")}</a>
       </div>
-      <p class="hero-count">{productCount}+ {t(lang, "hero.statProducts")}</p>
       <ul class="hero-trust">
         <li><Truck size={20} />{t(lang, "home.benefitShipping")}</li>
         <li><PackageCheck size={20} />{t(lang, "home.benefitGift")}</li>
-        <li>
-          <SlidersHorizontal size={20} />{lang === "ar"
-            ? "أوزان ومقاسات تناسب احتياجك"
-            : "Sizes to suit your needs"}
-        </li>
       </ul>
     </div>
 
@@ -106,12 +100,6 @@
     min-height: 3.25rem;
     padding-inline: 1.75rem;
     font-size: 1rem;
-  }
-  .hero-count {
-    margin-top: 1rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--color-honey-700);
   }
   .hero-trust {
     margin-top: 2rem;

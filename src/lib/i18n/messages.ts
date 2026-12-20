@@ -114,7 +114,7 @@ const ar = {
   "hero.since": "منذ عام ١٩٤٠",
   "hero.titleA": "عسل نقي",
   "hero.titleB": "من قلب المناحل",
-  "hero.subtitle": "من مناحلنا في مصر إلى بيتك — عسل خام 100% بلا إضافات، بعبوات تناسب كل بيت.",
+  "hero.subtitle": "عسل خام 100% من مناحلنا في مصر، بلا إضافات.",
   "hero.ctaShop": "تسوق الآن",
   "hero.ctaDiscover": "اكتشف الأصناف",
   "hero.statProducts": "صنف وعسل",
@@ -665,8 +665,7 @@ const ar = {
   "about.pageTitle": "من نحن — مملكة النحل",
   "about.heroEyebrow": "قصتنا",
   "about.heroTitle": "تراث يمتد منذ عام ١٩٤٠",
-  "about.heroSubtitle":
-    "ثلاثة أجيال من شغف النحل — من منحل عتمان الأصلي إلى منصة مملكة النحل الرقمية، نواصل إرث الطبيعة بحبٍّ ورعاية.",
+  "about.heroSubtitle": "ثلاثة أجيال من تربية النحل في شِبشير، من منحل عتمان الأصلي إلى مملكة النحل.",
   "about.timelineEyebrow": "مسيرة الإرث",
   "about.timeline.1940Year": "١٩٤٠",
   "about.timeline.1940Title": "بداية الإرث",
@@ -713,8 +712,7 @@ const ar = {
     "ندعم النحالين المحليين ونوفر لهم أدواتهم — مساهمتنا في ازدهار قطاع النحل المصري.",
   "about.ctaEyebrow": "تواصل معنا",
   "about.ctaTitle": "هل تريد أن تعرف أكثر؟",
-  "about.ctaBody":
-    "سواء كنت تبحث عن تفاصيل منتجاتنا أو تود شراكة تجارية أو فقط تريد أن تسمع قصتنا — نحن هنا.",
+  "about.ctaBody": "لأسئلة المنتجات أو الشراكات، تواصل معنا.",
   "about.ctaButton": "تواصل معنا",
 } as const;
 
@@ -801,8 +799,7 @@ const en: Record<MessageKey, string> = {
   "hero.since": "Since 1940",
   "hero.titleA": "Pure honey",
   "hero.titleB": "From the heart of the apiaries",
-  "hero.subtitle":
-    "From our apiaries in Egypt to your home — 100% raw honey with no additives, in jars that fit every home.",
+  "hero.subtitle": "100% raw honey from our Egyptian apiaries, with no additives.",
   "hero.ctaShop": "Shop now",
   "hero.ctaDiscover": "Discover products",
   "hero.statProducts": "Products & honey",
@@ -1363,7 +1360,7 @@ const en: Record<MessageKey, string> = {
   "about.heroEyebrow": "Our story",
   "about.heroTitle": "A heritage since 1940",
   "about.heroSubtitle":
-    "Three generations of beekeeping passion — from Etman's original apiary to the digital Kingdom of Honey, we carry nature's legacy with care and craftsmanship.",
+    "Three generations of beekeeping in Shibshir, from Etman's original apiary to Kingdom of Honey.",
   "about.timelineEyebrow": "Heritage journey",
   "about.timeline.1940Year": "1940",
   "about.timeline.1940Title": "The foundation",
@@ -1410,8 +1407,7 @@ const en: Record<MessageKey, string> = {
     "We support local beekeepers and equip them with the tools they need — our contribution to a thriving Egyptian beekeeping sector.",
   "about.ctaEyebrow": "Get in touch",
   "about.ctaTitle": "Want to learn more?",
-  "about.ctaBody":
-    "Whether you're looking for product details, exploring a partnership, or just want to hear our story — we're here.",
+  "about.ctaBody": "For product questions or partnerships, get in touch.",
   "about.ctaButton": "Contact us",
 };
 

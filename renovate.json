@@ -1,0 +1,67 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "packageRules": [
+    {
+      "automerge": true,
+      "automergeType": "pr",
+      "description": "Automerge patch updates of devDependencies only; CI (check/unit/build/E2E) must pass first, production deploy still needs the environment approval",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch"]
+    },
+    {
+      "automerge": false,
+      "description": "Never automerge majors — Kit/vite-plus/adapter migrations are manual, backed-up events (real store)",
+      "labels": ["major-upgrade"],
+      "matchUpdateTypes": ["major"]
+    },
+    {
+      "description": "SvelteKit stack moves together",
+      "groupName": "sveltekit stack",
+      "matchPackageNames": [
+        "@sveltejs/kit",
+        "@sveltejs/adapter-cloudflare",
+        "@sveltejs/vite-plugin-svelte",
+        "svelte",
+        "svelte-check"
+      ]
+    },
+    {
+      "description": "vite-plus catalog pins move together (vite/vitest are catalog aliases)",
+      "groupName": "vite-plus catalog",
+      "matchPackageNames": [
+        "vite",
+        "vite-plus",
+        "vitest",
+        "@vitest/browser-playwright",
+        "@vitest/coverage-v8",
+        "vitest-browser-svelte"
+      ]
+    },
+    {
+      "description": "Cloudflare tooling moves together",
+      "groupName": "cloudflare tooling",
+      "matchPackageNames": ["wrangler", "@cloudflare/workers-types"]
+    },
+    {
+      "description": "Better Auth CLI and runtime move together",
+      "groupName": "better-auth",
+      "matchPackageNames": ["auth", "better-auth"]
+    },
+    {
+      "description": "Drizzle ORM and kit move together",
+      "groupName": "drizzle",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"]
+    },
+    {
+      "description": "oRPC packages are pinned exactly and move together",
+      "groupName": "orpc",
+      "matchPackageNames": ["@orpc/client", "@orpc/contract", "@orpc/server"]
+    }
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "schedule": ["before 6am on monday"],
+  "timezone": "Africa/Cairo"
+}

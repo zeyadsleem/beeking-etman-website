@@ -5,7 +5,7 @@ import Hero from "./Hero.svelte";
 
 describe("simple storefront hero", () => {
   it("shows the Arabic brand, both shop links and no motion controls", async () => {
-    render(Hero, { lang: "ar", productCount: 192 });
+    render(Hero, { lang: "ar" });
     await expect
       .element(page.getByRole("heading", { name: "مملكة النحل عتمان الأصلي" }))
       .toBeInTheDocument();
@@ -21,7 +21,7 @@ describe("simple storefront hero", () => {
   });
 
   it("shows the English brand and both shop links", async () => {
-    render(Hero, { lang: "en", productCount: 192 });
+    render(Hero, { lang: "en" });
     await expect
       .element(page.getByRole("heading", { name: "Kingdom of Honey — Etman Original" }))
       .toBeInTheDocument();

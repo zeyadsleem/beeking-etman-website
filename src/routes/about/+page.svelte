@@ -77,11 +77,6 @@
     },
   ]);
 
-  const stats = $derived([
-    { label: t(lang, "hero.since"), icon: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Z M12 6v6l4 2" },
-    { label: t(lang, "hero.statCustomers"), icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75" },
-    { label: t(lang, "hero.statGovernorates"), icon: "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" },
-  ]);
 </script>
 
 <Seo
@@ -108,22 +103,6 @@
   </div>
   <div class="mx-auto max-w-7xl px-4 lg:px-6"><img src="/images/luxury/beekeeper-frame.webp" alt={lang === "ar" ? "نحّال يفحص إطار العسل" : "Beekeeper inspecting a honey frame"} class="aspect-[21/9] w-full rounded-3xl object-cover shadow-warm" loading="lazy" width="1600" height="1067" /></div>
 </section>
-
-<!-- Stat strip -->
-<div class="border-y border-honey-100 bg-cream">
-  <div class="mx-auto grid max-w-4xl grid-cols-1 gap-4 px-4 py-8 text-center sm:grid-cols-3 sm:px-6">
-    {#each stats as item (item.label)}
-      <div class="flex items-center justify-center gap-3 sm:flex-col sm:gap-0">
-        <span class="rounded-full grid h-12 w-12 shrink-0 place-items-center bg-honey-100 text-honey-800">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d={item.icon} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
-        <p class="text-sm font-bold text-cocoa-900 sm:mt-3 sm:text-lg">{item.label}</p>
-      </div>
-    {/each}
-  </div>
-</div>
 
 <!-- Vision / story -->
 <section class="mx-auto mt-20 max-w-7xl px-4 lg:px-6">

@@ -60,3 +60,6 @@ d1-seed.sql
 
 # Local design review captures
 .impeccable/review/
+
+# D1 backups (production data, never commit)
+/backups/

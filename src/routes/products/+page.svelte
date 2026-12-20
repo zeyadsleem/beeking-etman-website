@@ -75,7 +75,6 @@
 />
 
 <PageHero
-  eyebrow={t(lang, "brand.name")}
   title={t(lang, "products.title")}
   subtitle={t(lang, "products.subtitle")}
   image={data.filters.dept === "equipment" ? "/images/editorial/beekeeper-tools.png" : "/images/editorial/clover-field.png"}

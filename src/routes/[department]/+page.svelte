@@ -47,6 +47,6 @@
   ]}
 />
 
-<PageHero eyebrow={t(lang, "brand.name")} {title} {subtitle} class="mt-5" />
+<PageHero {title} {subtitle} class="mt-5" />
 
 <StoreBrowser data={data} department={department} {lang} />

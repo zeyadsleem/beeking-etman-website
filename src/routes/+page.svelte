@@ -22,14 +22,14 @@
     { href: "/equipment/extractors", ar: "فرازات العسل", en: "Honey extractors", image: "/images/luxury/comb-macro.webp" },
   ]);
   const faqs = $derived([
-    { q: lang === "ar" ? "إزاي أختار الحجم المناسب؟" : "How do I choose a size?", a: lang === "ar" ? "افتح صفحة المنتج لعرض الأوزان أو المقاسات المتاحة. السعر والصورة والكمية المتاحة بيتحدثوا مع اختيارك." : "Open a product to see available weights or sizes. The price, photo and available quantity update with your selection." },
-    { q: lang === "ar" ? "تكلفة الشحن بتتحسب إزاي؟" : "How is delivery calculated?", a: lang === "ar" ? "اختار محافظتك في صفحة إتمام الطلب، وهتشوف تكلفة الشحن والإجمالي قبل تأكيد الطلب." : "Select your governorate at checkout to see the delivery cost and order total before confirming." },
-    { q: lang === "ar" ? "هل أقدر أطلب عسل وأدوات مع بعض؟" : "Can I order honey and equipment together?", a: lang === "ar" ? "أيوه، ضيف المنتجات من القسمين لنفس السلة، وراجع الكميات والاختيارات قبل إتمام الطلب." : "Yes. Add products from both departments to the same cart, then review your selections and quantities at checkout." },
+    { q: lang === "ar" ? "إزاي أختار الحجم المناسب؟" : "How do I choose a size?", a: lang === "ar" ? "افتح صفحة المنتج، واختار الوزن أو المقاس المناسب." : "Open a product and choose the weight or size you need." },
+    { q: lang === "ar" ? "تكلفة الشحن بتتحسب إزاي؟" : "How is delivery calculated?", a: lang === "ar" ? "اختار محافظتك عند إتمام الطلب، وهتشوف الشحن والإجمالي قبل التأكيد." : "Select your governorate at checkout to see delivery and the total first." },
+    { q: lang === "ar" ? "هل أقدر أطلب عسل وأدوات مع بعض؟" : "Can I order honey and equipment together?", a: lang === "ar" ? "أيوه، ضيف من القسمين لنفس السلة." : "Yes — both go in the same cart." },
   ]);
 </script>
 
 <Seo title={t(lang, "home.title")} description={t(lang, "meta.home.description")} path="/" siteName={t(lang, "brand.name")} jsonLd={[organizationJsonLd(lang), websiteJsonLd(lang)]} />
-<Hero {lang} productCount={data.honey.length + data.equipment.length} />
+<Hero {lang} />
 <section id="categories" class="home-section">
   <div class="section-heading"><h2 class="headline">{lang === "ar" ? "من الخلية… وإليها" : "From the hive. For the hive."}</h2><a href="/products">{t(lang, "home.allProducts")} <Arrow size={17} /></a></div>
   <div class="category-grid">
@@ -52,7 +52,7 @@
 </section>
 
 <section class="equipment-feature home-section">
-  <div class="equipment-copy"><h2 class="headline">{lang === "ar" ? "كل أداة، ليها دور." : "Every tool has a purpose."}</h2><p>{lang === "ar" ? "من أول زيارة للخلية لحد موسم الفرز. اكتشف ملابس الحماية، أدوات الفحص، وفرازات العسل، واختار التجهيز المناسب لشغلك." : "From your first hive inspection to harvest day. Explore protective clothing, inspection tools and extractors for your apiary."}</p><Button href="/equipment" class="mt-6">{t(lang, "nav.storeEquipment")} <Arrow size={18} /></Button></div>
+  <div class="equipment-copy"><h2 class="headline">{lang === "ar" ? "كل أداة، ليها دور." : "Every tool has a purpose."}</h2><p>{lang === "ar" ? "ملابس حماية، أدوات فحص وفرازات — لكل مرحلة في المنحل." : "Protective clothing, inspection tools and extractors for every stage."}</p><Button href="/equipment" class="mt-6">{t(lang, "nav.storeEquipment")} <Arrow size={18} /></Button></div>
   <div class="equipment-photos"><img src="/images/luxury/beekeeper-frame.webp" alt={lang === "ar" ? "فحص إطار العسل في المنحل" : "Inspecting a honeycomb frame at the apiary"} width="1600" height="1024" loading="lazy" fetchpriority="low" /></div>
 </section>
 
@@ -64,12 +64,12 @@
 {/if}
 
 <section class="home-section editorial-strip" aria-label={lang === "ar" ? "من المنحل إلى المائدة" : "From apiary to table"}>
-  <figure><img src="/images/luxury/hero-apiary-dawn.webp" alt={lang === "ar" ? "خلايا النحل في حقل برسيم عند الفجر" : "Beehives in a clover field at dawn"} loading="lazy" width="1600" height="1067" /><figcaption>{lang === "ar" ? "مناحلنا عند الفجر" : "Our apiaries at dawn"}</figcaption></figure>
-  <figure><img src="/images/luxury/honey-breakfast.webp" alt={lang === "ar" ? "عسل يُسكب على مائدة إفطار" : "Honey poured at a breakfast table"} loading="lazy" width="1600" height="1067" /><figcaption>{lang === "ar" ? "من الخلية إلى مائدتك" : "From hive to table"}</figcaption></figure>
-  <figure><img src="/images/luxury/tea-honey.webp" alt={lang === "ar" ? "شاي بالعسل" : "Tea with honey"} loading="lazy" width="1600" height="1067" /><figcaption>{lang === "ar" ? "لحظة هدوء بالعسل" : "A quiet honey moment"}</figcaption></figure>
+  <figure><img src="/images/luxury/hero-apiary-dawn.webp" alt={lang === "ar" ? "خلايا النحل في حقل برسيم عند الفجر" : "Beehives in a clover field at dawn"} loading="lazy" width="1600" height="1067" /></figure>
+  <figure><img src="/images/luxury/honey-breakfast.webp" alt={lang === "ar" ? "عسل يُسكب على مائدة إفطار" : "Honey poured at a breakfast table"} loading="lazy" width="1600" height="1067" /></figure>
+  <figure><img src="/images/luxury/tea-honey.webp" alt={lang === "ar" ? "شاي بالعسل" : "Tea with honey"} loading="lazy" width="1600" height="1067" /></figure>
 </section>
 
-<section class="home-section faq-section"><div><h2 class="headline">{lang === "ar" ? "تسوق بسهولة" : "Shopping made simple"}</h2><p class="mt-4 text-cocoa-600">{lang === "ar" ? "إجابات سريعة تساعدك تختار وتطلب بثقة." : "A few helpful answers for a confident order."}</p></div><div>{#each faqs as faq (faq.q)}<details><summary>{faq.q}</summary><p>{faq.a}</p></details>{/each}</div></section>
+<section class="home-section faq-section"><div><h2 class="headline">{lang === "ar" ? "تسوق بسهولة" : "Shopping made simple"}</h2></div><div>{#each faqs as faq (faq.q)}<details><summary>{faq.q}</summary><p>{faq.a}</p></details>{/each}</div></section>
 
 <style>
   .home-section {
@@ -219,14 +219,6 @@
     border-radius: 1.25rem;
     display: block;
   }
-  .editorial-strip figcaption {
-    margin-top: 0.7rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--color-cocoa-800);
-    text-align: center;
-  }
   .faq-section {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
@@ -276,14 +268,6 @@
     border-radius: 1.25rem;
     display: block;
   }
-  .editorial-strip figcaption {
-    margin-top: 0.7rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--color-cocoa-800);
-    text-align: center;
-  }
   .faq-section {
       gap: 2rem;
     }
@@ -323,14 +307,6 @@
     object-fit: cover;
     border-radius: 1.25rem;
     display: block;
-  }
-  .editorial-strip figcaption {
-    margin-top: 0.7rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--color-cocoa-800);
-    text-align: center;
   }
   .faq-section {
       grid-template-columns: 1fr;
