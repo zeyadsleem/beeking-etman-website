@@ -24,3 +24,5 @@ peerDependencyRules:
     vitest: "*"
 minimumReleaseAgeExclude:
   - svelte@5.62.0
+  - bits-ui@2.24.3
+  - dompurify@3.5.2
