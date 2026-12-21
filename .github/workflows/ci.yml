@@ -152,3 +152,17 @@ jobs:
             --branch main
             --commit-hash ${{ github.sha }}
             --commit-dirty=false
+
+  desloppify:
+    name: desloppify scan (typescript, ci profile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install desloppify (pinned)
+        run: pip install "git+https://github.com/peteromallet/desloppify@3a7735d531a96b6a226bfbdc9fd662b14195f857"
+      - name: Desloppify scan
+        run: python -m desloppify --lang typescript scan --profile ci --no-badge
