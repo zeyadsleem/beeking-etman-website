@@ -66,3 +66,7 @@ d1-seed.sql
 
 # adapter-cloudflare 10 build output
 /.cloudflare
+
+# Desloppify scan state + scorecard (local/CI artifacts, never committed)
+.desloppify/
+scorecard.png
