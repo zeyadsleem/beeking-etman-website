@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { afterNavigate, beforeNavigate, onNavigate } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto, onNavigate } from "$app/navigation";
+  import { registerWebMcpTools } from "#lib/webmcp.ts";
   import { page } from "$app/state";
   import { getDir, t } from "#lib/i18n/messages.ts";
   import { initPostHog, setPersonProperties, getPostHog } from "#lib/analytics.ts";
@@ -44,6 +45,25 @@
   onMount(() => {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
     void navigator.serviceWorker.register("/sw.js");
+  });
+
+  // WebMCP: expose safe read-only/navigation storefront tools to browser
+  // agents (no order submission or payment). No-op where unsupported;
+  // re-registers on language change and unregisters on admin routes.
+  $effect(() => {
+    if (isAdminRoute) return;
+    let dispose: (() => void) | undefined;
+    let cancelled = false;
+    void registerWebMcpTools({ lang: data.lang, navigate: (path) => goto(path) }).then(
+      (registration) => {
+        if (cancelled) registration.dispose();
+        else dispose = registration.dispose;
+      },
+    );
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
   });
 
   // Track client-side navigations as pageviews for SPA routing.

@@ -10,7 +10,7 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "bundler",
-    "types": ["$app/types", "vite/client", "node"],
+    "types": ["$app/types", "vite/client", "node", "webmcp-types"],
     "allowImportingTsExtensions": true
   },
   "include": ["src", "tests", "scripts/**/*.ts", "*.ts"],

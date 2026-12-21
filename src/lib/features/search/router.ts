@@ -1,20 +1,51 @@
 import { implement } from "@orpc/server";
-import { getSearchSuggestions } from "#lib/server/store.ts";
+import { getCategories, getProductWithVariants, getSearchSuggestions } from "#lib/server/store.ts";
 import { searchContract } from "./contract";
 import type { SearchRpcContext } from "./context";
 
 const os = implement(searchContract).$context<SearchRpcContext>();
 
-const rateLimit = os.middleware(async ({ next, errors, context }) => {
-  if ("TOO_MANY_REQUESTS" in errors) {
-    const allowed = await context.rateLimiter.allow(`search-suggestions:${context.clientAddress}`);
-    if (!allowed) throw errors.TOO_MANY_REQUESTS();
-  }
-  return next();
-});
+function rateLimit(bucket: string) {
+  return os.middleware(async ({ next, errors, context }) => {
+    if ("TOO_MANY_REQUESTS" in errors) {
+      const allowed = await context.rateLimiter.allow(`${bucket}:${context.clientAddress}`);
+      if (!allowed) throw errors.TOO_MANY_REQUESTS();
+    }
+    return next();
+  });
+}
 
 export const searchRouter = os.router({
-  suggestions: os.suggestions.use(rateLimit).handler(async ({ input, context }) => {
-    return getSearchSuggestions(context.db, input.q, context.lang);
+  suggestions: os.suggestions
+    .use(rateLimit("search-suggestions"))
+    .handler(async ({ input, context }) => {
+      return getSearchSuggestions(context.db, input.q, context.lang);
+    }),
+  categories: os.categories
+    .use(rateLimit("catalog-categories"))
+    .handler(async ({ input, context }) => {
+      const categories = await getCategories(context.db, context.lang, input.department);
+      return { categories };
+    }),
+  product: os.product.use(rateLimit("catalog-product")).handler(async ({ input, context }) => {
+    const product = await getProductWithVariants(context.db, input.slug, context.lang);
+    if (!product) return { product: null };
+    return {
+      product: {
+        name: product.name,
+        slug: product.slug,
+        description: product.description,
+        image: product.image,
+        categorySlug: product.categorySlug,
+        department: product.department,
+        minPriceQirsh: product.minPrice,
+        variants: product.variants.map((v) => ({
+          id: v.id,
+          name: v.name,
+          priceQirsh: v.price,
+          stock: v.stock,
+        })),
+      },
+    };
   }),
 });

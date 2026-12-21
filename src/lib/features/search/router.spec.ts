@@ -207,6 +207,43 @@ describe("search oRPC router", () => {
     ).rejects.toThrow();
   });
 
+  it("lists top-level categories with their department (WebMCP list_categories)", async () => {
+    const { db } = await buildDb();
+    const ctx = await buildContext(db);
+    const result = await call(searchRouter.categories, {}, { context: ctx });
+    expect(result.categories).toEqual([
+      expect.objectContaining({ name: "عسل السدر", slug: "sidr", department: "honey" }),
+    ]);
+    const equipment = await call(
+      searchRouter.categories,
+      { department: "equipment" },
+      { context: ctx },
+    );
+    expect(equipment.categories).toEqual([]);
+  });
+
+  it("returns a product with variants by slug (WebMCP get_product)", async () => {
+    const { db } = await buildDb();
+    const ctx = await buildContext(db);
+    const result = await call(searchRouter.product, { slug: "sidr-egyptian" }, { context: ctx });
+    expect(result.product).toMatchObject({
+      name: "عسل سدر مصري",
+      slug: "sidr-egyptian",
+      categorySlug: "sidr",
+      department: "honey",
+      minPriceQirsh: 380_00,
+    });
+    expect(result.product?.variants).toHaveLength(2);
+    expect(result.product?.variants[0]).toMatchObject({
+      name: "500 جرام",
+      priceQirsh: 380_00,
+      stock: 6,
+    });
+
+    const missing = await call(searchRouter.product, { slug: "nope" }, { context: ctx });
+    expect(missing.product).toBeNull();
+  });
+
   it("enforces the rate limit and throws TOO_MANY_REQUESTS", async () => {
     const { db } = await buildDb();
     const ctx = await buildContext(db, { max: 1 });

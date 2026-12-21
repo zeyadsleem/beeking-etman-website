@@ -266,7 +266,7 @@ export async function getCategories(
   db: LibSQLDatabase<typeof schema>,
   lang: Lang = "ar",
   department?: Department,
-): Promise<{ id: string; name: string; slug: string }[]> {
+): Promise<{ id: string; name: string; slug: string; department: Department }[]> {
   const conditions: SQL[] = [];
   if (department) {
     conditions.push(
@@ -281,7 +281,12 @@ export async function getCategories(
   );
   return rows
     .sort((a, b) => (sectionOrder.get(a.slug) ?? 999) - (sectionOrder.get(b.slug) ?? 999))
-    .map((c) => ({ id: c.id, name: localized(c.name, c.nameEn, lang), slug: c.slug }));
+    .map((c) => ({
+      id: c.id,
+      name: localized(c.name, c.nameEn, lang),
+      slug: c.slug,
+      department: c.department === "equipment" ? ("equipment" as const) : ("honey" as const),
+    }));
 }
 
 /**
