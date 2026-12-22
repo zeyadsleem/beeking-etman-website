@@ -600,6 +600,57 @@ export async function getSearchSuggestions(
   return { products, categories };
 }
 
+/** Compact whole-catalog index prefetched once so suggestion filtering is local/instant.
+ *  Two unparameterized queries only — inArray over ~183 ids would exceed D1's
+ *  100 bound-parameter limit. */
+export async function getSearchIndex(db: LibSQLDatabase<typeof schema>, lang: Lang = "ar") {
+  const [rows, categoryRows, minRows] = await Promise.all([
+    db
+      .select({
+        id: schema.product.id,
+        name: schema.product.name,
+        nameEn: schema.product.nameEn,
+        slug: schema.product.slug,
+        department: schema.product.department,
+        price: schema.product.price,
+        categorySlug: schema.category.slug,
+      })
+      .from(schema.product)
+      .innerJoin(schema.category, eq(schema.product.categoryId, schema.category.id))
+      .where(eq(schema.product.published, true)),
+    db.select().from(schema.category),
+    db
+      .select({
+        productId: schema.productVariant.productId,
+        minPrice: sql<number>`min(${schema.productVariant.price})`,
+      })
+      .from(schema.productVariant)
+      .groupBy(schema.productVariant.productId),
+  ]);
+  const minByProduct = new Map(minRows.map((r) => [r.productId, r.minPrice]));
+  return {
+    categories: categoryRows.map((c) => ({
+      id: c.id,
+      name: localized(c.name, c.nameEn, lang),
+      slug: c.slug,
+      department: c.department === "equipment" ? ("equipment" as const) : ("honey" as const),
+    })),
+    products: rows.map((row) => ({
+      name: localized(row.name, row.nameEn, lang),
+      slug: row.slug,
+      categorySlug: row.categorySlug,
+      department: row.department === "equipment" ? ("equipment" as const) : ("honey" as const),
+      image: resolveProductImage(undefined, {
+        name: row.name,
+        nameEn: row.nameEn,
+        categorySlug: row.categorySlug,
+        department: row.department,
+      }),
+      minPrice: minByProduct.get(row.id) ?? row.price,
+    })),
+  };
+}
+
 export async function getProductsBySlugs(
   db: LibSQLDatabase<typeof schema>,
   slugs: string[],

@@ -4,6 +4,7 @@
   import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
   import { productPath } from "#lib/storefront.ts";
   import { searchClient } from "#lib/features/search/client.ts";
+  import { cachedSearchIndex, filterSearchIndex, prefetchSearchIndex } from "#lib/features/search/local-index.ts";
   import Button from "./Button.svelte";
   import SearchSkeleton from "./SearchSkeleton.svelte";
 
@@ -40,9 +41,14 @@
   let open = $state(false);
   let loading = $state(false);
   let items: SuggestionItem[] = $state([]);
-  let debounce: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
   let lastInitial = "";
+
+  $effect(() => {
+    const idle = window.requestIdleCallback?.(() => void prefetchSearchIndex().catch(() => undefined), { timeout: 1500 });
+    const timer = idle === undefined ? setTimeout(() => void prefetchSearchIndex().catch(() => undefined), 300) : undefined;
+    return () => { if (idle !== undefined) window.cancelIdleCallback?.(idle); if (timer) clearTimeout(timer); };
+  });
 
   $effect.pre(() => {
     if (initial !== lastInitial) {
@@ -54,7 +60,6 @@
   function onInput(event: Event) {
     const value = (event.currentTarget as HTMLInputElement).value;
     query = value;
-    clearTimeout(debounce);
     controller?.abort();
     const q = value.trim();
     if (q.length < 2) {
@@ -64,8 +69,25 @@
       return;
     }
     open = true;
+    const index = cachedSearchIndex();
+    if (index) {
+      // Instant local filtering — no network, no debounce.
+      const data = filterSearchIndex(index, q);
+      items = toItems(data);
+      loading = false;
+      return;
+    }
     loading = true;
-    debounce = setTimeout(() => void fetchSuggestions(q), 200);
+    void prefetchSearchIndex().then(() => {
+      if (query.trim() === q) onInput({ currentTarget: { value: q } } as unknown as Event);
+    }).catch(() => void fetchSuggestions(q));
+  }
+
+  function toItems(data: Awaited<ReturnType<typeof searchClient.suggestions>>): SuggestionItem[] {
+    return [
+      ...data.categories.map((c) => ({ value: `/${c.department}/${c.slug}`, label: c.name })),
+      ...data.products.map((p) => ({ value: productPath(p), label: p.name, image: p.image, minPrice: p.minPrice })),
+    ];
   }
 
   async function fetchSuggestions(q: string) {
@@ -74,15 +96,7 @@
     try {
       const data = await searchClient.suggestions({ q }, { signal: request.signal });
       if (query.trim() !== q) return;
-      items = [
-        ...data.categories.map((c) => ({ value: `/${c.department}/${c.slug}`, label: c.name })),
-        ...data.products.map((p) => ({
-          value: productPath(p),
-          label: p.name,
-          image: p.image,
-          minPrice: p.minPrice,
-        })),
-      ];
+      items = toItems(data);
       open = true;
     } catch (err) {
       console.error("search suggestions failed", err);
@@ -107,7 +121,6 @@
 
   function submit() {
     const q = query.trim();
-    clearTimeout(debounce);
     controller?.abort();
     const resultCount = items.length;
     query = "";
@@ -152,6 +165,7 @@
         oninput={onInput}
         onkeydown={onKeydown}
         onfocus={() => {
+          void prefetchSearchIndex().catch(() => undefined);
           if (items.length) open = true;
         }}
         onblur={() => setTimeout(() => (open = false), 150)}

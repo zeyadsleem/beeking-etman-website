@@ -83,6 +83,7 @@ export const searchContract = oc
   })
   .router({
     suggestions: oc.input(searchSuggestionsInputSchema).output(searchSuggestionsOutputSchema),
+    index: oc.input(z.object({})).output(searchSuggestionsOutputSchema),
     categories: oc.input(catalogCategoriesInputSchema).output(catalogCategoriesOutputSchema),
     product: oc.input(catalogProductInputSchema).output(catalogProductOutputSchema),
   });

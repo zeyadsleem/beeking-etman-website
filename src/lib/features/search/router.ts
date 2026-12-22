@@ -1,5 +1,10 @@
 import { implement } from "@orpc/server";
-import { getCategories, getProductWithVariants, getSearchSuggestions } from "#lib/server/store.ts";
+import {
+  getCategories,
+  getProductWithVariants,
+  getSearchIndex,
+  getSearchSuggestions,
+} from "#lib/server/store.ts";
 import { searchContract } from "./contract";
 import type { SearchRpcContext } from "./context";
 
@@ -24,6 +29,9 @@ export const searchRouter = os.router({
     .handler(async ({ input, context }) => {
       return getSearchSuggestions(context.db, input.q, context.lang);
     }),
+  index: os.index.use(rateLimit("search-index")).handler(async ({ context }) => {
+    return getSearchIndex(context.db, context.lang);
+  }),
   categories: os.categories
     .use(rateLimit("catalog-categories"))
     .handler(async ({ input, context }) => {
