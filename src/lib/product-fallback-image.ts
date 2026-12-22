@@ -346,7 +346,7 @@ export function resolveProductImage(
   src: string | null | undefined,
   product: FallbackProduct,
 ): string {
-  if (!src || src.endsWith("/images/logo.webp") || src.includes("etman-wax")) {
+  if (!src || /\/images\/logo\.(?:webp|png|jpe?g)$/.test(src) || src.includes("etman-wax")) {
     return fallbackProductImage(product);
   }
   if (isSeedLibraryImage(src)) return fallbackProductImage(product);

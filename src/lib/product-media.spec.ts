@@ -15,7 +15,7 @@ describe("productPhotos", () => {
           "/images/etman-wax-ar.png",
         ],
       }),
-    ).toEqual([own, "/uploads/back.jpg"]);
+    ).toEqual(["/images/Beeking Etman/own.webp", "/uploads/back.jpg"]);
   });
   it("does not present a category photo as a missing product's photograph", () => {
     expect(
