@@ -14,7 +14,11 @@
  */
 
 import type { Department } from "./categories";
-import { BULK_WEIGHT_OPTIONS, bulkVariantPrice as domainBulkVariantPrice, type BulkWeightOption } from "../domain/catalog";
+import {
+  BULK_WEIGHT_OPTIONS,
+  bulkVariantPrice as domainBulkVariantPrice,
+  type BulkWeightOption,
+} from "../domain/catalog";
 export type { BulkWeightOption };
 
 export interface CatalogProduct {

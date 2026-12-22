@@ -35,6 +35,7 @@ release. Add a tool name to select part of the graph. For example, run
 <!--VITE PLUS END-->
 
 ## Architecture layers (2026-12-22)
+
 Domain pure in `src/lib/domain/` (knows nobody) -> services `src/lib/server/*`
 (domain+db) -> api routes/hooks/oRPC. Frontend: UI SDK wrappers
 `src/lib/components/ui/` -> features -> pages. bits-ui is retired; do not
