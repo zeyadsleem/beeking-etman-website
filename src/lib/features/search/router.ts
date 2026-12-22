@@ -8,7 +8,10 @@ const os = implement(searchContract).$context<SearchRpcContext>();
 function rateLimit(bucket: string) {
   return os.middleware(async ({ next, errors, context }) => {
     if ("TOO_MANY_REQUESTS" in errors) {
-      const allowed = await context.rateLimiter.allow(`${bucket}:${context.clientAddress}`);
+      // Read-only catalog: a limiter failure must never kill suggestions.
+      const allowed = await context.rateLimiter
+        .allow(`${bucket}:${context.clientAddress}`)
+        .catch(() => true);
       if (!allowed) throw errors.TOO_MANY_REQUESTS();
     }
     return next();

@@ -46,3 +46,30 @@ export function ftsNormalizeSqlExpr(columnRef: string): string {
     [columnRef, ""],
   )[0];
 }
+
+/**
+ * Query-side only: shoppers type the definite article ("السدر", "البرسيم")
+ * and glued prepositions ("بالعسل", "والموالح") while product names carry
+ * the bare noun ("عسل سدر"). Stripping these prefixes from query tokens
+ * (never from the index) makes both forms match.
+ */
+export function stripArabicPrefixes(token: string): string {
+  let out = token;
+  for (const prefix of ["وال", "بال", "كال", "فال", "ال"]) {
+    if (out.startsWith(prefix) && out.length > prefix.length + 1) {
+      out = out.slice(prefix.length);
+      break;
+    }
+  }
+  return out;
+}
+
+export function normalizeSearchQuery(query: string): string {
+  return query
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => stripArabicPrefixes(normalizeArabic(token)))
+    .filter(Boolean)
+    .join(" ");
+}

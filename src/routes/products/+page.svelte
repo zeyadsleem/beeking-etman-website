@@ -55,10 +55,43 @@
   function searchProducts(query: string) {
     navigate({ q: query, category: null, dept: "all", page: 1 });
   }
+
+  const activeCategory = $derived(
+    data.filters.category
+      ? data.categories.find((c) => c.slug === data.filters.category)
+      : undefined,
+  );
+  const heading = $derived(
+    activeCategory
+      ? activeCategory.name
+      : data.filters.dept === "equipment"
+        ? t(lang, "products.equipmentTitle")
+        : data.filters.dept === "honey"
+          ? t(lang, "products.honeyTitle")
+          : t(lang, "products.pageTitle").split(" — ")[0],
+  );
+  const headingSubtitle = $derived(
+    activeCategory
+      ? t(lang, "products.categorySubtitle", { category: activeCategory.name })
+      : data.filters.dept === "equipment"
+        ? t(lang, "products.equipmentSubtitle")
+        : data.filters.dept === "honey"
+          ? t(lang, "products.honeySubtitle")
+          : t(lang, "products.subtitle"),
+  );
+  const documentTitle = $derived(
+    activeCategory
+      ? t(lang, "products.categoryPageTitle", { category: activeCategory.name })
+      : data.filters.dept === "equipment"
+        ? t(lang, "products.equipmentPageTitle")
+        : data.filters.dept === "honey"
+          ? t(lang, "products.honeyPageTitle")
+          : t(lang, "products.pageTitle"),
+  );
 </script>
 
 <Seo
-  title={t(lang, "products.pageTitle")}
+  title={documentTitle}
   description={t(lang, "meta.store.description")}
   path="/products"
   siteName={t(lang, "brand.name")}
@@ -70,14 +103,14 @@
   className="mt-8"
   items={[
     { label: t(lang, "nav.home"), href: "/" },
-    { label: t(lang, DEPT_LABELS[data.filters.dept].key), href: `/products${data.filters.dept !== "honey" ? `?dept=${data.filters.dept}` : ""}` },
+    { label: heading, href: `/products${data.filters.dept !== "honey" ? `?dept=${data.filters.dept}` : ""}${data.filters.category ? `${data.filters.dept !== "honey" ? "&" : "?"}category=${data.filters.category}` : ""}` },
   ]}
 />
 
 <PageHero
-  title={t(lang, "products.title")}
-  subtitle={t(lang, "products.subtitle")}
-  image={data.filters.dept === "equipment" ? "/images/editorial/beekeeper-tools.png" : "/images/editorial/clover-field.png"}
+  title={heading}
+  subtitle={headingSubtitle}
+  image={data.filters.dept === "equipment" ? "/images/editorial/beekeeper-tools.webp" : "/images/editorial/clover-field.webp"}
   class="mt-5"
 />
 

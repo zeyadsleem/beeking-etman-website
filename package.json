@@ -23,15 +23,17 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx scripts/seed.ts",
+    "db:seed": "vpx scripts/seed.ts",
     "db:reset": "pnpm run db:migrate && pnpm run db:seed",
-    "db:seed:d1": "tsx scripts/export-d1-seed.ts",
+    "db:seed:d1": "vpx scripts/export-d1-seed.ts",
     "d1:migrate": "wrangler d1 migrations apply beeking --local",
     "d1:seed": "wrangler d1 execute beeking --local --file=d1-seed.sql",
     "d1:clear-limits": "wrangler d1 execute beeking --local --command \"DELETE FROM store_rate_limit\"",
     "d1:reset": "pnpm run db:reset && pnpm run db:seed:d1 && pnpm run d1:migrate && pnpm run d1:seed",
     "auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
-    "analyze:bundle": "node scripts/bundle-report.mjs"
+    "analyze:bundle": "node scripts/bundle-report.mjs",
+    "lint": "vp lint",
+    "format": "vp fmt"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.1",
@@ -70,7 +72,6 @@
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plus": "catalog:",

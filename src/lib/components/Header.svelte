@@ -164,7 +164,7 @@
 
     <div class="ms-auto flex items-center gap-2">
       {#if showHeaderSearch}
-        <div class="header-search hidden lg:block lg:w-52 xl:w-72 2xl:w-80">
+        <div class="header-search hidden lg:block lg:w-64 xl:w-80 2xl:w-96">
           <HeaderSearch
             {lang}
             initial={q}
@@ -246,7 +246,7 @@
     <Dialog.Content
       dir={getDir(lang)}
       aria-describedby={undefined}
-      class="fixed inset-y-0 end-0 z-50 flex w-80 max-w-[85vw] flex-col border-s border-cocoa-100 bg-parchment shadow-warm-lg focus:outline-none"
+      class="fixed inset-y-0 end-0 z-50 flex w-[22rem] max-w-[92vw] flex-col border-s border-cocoa-100 bg-parchment shadow-warm-lg focus:outline-none"
       onCloseAutoFocus={(event) => {
         if (window.matchMedia(`(min-width: ${LG_BREAKPOINT}px)`).matches) {
           event.preventDefault();

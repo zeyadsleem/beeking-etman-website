@@ -78,10 +78,19 @@ async function pruneAbandonedKeys(
   }
 }
 
-export function clientAddressKey(event: { getClientAddress(): string }): string {
+export function clientAddressKey(event: { getClientAddress(): string; request?: Request }): string {
+  // On Cloudflare Pages getClientAddress() can throw, which used to bucket
+  // every visitor under "unknown" and exhaust shared limits (search
+  // suggestions died for everyone). Prefer Cloudflare's connecting-IP header.
+  const headers = event.request?.headers;
+  const cfIp = headers?.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
   try {
-    return event.getClientAddress();
+    const address = event.getClientAddress();
+    if (address) return address;
   } catch {
-    return "unknown";
+    // fall through to forwarded-for
   }
+  const forwarded = headers?.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || "unknown";
 }

@@ -86,7 +86,7 @@ run("db:seed", "pnpm", ["run", "db:seed"], { DATABASE_URL: `file:${E2E_DB}` });
 
 // 5. Export the throwaway DB to a throwaway SQL file. scripts/export-d1-seed.ts
 //    accepts the output path as argv[2], so we never write d1-seed.sql.
-run("export-d1-seed", "pnpm", ["exec", "tsx", "scripts/export-d1-seed.ts", E2E_SEED], {
+run("export-d1-seed", "pnpm", ["exec", "vpx", "scripts/export-d1-seed.ts", E2E_SEED], {
   DATABASE_URL: `file:${E2E_DB}`,
 });
 

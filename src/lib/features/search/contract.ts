@@ -16,6 +16,7 @@ export const searchSuggestionCategorySchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  department: departmentSchema,
 });
 
 export const searchSuggestionsInputSchema = z.object({

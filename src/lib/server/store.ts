@@ -4,7 +4,12 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type { CartItem, CartLine } from "#lib/cart.ts";
 import { localized, type Lang } from "#lib/i18n/messages.ts";
 import * as schema from "#lib/server/db/schema.ts";
-import { ftsNormalizeSqlExpr, normalizeArabic } from "#lib/server/arabic.ts";
+import {
+  ftsNormalizeSqlExpr,
+  normalizeArabic,
+  normalizeSearchQuery,
+  stripArabicPrefixes,
+} from "#lib/server/arabic.ts";
 import {
   fallbackProductImage,
   isSeedLibraryImage,
@@ -337,9 +342,28 @@ export async function resolveCategoryIds(
 export async function findCategoryByQuery(
   db: LibSQLDatabase<typeof schema>,
   query: string,
+  department?: Department,
 ): Promise<{ id: string; slug: string } | null> {
-  const q = `%${normalizeArabic(truncateQueryToByteLimit(query.trim()))}%`;
-  const row = await db.select().from(schema.category).where(categoryNameCondition(q)).get();
+  const truncated = truncateQueryToByteLimit(query.trim());
+  // Category names may themselves carry the article ("عسل السدر") while the
+  // shopper types it bare, or vice versa — try both spellings.
+  const patterns = [
+    ...new Set([`%${normalizeSearchQuery(truncated)}%`, `%${normalizeArabic(truncated)}%`]),
+  ];
+  const conds: SQL[] = [or(...patterns.map((q) => categoryNameCondition(q)))!];
+  if (department) {
+    conds.push(
+      or(eq(schema.category.department, department), sql`${schema.category.department} IS NULL`)!,
+    );
+  }
+  // Shortest matching name wins: "حبة البركة" must resolve to the black-seed
+  // subcategory, not its longer-named parent section that also contains it.
+  const row = await db
+    .select()
+    .from(schema.category)
+    .where(and(...conds))
+    .orderBy(asc(sql`length(${schema.category.name})`))
+    .get();
   return row ? { id: row.id, slug: row.slug } : null;
 }
 
@@ -368,8 +392,14 @@ function toFtsQuery(query: string): string {
     .filter(Boolean)
     .map((token) => normalizeArabic(token))
     .filter((token) => token.length > 0)
-    .map((token) => `"${token.replaceAll('"', '""')}"*`)
-    .join(" ");
+    .map((token) => {
+      // "السدر" must match indexed "سدر"; "بالعسل" must match both the glued
+      // token in names like "مكسرات بالعسل" and bare "عسل".
+      const variants = [...new Set([token, stripArabicPrefixes(token)])];
+      const group = variants.map((v) => `"${v.replaceAll('"', '""')}"*`).join(" OR ");
+      return variants.length > 1 ? `(${group})` : group;
+    })
+    .join(" AND ");
 }
 
 async function searchProductIds(
@@ -494,18 +524,26 @@ export async function getSearchSuggestions(
   lang: Lang = "ar",
 ): Promise<{
   products: SearchSuggestionProduct[];
-  categories: { id: string; name: string; slug: string }[];
+  categories: { id: string; name: string; slug: string; department: Department }[];
 }> {
   const trimmed = truncateQueryToByteLimit(query.trim());
-  const q = `%${normalizeArabic(trimmed)}%`;
+  const patterns = [
+    ...new Set([`%${normalizeSearchQuery(trimmed)}%`, `%${normalizeArabic(trimmed)}%`]),
+  ];
   const [ids, categoryRows] = await Promise.all([
     searchProductIds(db, trimmed, 6),
-    db.select().from(schema.category).where(categoryNameCondition(q)).limit(3),
+    db
+      .select()
+      .from(schema.category)
+      .where(or(...patterns.map((pattern) => categoryNameCondition(pattern)))!)
+      .orderBy(asc(sql`length(${schema.category.name})`))
+      .limit(3),
   ]);
   const categories = categoryRows.map((c) => ({
     id: c.id,
     name: localized(c.name, c.nameEn, lang),
     slug: c.slug,
+    department: c.department === "equipment" ? ("equipment" as const) : ("honey" as const),
   }));
   const rows = ids.length
     ? await db
@@ -560,6 +598,31 @@ export async function getSearchSuggestions(
     };
   });
   return { products, categories };
+}
+
+export async function getProductsBySlugs(
+  db: LibSQLDatabase<typeof schema>,
+  slugs: string[],
+  lang: Lang = "ar",
+): Promise<ProductSummary[]> {
+  if (slugs.length === 0) return [];
+  const rows = await db
+    .select(productListColumns)
+    .from(schema.product)
+    .where(inArray(schema.product.slug, slugs));
+  const ids = rows.map((r) => r.id);
+  const [variants, images, categorySlugs] = await Promise.all([
+    loadVariantsForProducts(db, ids),
+    loadImagesForProducts(db, ids),
+    loadCategorySlugs(db, ids),
+  ]);
+  const bySlug = new Map(
+    withVariants(rows, variants, images, lang, categorySlugs).map((p) => [p.slug, p]),
+  );
+  return slugs.flatMap((slug) => {
+    const product = bySlug.get(slug);
+    return product ? [product] : [];
+  });
 }
 
 export async function getProductWithVariants(

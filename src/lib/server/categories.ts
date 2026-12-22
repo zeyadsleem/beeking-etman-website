@@ -112,8 +112,8 @@ const honeySidr: CategoryNode[] = [
 const honeyVib: CategoryNode[] = [
   {
     slug: "vib",
-    name: "عسل الـ Vib",
-    nameEn: "Vib Honey",
+    name: "عسل VIP",
+    nameEn: "VIP Honey",
     department: "honey",
   },
 ];
@@ -141,6 +141,15 @@ const honeyBlends: CategoryNode[] = [
     slug: "blends",
     name: "خلطات جاهزة",
     nameEn: "Ready-made blends",
+    department: "honey",
+  },
+];
+
+const honeySpoons: CategoryNode[] = [
+  {
+    slug: "honey-spoons",
+    name: "ملاعق عسل",
+    nameEn: "Honey Spoons",
     department: "honey",
   },
 ];
@@ -419,13 +428,6 @@ const packaging: CategoryNode[] = [
     parentSlug: "packaging",
   },
   {
-    slug: "honey-spoons",
-    name: "ملاعق عسل",
-    nameEn: "Honey Spoons",
-    department: "equipment",
-    parentSlug: "packaging",
-  },
-  {
     slug: "fermentation-bags",
     name: "أكياس تعفن",
     nameEn: "Fermentation Bags",
@@ -502,6 +504,7 @@ export const CATEGORY_TREE: CategoryNode[] = [
   ...honeyComb,
   ...honeyNuts,
   ...honeyBlends,
+  ...honeySpoons,
   ...honeyNutsDept,
   ...hiveEquipment,
   ...extraction,

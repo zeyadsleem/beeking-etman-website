@@ -214,6 +214,17 @@ describe("store queries with variants", () => {
     }
   });
 
+  it("matches definite-article and glued-preposition queries", async () => {
+    const { db } = await buildDb();
+    for (const query of ["السدر", "عسل السدر", "والسدر", "بالسدر"]) {
+      const rows = await listProducts(db, { query });
+      expect(rows.map((r) => r.slug)).toContain("sidr-egyptian");
+    }
+    const suggestions = await getSearchSuggestions(db, "السدر");
+    expect(suggestions.products.map((p) => p.slug)).toContain("sidr-egyptian");
+    expect(suggestions.categories.map((c) => c.slug)).toContain("sidr");
+  });
+
   it("localizes to English when lang=en", async () => {
     const { db } = await buildDb();
     const product = await getProductWithVariants(db, "sidr-egyptian", "en");

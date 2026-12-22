@@ -12,7 +12,23 @@
   const lang = $derived(data.lang);
   const Arrow = $derived(lang === "ar" ? ArrowLeft : ArrowRight);
   const honey = $derived(data.honey.filter((p) => productPhotos(p).length).slice(0, 4));
-  const equipment = $derived(data.equipment.filter((p) => productPhotos(p).length).slice(0, 4));
+  // Curated real apiary gear, in the order a beekeeper reaches for it:
+  // extractor, foundation wax, smoker, suit, hive box, frame, hive tool, veil.
+  const EQUIPMENT_SLUGS = [
+    "extractor-stainless-4f-manual",
+    "foundation-export-2kg",
+    "smoker-stainless",
+    "beekeeper-suit-2piece",
+    "swedish-box-10f",
+    "frame-wood-assembled-wire-wax",
+    "hive-tool-large",
+    "veil-shirt-syrian",
+  ];
+  const equipment = $derived(
+    EQUIPMENT_SLUGS.map((slug) => data.equipment.find((p) => p.slug === slug)).filter(
+      (p): p is (typeof data.equipment)[number] => p !== undefined && productPhotos(p).length > 0,
+    ),
+  );
   const categories = $derived([
     { href: "/honey/clover", ar: "عسل البرسيم", en: "Clover honey", image: "/images/luxury/jars-lifestyle.webp" },
     { href: "/honey/sidr", ar: "عسل السدر", en: "Sidr honey", image: "/images/luxury/sidr-dark.webp" },
@@ -59,7 +75,7 @@
 {#if equipment.length}
 <section class="home-section">
   <div class="section-heading"><h2 class="headline">{lang === "ar" ? "تجهيزات وأدوات النحالين" : "Beekeeping tools & equipment"}</h2><a href="/equipment">{t(lang, "home.allProducts")} <Arrow size={17} /></a></div>
-  <div class="product-grid">{#each equipment as product (product.id)}<ProductCard {lang} {product} />{/each}</div>
+  <div class="product-row">{#each equipment as product (product.id)}<ProductCard {lang} {product} />{/each}</div>
 </section>
 {/if}
 
@@ -136,6 +152,19 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.2rem;
+  }
+  /* Equipment: one row only, swipe/scroll for the rest. */
+  .product-row {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.75rem;
+    scrollbar-width: thin;
+  }
+  .product-row > :global(*) {
+    flex: 0 0 calc((100% - 3 * 1.2rem) / 4);
+    scroll-snap-align: start;
   }
   .honey-story {
     position: relative;
@@ -248,6 +277,9 @@
     }
     .product-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .product-row > :global(*) {
+      flex-basis: calc((100% - 1.2rem) / 2);
     }
     .equipment-feature {
       grid-template-columns: 1fr;

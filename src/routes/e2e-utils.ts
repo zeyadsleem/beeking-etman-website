@@ -11,25 +11,35 @@ import { test as base, type Page, type Response } from "@playwright/test";
  * E2E_D1_STATE in playwright.config.ts).
  */
 export function clearRateLimitRows(keyPrefix: string): void {
-  const result = spawnSync(
-    "pnpm",
-    [
-      "exec",
-      "wrangler",
-      "d1",
-      "execute",
-      "beeking",
-      "--local",
-      "--persist-to",
-      process.env.E2E_D1_STATE ?? ".wrangler/state/e2e",
-      "--command",
-      `DELETE FROM store_rate_limit WHERE key LIKE '${keyPrefix}%'`,
-    ],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
-  if (result.status !== 0) {
-    throw new Error(`d1 rate-limit clear failed: ${result.stderr}`);
+  // The wrangler D1 side-channel runs against the same SQLite file the
+  // preview server holds open; a transient SQLITE_BUSY/full or a workerd
+  // startup hiccup must not fail an otherwise healthy test, so retry a
+  // few times with backoff before giving up.
+  let lastError = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 2_000);
+    }
+    const result = spawnSync(
+      "pnpm",
+      [
+        "exec",
+        "wrangler",
+        "d1",
+        "execute",
+        "beeking",
+        "--local",
+        "--persist-to",
+        process.env.E2E_D1_STATE ?? ".wrangler/state/e2e",
+        "--command",
+        `DELETE FROM store_rate_limit WHERE key LIKE '${keyPrefix}%'`,
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+    if (result.status === 0) return;
+    lastError = result.stderr;
   }
+  throw new Error(`d1 rate-limit clear failed after retries: ${lastError}`);
 }
 
 /**

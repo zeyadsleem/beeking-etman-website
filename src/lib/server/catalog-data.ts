@@ -52,11 +52,13 @@ export interface CatalogProduct {
 // Honey > Single-Origin
 const CLOVER = "clover";
 const CITRUS = "citrus";
+const VIP = "vib";
 const SIDR = "sidr";
 const BLACK_SEED = "black-seed";
 const MARJORAM = "marjoram";
 
 // Honey > Blends
+const HONEY_SPOONS = "honey-spoons";
 const NUTS_HONEY = "nuts-honey";
 const COMB_HONEY = "comb-honey";
 
@@ -107,7 +109,6 @@ const SHRINK_WRAP = "shrink-wrap";
 const NUT_NETTING = "nut-netting";
 const FRIDGE_CONTAINERS = "fridge-containers";
 const EMPTY_COMB_CONTAINERS = "empty-comb-containers";
-const HONEY_SPOONS_PKG = "honey-spoons";
 const FERMENTATION_BAGS = "fermentation-bags";
 const TAPE_ROLL = "tape-roll";
 const DRUM_30KG = "drum-30kg";
@@ -163,37 +164,17 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-clover-500g",
-    name: "عسل برسيم 500 جرام",
-    nameEn: "Clover Honey 500g",
+    name: "عسل برسيم بلدي 500 جرام VIP",
+    nameEn: "Local Clover Honey 500g VIP",
     department: "honey",
-    categorySlug: CLOVER,
+    categorySlug: VIP,
     price: 70_00,
     stock: 59,
     published: true,
   },
   {
-    slug: "honey-clover-5kg-plastic",
-    name: "عسل برسيم 5 كيلو بلاستيك",
-    nameEn: "Clover Honey 5kg Plastic",
-    department: "honey",
-    categorySlug: CLOVER,
-    price: 565_00,
-    stock: 48,
-    published: true,
-  },
-  {
-    slug: "honey-clover-2kg-plastic",
-    name: "عسل برسيم 2ك بلاستيك",
-    nameEn: "Clover Honey 2kg Plastic",
-    department: "honey",
-    categorySlug: CLOVER,
-    price: 235_00,
-    stock: 44,
-    published: true,
-  },
-  {
     slug: "honey-clover-1kg-plastic-sku1001",
-    name: "عسل برسيم 1ك بلاستي",
+    name: "عسل برسيم 1ك بلاستيك",
     nameEn: "Clover Honey 1kg Plastic (SKU 1001)",
     department: "honey",
     categorySlug: CLOVER,
@@ -204,10 +185,10 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-clover-1kg",
-    name: "عسل برسيم 1ك",
-    nameEn: "Clover Honey 1kg",
+    name: "عسل برسيم بلدي 1ك VIP",
+    nameEn: "Local Clover Honey 1kg VIP",
     department: "honey",
-    categorySlug: CLOVER,
+    categorySlug: VIP,
     price: 135_00,
     stock: 54,
     published: true,
@@ -227,10 +208,10 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-citrus-500g",
-    name: "عسل موالح 500 جرام",
-    nameEn: "Citrus Honey 500g",
+    name: "عسل موالح 500 جرام VIP",
+    nameEn: "Citrus Honey 500g VIP",
     department: "honey",
-    categorySlug: CITRUS,
+    categorySlug: VIP,
     price: 75_00,
     stock: 48,
     published: true,
@@ -247,10 +228,10 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-citrus-1kg",
-    name: "عسل موالح 1ك",
-    nameEn: "Citrus Honey 1kg",
+    name: "عسل موالح 1ك VIP",
+    nameEn: "Citrus Honey 1kg VIP",
     department: "honey",
-    categorySlug: CITRUS,
+    categorySlug: VIP,
     price: 145_00,
     stock: 54,
     published: true,
@@ -263,16 +244,6 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     categorySlug: CITRUS,
     price: 35_00,
     stock: 55,
-    published: true,
-  },
-  {
-    slug: "honey-citrus-500g-plastic",
-    name: "عسل موالح 500 جرام بلاستيك",
-    nameEn: "Citrus Honey 500g Plastic",
-    department: "honey",
-    categorySlug: CITRUS,
-    price: 75_00,
-    stock: 53,
     published: true,
   },
 
@@ -315,8 +286,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-blackseed-500g",
-    name: "عسل حبه البركة 500 جرام",
-    nameEn: "Black Seed Honey 500g",
+    name: "عسل حبه البركة 500 جرام زجاج",
+    nameEn: "Black Seed Honey 500g Glass",
     department: "honey",
     categorySlug: BLACK_SEED,
     price: 90_00,
@@ -335,8 +306,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-blackseed-1kg",
-    name: "عسل حبه البركة 1 ك",
-    nameEn: "Black Seed Honey 1kg",
+    name: "عسل حبه البركة 1 ك زجاج",
+    nameEn: "Black Seed Honey 1kg Glass",
     department: "honey",
     categorySlug: BLACK_SEED,
     price: 180_00,
@@ -358,8 +329,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-marjoram-500g",
-    name: "عسل بردقوش 500 جرام",
-    nameEn: "Marjoram Honey 500g",
+    name: "عسل بردقوش 500 جرام زجاج",
+    nameEn: "Marjoram Honey 500g Glass",
     department: "honey",
     categorySlug: MARJORAM,
     price: 90_00,
@@ -378,8 +349,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
   {
     slug: "honey-marjoram-1kg",
-    name: "عسل بردقوش 1 ك",
-    nameEn: "Marjoram Honey 1kg",
+    name: "عسل بردقوش 1 ك زجاج",
+    nameEn: "Marjoram Honey 1kg Glass",
     department: "honey",
     categorySlug: MARJORAM,
     price: 180_00,
@@ -431,16 +402,6 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     categorySlug: NUTS_HONEY,
     price: 125_00,
     stock: 44,
-    published: true,
-  },
-  {
-    slug: "nuts-honey-500g-oval-incomplete",
-    name: "مكسرات بالعسل 500 جرام بيضاوي غير كامل",
-    nameEn: "Nuts in Honey 500g Oval (Incomplete)",
-    department: "honey",
-    categorySlug: NUTS_HONEY,
-    price: 110_00,
-    stock: 54,
     published: true,
   },
   {
@@ -565,16 +526,6 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     categorySlug: ROYAL_JELLY,
     price: 80_00,
     stock: 30,
-    published: true,
-  },
-  {
-    slug: "royal-jelly-5g-container",
-    name: "عبوة غذاء ملكات 5 جرام فارغه",
-    nameEn: "Royal Jelly 5g Container (Empty)",
-    department: "honey",
-    categorySlug: ROYAL_JELLY,
-    price: 70,
-    stock: 40,
     published: true,
   },
 
@@ -2127,8 +2078,8 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     slug: "honey-spoons-10pcs",
     name: "علبة ملاعق عسل نحل (10 ملاعق)",
     nameEn: "Honey Spoons Box (10 Pieces)",
-    department: "equipment",
-    categorySlug: HONEY_SPOONS_PKG,
+    department: "honey",
+    categorySlug: HONEY_SPOONS,
     price: 40_00,
     stock: 135,
     published: true,
@@ -2220,7 +2171,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     nameEn: "Comb Honey Clover (per kg)",
     department: "honey",
     categorySlug: COMB_HONEY,
-    price: 170_00,
+    price: 17,
     stock: 999,
     published: true,
     image: "combFrame",
@@ -2231,7 +2182,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     nameEn: "Comb Honey Citrus (per kg)",
     department: "honey",
     categorySlug: COMB_HONEY,
-    price: 180_00,
+    price: 18,
     stock: 999,
     published: true,
     image: "combFrameCitrus",
@@ -2292,3 +2243,39 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     published: true,
   },
 ];
+
+/**
+ * Bulk (sold-by-weight) products. `price` above is the unit price for
+ * `baseGrams`; shoppers pick a weight and pay proportionally. Each weight is
+ * a real variant row, so cart lines, checkout totals and order items stay
+ * correct per weight with no special cart logic. Packaged products are not
+ * listed here and keep their single packaged variant.
+ */
+export interface BulkWeightOption {
+  grams: number;
+  name: string;
+  nameEn: string;
+}
+
+const QUARTER_HALF_KILO: BulkWeightOption[] = [
+  { grams: 250, name: "ربع كيلو", nameEn: "250g" },
+  { grams: 500, name: "نص كيلو", nameEn: "500g" },
+  { grams: 1000, name: "كيلو", nameEn: "1kg" },
+];
+
+export const BULK_PRODUCTS: Record<string, { baseGrams: number; options: BulkWeightOption[] }> =
+  Object.fromEntries(
+    [
+      "comb-honey-per-kg-clover",
+      "comb-honey-per-kg-citrus",
+      "palm-pollen-by-quantity",
+      "bee-pollen-corn-by-quantity",
+      "bee-pollen-clover-by-quantity",
+      "royal-jelly-by-quantity",
+      "propolis-by-quantity",
+    ].map((slug) => [slug, { baseGrams: 1, options: QUARTER_HALF_KILO }]),
+  );
+
+export function bulkVariantPrice(unitPrice: number, baseGrams: number, grams: number): number {
+  return Math.round((unitPrice * grams) / baseGrams);
+}

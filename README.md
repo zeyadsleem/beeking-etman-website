@@ -66,6 +66,18 @@ replay + build → e2e against that exact build artifact → remote D1 migration
 at boot by `src/lib/server/env.ts`). Cost posture and monitoring:
 `docs/architecture.md`.
 
+## WebMCP
+
+The storefront registers safe WebMCP tools for browser agents via
+`document.modelContext.registerTool(tool, { signal })` (falling back to
+`navigator.modelContext`, feature-detected, types from `webmcp-types`;
+implementation in `src/lib/webmcp.ts`, wired in `src/routes/+layout.svelte`,
+storefront routes only): `search_products`, `list_categories`, `get_product`,
+`navigate_to_cart`, `navigate_to_checkout`, and `contact_info`. Catalog data
+comes from the public read-only oRPC procedures in
+`src/lib/features/search/` (live D1). No tool submits an order or starts a
+payment — checkout navigation only opens the page for manual confirmation.
+
 ## Notes
 
 - `vp dev` serves HTML without client hydration scripts in this environment,

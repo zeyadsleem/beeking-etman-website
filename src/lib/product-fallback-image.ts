@@ -46,7 +46,7 @@ export const FALLBACK_IMAGES = {
   combHoney: `${PRODUCT}comb-honey.webp`,
   pollenJar: `${PRODUCT}pollen-jar.webp`,
   royalJellyPot: `${PRODUCT}royal-jelly-pot.webp`,
-  propolisBottle: `${PRODUCT}propolis-bottle.webp`,
+  propolisBottle: `${PRODUCT}propolis-raw.webp`,
   smoker: `${PRODUCT}smoker.webp`,
   beeSuit: `${PRODUCT}bee-suit.webp`,
   extractor: `${PRODUCT}extractor.webp`,
@@ -89,7 +89,7 @@ export const FALLBACK_IMAGES = {
   nutsInHoney: `${PRODUCT}nuts-honey-jar.webp`,
   beePollen: `${PRODUCT}pollen-jar.webp`,
   royalJelly: `${PRODUCT}royal-jelly-pot.webp`,
-  propolis: `${PRODUCT}propolis-bottle.webp`,
+  propolis: `${PRODUCT}propolis-raw.webp`,
   honeycomb: `${PRODUCT}comb-honey.webp`,
   honeyJars: `${GENERATED}honey-jars.webp`,
   beekeeper: `${GENERATED}beekeeper-work.webp`,
@@ -346,7 +346,7 @@ export function resolveProductImage(
   src: string | null | undefined,
   product: FallbackProduct,
 ): string {
-  if (!src || src.endsWith("/images/logo.png") || src.includes("etman-wax")) {
+  if (!src || src.endsWith("/images/logo.webp") || src.includes("etman-wax")) {
     return fallbackProductImage(product);
   }
   if (isSeedLibraryImage(src)) return fallbackProductImage(product);

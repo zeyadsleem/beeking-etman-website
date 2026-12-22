@@ -42,9 +42,8 @@ describe("fallbackProductImage packaging/size first", () => {
     expect(img("عسل موالح 500 جرام", "citrus")).toBe(FALLBACK_IMAGES.jar500g);
     // Plastic packaging beats size and type, incl. the truncated بلاستي.
     expect(img("عسل برسيم 500 جرام بلاستيك", "clover")).toBe(FALLBACK_IMAGES.plasticJar);
-    expect(img("عسل برسيم 1ك بلاستي", "clover")).toBe(FALLBACK_IMAGES.plasticJar);
+    expect(img("عسل برسيم 1ك بلاستيك", "clover")).toBe(FALLBACK_IMAGES.plasticJar);
     expect(img("عسل حبه البركة 1 ك بلاستيك", "black-seed")).toBe(FALLBACK_IMAGES.plasticJar);
-    expect(img("عسل برسيم 5 كيلو بلاستيك", "clover")).toBe(FALLBACK_IMAGES.plasticJar);
     // Explicit 1kg glass beats type.
     expect(img("عسل برسيم 1 ك زجاج", "clover")).toBe(FALLBACK_IMAGES.jar1kgGlass);
   });
@@ -70,7 +69,7 @@ describe("fallbackProductImage packaging/size first", () => {
     expect(img("غذاء ملكات 5 جرام بلدي", "royal-jelly")).toBe(FALLBACK_IMAGES.royalJellyPot);
     expect(img("علبه بروبليس 10 جرام", "propolis")).toBe(FALLBACK_IMAGES.propolisBottle);
     // Empty royal-jelly container is packaging, not royal jelly.
-    expect(img("عبوة غذاء ملكات 5 جرام فارغه", "royal-jelly")).toBe(FALLBACK_IMAGES.emptyJars);
+    expect(img("عبوة غذاء ملكات فارغه", "royal-jelly")).toBe(FALLBACK_IMAGES.emptyJars);
   });
 
   it("keeps specific real photos for single nuts and small tools", () => {

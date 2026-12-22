@@ -43,7 +43,11 @@ export const load: PageServerLoad = async (event) => {
   let categorySlug = rawCategory;
   let autoCategory = false;
   if (!categorySlug && rawQ) {
-    const matched = await findCategoryByQuery(db, rawQ);
+    const matched = await findCategoryByQuery(
+      db,
+      rawQ,
+      department === "all" ? undefined : department,
+    );
     if (matched) {
       categorySlug = matched.slug;
       autoCategory = true;
@@ -54,13 +58,14 @@ export const load: PageServerLoad = async (event) => {
     department === "all" ? undefined : department,
     categorySlug,
   );
-  if (categorySlug && !categoryIds?.length) error(404, t(lang, "products.categoryNotFound"));
+  if (categorySlug && !categoryIds?.length && !autoCategory)
+    error(404, t(lang, "products.categoryNotFound"));
 
   const result = await listProductsPage(
     db,
     {
-      query: autoCategory ? "" : rawQ,
-      categoryIds: categoryIds ?? [],
+      query: autoCategory && categoryIds?.length ? "" : rawQ,
+      categoryIds: autoCategory && !categoryIds?.length ? [] : (categoryIds ?? []),
       department: department === "all" ? undefined : department,
       sort,
       page,

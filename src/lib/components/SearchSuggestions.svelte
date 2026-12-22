@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Combobox } from "bits-ui";
   import { formatEGP } from "#lib/currency.ts";
   import { trackSearch } from "#lib/analytics-events.ts";
   import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
@@ -40,13 +39,16 @@
   let query = $state("");
   let open = $state(false);
   let loading = $state(false);
-  let highlighted = $state<string | null>(null);
   let items: SuggestionItem[] = $state([]);
   let debounce: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
+  let lastInitial = "";
 
   $effect.pre(() => {
-    query = initial;
+    if (initial !== lastInitial) {
+      lastInitial = initial;
+      query = initial;
+    }
   });
 
   function onInput(event: Event) {
@@ -54,7 +56,6 @@
     query = value;
     clearTimeout(debounce);
     controller?.abort();
-    highlighted = null;
     const q = value.trim();
     if (q.length < 2) {
       items = [];
@@ -73,20 +74,25 @@
     try {
       const data = await searchClient.suggestions({ q }, { signal: request.signal });
       if (query.trim() !== q) return;
-      items = data.products.map((p) => ({
-        value: productPath(p),
-        label: p.name,
-        image: p.image,
-        minPrice: p.minPrice,
-      }));
+      items = [
+        ...data.categories.map((c) => ({ value: `/${c.department}/${c.slug}`, label: c.name })),
+        ...data.products.map((p) => ({
+          value: productPath(p),
+          label: p.name,
+          image: p.image,
+          minPrice: p.minPrice,
+        })),
+      ];
+      open = true;
     } catch (err) {
+      console.error("search suggestions failed", err);
       if ((err as Error).name !== "AbortError") items = [];
     } finally {
       if (controller === request) loading = false;
     }
   }
 
-  function onValueChange(value: string) {
+  function select(value: string) {
     query = "";
     items = [];
     open = false;
@@ -96,7 +102,6 @@
   function onClear() {
     query = "";
     items = [];
-    highlighted = null;
     open = false;
   }
 
@@ -113,13 +118,10 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") open = false;
     if (event.key !== "Enter" || event.isComposing) return;
-    // If an item is highlighted, bits-ui selects it (navigating via onValueChange).
-    // Otherwise the listbox is idle — submit the typed query instead.
-    if (highlighted === null) {
-      event.preventDefault();
-      submit();
-    }
+    event.preventDefault();
+    submit();
   }
 </script>
 
@@ -137,66 +139,60 @@
         <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
         <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
       </svg>
-      <Combobox.Root
-        type="single"
-        inputValue={query}
-        open={open}
-        onOpenChange={(v) => (open = v)}
-        onValueChange={onValueChange}
-      >
-        <Combobox.Input
-          class={`field rounded-full ps-10 ${inputClass}`}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          oninput={onInput}
-          onkeydown={onKeydown}
-        />
-        <Combobox.Portal>
-          <Combobox.Content
-            dir={getDir(lang)}
-            class="z-50 max-h-80 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] overflow-y-auto rounded-2xl border border-cocoa-200 bg-parchment p-1.5 shadow-warm-lg"
-            sideOffset={8}
-            align="start"
-          >
-            <Combobox.Viewport>
-              {#if loading}
-                <SearchSkeleton />
-              {:else if items.length === 0}
-                <p class="px-4 py-3 text-sm text-cocoa-500">{t(lang, "search.noMatches")}</p>
-              {:else}
-                {#each items as item, i (item.value)}
-                  <Combobox.Item
-                    value={item.value}
-                    label={item.label}
-                    class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 outline-none data-highlighted:bg-honey-50"
-                    onHighlight={() => (highlighted = item.value)}
-                    onUnhighlight={() => (highlighted = null)}
-                  >
-                    {#snippet children({ highlighted })}
-                      {#if item.image}
-                        <img
-                          src={item.image}
-                          alt=""
-                          class="h-9 w-9 shrink-0 rounded-lg object-cover"
-                          loading="lazy"
-                        />
-                      {/if}
-                      <span class="min-w-0 flex-1">
-                        <span class={`block truncate text-sm font-semibold text-cocoa-800 ${highlighted ? "text-honey-800" : ""}`}>
-                          {item.label}
-                        </span>
-                        <span class="block text-xs text-cocoa-400">
-                          {t(lang, "search.from")} {formatEGP(item.minPrice ?? 0, lang)}
-                        </span>
-                      </span>
-                    {/snippet}
-                  </Combobox.Item>
-                {/each}
-              {/if}
-            </Combobox.Viewport>
-          </Combobox.Content>
-        </Combobox.Portal>
-      </Combobox.Root>
+      <input
+        type="search"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="search-suggestions"
+        autocomplete="off"
+        class={`field rounded-full ps-10 ${inputClass}`}
+        {placeholder}
+        aria-label={ariaLabel}
+        value={query}
+        oninput={onInput}
+        onkeydown={onKeydown}
+        onfocus={() => {
+          if (items.length) open = true;
+        }}
+        onblur={() => setTimeout(() => (open = false), 150)}
+      />
+      {#if open}
+        <div
+          id="search-suggestions"
+          role="listbox"
+          dir={getDir(lang)}
+          class="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-cocoa-200 bg-parchment p-1.5 shadow-warm-lg"
+        >
+          {#if loading}
+            <SearchSkeleton />
+          {:else if items.length === 0}
+            <p class="px-4 py-3 text-sm text-cocoa-500">{t(lang, "search.noMatches")}</p>
+          {:else}
+            {#each items as item (item.value)}
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-start outline-none hover:bg-honey-50"
+                onmousedown={(e) => e.preventDefault()}
+                onclick={() => select(item.value)}
+              >
+                {#if item.image}
+                  <img src={item.image} alt="" class="h-9 w-9 shrink-0 rounded-lg object-cover" loading="lazy" />
+                {/if}
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold text-cocoa-800">{item.label}</span>
+                  {#if item.minPrice !== undefined}
+                    <span class="block text-xs text-cocoa-400">
+                      {t(lang, "search.from")} {formatEGP(item.minPrice, lang)}
+                    </span>
+                  {/if}
+                </span>
+              </button>
+            {/each}
+          {/if}
+        </div>
+      {/if}
       {#if query}
         <button
           type="button"

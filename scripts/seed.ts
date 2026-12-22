@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/libsql";
 import { inArray, sql } from "drizzle-orm";
 import * as schema from "../src/lib/server/db/schema";
 import { CATEGORY_TREE } from "../src/lib/server/categories";
-import { CATALOG_PRODUCTS } from "../src/lib/server/catalog-data";
+import { BULK_PRODUCTS, bulkVariantPrice, CATALOG_PRODUCTS } from "../src/lib/server/catalog-data";
 import { fallbackProductImage } from "../src/lib/product-fallback-image";
 
 const db = drizzle(createClient({ url: process.env.DATABASE_URL ?? "file:local.db" }), { schema });
@@ -783,6 +783,9 @@ function buildAllProducts(): SeedProduct[] {
   // never lists them; stale rows are pruned by the seed cleanup below.
   const EXCLUDED_CATALOG_SLUGS = new Set([
     "foundation-local-2kg", // شمع أساس بلدي تصدير 2ك — dup of export line, off list
+    "royal-jelly-5g-container", // عبوة غذاء ملكات 5 جرام فارغه — nonexistent, removed 2026-12-22
+    "honey-clover-5kg-plastic", // عسل برسيم 5 كيلو بلاستيك — nonexistent, removed 2026-12-22
+    "honey-clover-2kg-plastic", // عسل برسيم 2ك بلاستيك — nonexistent, removed 2026-12-22
   ]);
   // Legacy products whose slugs are NOT overridden by the catalog stay as-is.
   const keptLegacy = LEGACY_PRODUCTS.filter(
@@ -806,21 +809,27 @@ function buildAllProducts(): SeedProduct[] {
         department: cp.department,
       })) as keyof typeof IMG,
     featured: cp.featured ?? false,
-    variants: [
-      {
-        name: cp.name,
-        nameEn: cp.nameEn,
-        price: cp.price,
+    variants: (() => {
+      const image = (cp.image ??
+        fallbackProductImage({
+          name: cp.name,
+          nameEn: cp.nameEn,
+          categorySlug: cp.categorySlug,
+          department: cp.department,
+        })) as keyof typeof IMG;
+      const bulk = BULK_PRODUCTS[cp.slug];
+      if (!bulk) {
+        return [{ name: cp.name, nameEn: cp.nameEn, price: cp.price, stock: cp.stock, image }];
+      }
+      return bulk.options.map((option) => ({
+        name: option.name,
+        nameEn: option.nameEn,
+        price: bulkVariantPrice(cp.price, bulk.baseGrams, option.grams),
         stock: cp.stock,
-        image: (cp.image ??
-          fallbackProductImage({
-            name: cp.name,
-            nameEn: cp.nameEn,
-            categorySlug: cp.categorySlug,
-            department: cp.department,
-          })) as keyof typeof IMG,
-      },
-    ],
+        image:
+          `/images/generated/products/bulk-${option.grams === 1000 ? "1kg" : `${option.grams}g`}.webp` as keyof typeof IMG,
+      }));
+    })(),
   }));
 
   return [...keptLegacy, ...catalogAsSeed];

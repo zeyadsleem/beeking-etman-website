@@ -1,4 +1,4 @@
-import { listProducts } from "#lib/server/store.ts";
+import { getProductsBySlugs } from "#lib/server/store.ts";
 import { db } from "#lib/server/db/index.ts";
 import { getLang } from "#lib/server/lang.ts";
 import type { PageServerLoad } from "./$types";
@@ -9,8 +9,27 @@ import type { PageServerLoad } from "./$types";
 export const load: PageServerLoad = async (event) => {
   const lang = getLang(event);
   const [honey, equipment] = await Promise.all([
-    listProducts(db, { department: "honey", limit: 40 }, lang),
-    listProducts(db, { department: "equipment", limit: 40 }, lang),
+    // Homepage honey row: the 1kg jar of each kind, in Zeyad's order —
+    // sidr, clover, citrus VIP, black seed (glass).
+    getProductsBySlugs(
+      db,
+      ["honey-sidr-1kg", "honey-clover-1kg", "honey-citrus-1kg", "honey-blackseed-1kg"],
+      lang,
+    ),
+    getProductsBySlugs(
+      db,
+      [
+        "extractor-stainless-4f-manual",
+        "foundation-export-2kg",
+        "smoker-stainless",
+        "beekeeper-suit-2piece",
+        "swedish-box-10f",
+        "frame-wood-assembled-wire-wax",
+        "hive-tool-large",
+        "veil-shirt-syrian",
+      ],
+      lang,
+    ),
   ]);
   return { honey, equipment };
 };

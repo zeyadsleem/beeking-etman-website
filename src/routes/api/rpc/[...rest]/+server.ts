@@ -6,7 +6,7 @@ import { getLang } from "#lib/server/lang.ts";
 import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
 import { searchRouter } from "#lib/features/search/router.ts";
 
-const SUGGESTIONS_RATE_LIMIT = createDbRateLimiter(db, { windowMs: 60_000, max: 30 });
+const SUGGESTIONS_RATE_LIMIT = createDbRateLimiter(db, { windowMs: 60_000, max: 180 });
 
 const handler = new RPCHandler(searchRouter, {
   interceptors: [
