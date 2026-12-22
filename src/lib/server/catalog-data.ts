@@ -14,6 +14,8 @@
  */
 
 import type { Department } from "./categories";
+import { BULK_WEIGHT_OPTIONS, bulkVariantPrice as domainBulkVariantPrice, type BulkWeightOption } from "../domain/catalog";
+export type { BulkWeightOption };
 
 export interface CatalogProduct {
   /** URL-safe identifier (derived from name or explicit slug) */
@@ -2251,17 +2253,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
  * correct per weight with no special cart logic. Packaged products are not
  * listed here and keep their single packaged variant.
  */
-export interface BulkWeightOption {
-  grams: number;
-  name: string;
-  nameEn: string;
-}
-
-const QUARTER_HALF_KILO: BulkWeightOption[] = [
-  { grams: 250, name: "ربع كيلو", nameEn: "250g" },
-  { grams: 500, name: "نص كيلو", nameEn: "500g" },
-  { grams: 1000, name: "كيلو", nameEn: "1kg" },
-];
+const QUARTER_HALF_KILO: BulkWeightOption[] = [...BULK_WEIGHT_OPTIONS];
 
 export const BULK_PRODUCTS: Record<string, { baseGrams: number; options: BulkWeightOption[] }> =
   Object.fromEntries(
@@ -2276,6 +2268,4 @@ export const BULK_PRODUCTS: Record<string, { baseGrams: number; options: BulkWei
     ].map((slug) => [slug, { baseGrams: 1, options: QUARTER_HALF_KILO }]),
   );
 
-export function bulkVariantPrice(unitPrice: number, baseGrams: number, grams: number): number {
-  return Math.round((unitPrice * grams) / baseGrams);
-}
+export const bulkVariantPrice = domainBulkVariantPrice;

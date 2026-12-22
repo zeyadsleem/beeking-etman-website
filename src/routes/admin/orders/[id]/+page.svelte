@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import { formatEGP } from "#lib/currency.ts";
   import AdminOrderStatusBadge from "#lib/components/AdminOrderStatusBadge.svelte";
   import AdminPaymentStatusBadge from "#lib/components/AdminPaymentStatusBadge.svelte";

@@ -1,4 +1,5 @@
 import { searchClient } from "./client";
+import { normalizeSearchQuery } from "../../domain/arabic-search";
 
 export interface SearchIndex {
   products: {
@@ -18,33 +19,28 @@ let cached: SearchIndex | undefined;
 let pending: Promise<SearchIndex> | undefined;
 
 export function normalizeSearchText(input: string): string {
-  return input
-    .replace(/[\u064B-\u0655\u0640\u0670]/g, "")
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .toLowerCase()
-    .trim()
-    .split(/\s+/)
-    .map((token) => {
-      for (const prefix of ["وال", "بال", "كال", "فال", "ال"]) {
-        if (token.startsWith(prefix) && token.length > prefix.length + 1)
-          return token.slice(prefix.length);
-      }
-      return token;
-    })
-    .join(" ");
+  return normalizeSearchQuery(input.toLowerCase());
+}
+
+const normalizedNames = new WeakMap<object, string>();
+function normalizedName(entry: object, name: string): string {
+  let cached = normalizedNames.get(entry);
+  if (cached === undefined) {
+    cached = normalizeSearchText(name);
+    normalizedNames.set(entry, cached);
+  }
+  return cached;
 }
 
 export function filterSearchIndex(index: SearchIndex, query: string): SearchIndex {
   const tokens = normalizeSearchText(query).split(" ").filter(Boolean);
-  const matches = (name: string) => {
-    const haystack = normalizeSearchText(name);
+  const matches = (entry: object, name: string) => {
+    const haystack = normalizedName(entry, name);
     return tokens.every((token) => haystack.includes(token));
   };
   return {
-    categories: index.categories.filter((c) => matches(c.name)).slice(0, 3),
-    products: index.products.filter((p) => matches(p.name)).slice(0, 6),
+    categories: index.categories.filter((c) => matches(c, c.name)).slice(0, 3),
+    products: index.products.filter((p) => matches(p, p.name)).slice(0, 6),
   };
 }
 

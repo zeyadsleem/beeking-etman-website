@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { goto, invalidateAll } from "$app/navigation";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import { onMount } from "svelte";
   import LayoutDashboard from "@lucide/svelte/icons/layout-dashboard";
   import { Moon, Sun } from "@lucide/svelte";

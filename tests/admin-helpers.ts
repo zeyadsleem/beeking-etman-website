@@ -12,10 +12,8 @@ export function uniqueEmail(label: string): string {
 
 function setUserRole(email: string, role: string): void {
   const result = spawnSync(
-    "pnpm",
+    "node_modules/.bin/wrangler",
     [
-      "exec",
-      "wrangler",
       "d1",
       "execute",
       "beeking",

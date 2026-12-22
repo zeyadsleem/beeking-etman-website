@@ -14,9 +14,45 @@ Living description of the honey storefront system.
   production (Cloudflare Pages, D1 database, preview via `wrangler pages dev`)
 - Testing: Vitest (unit, `*.spec.ts`) and Playwright (E2E, `*.e2e.ts`) against
   the seeded preview server
-- UI primitives: `bits-ui` v2 (Dialog, ToggleGroup, Combobox, AspectRatio,
-  Separator, Button) owns interactive behavior; visual identity lives in
-  `src/routes/layout.css` (`.btn-*`, `.chip`, `.field`, tokens)
+- UI primitives: UI SDK (`@ui-sdk/svelte` + `@ui-sdk/core` 0.1.0-beta.26)
+  behind wrappers in `src/lib/components/ui/` (Dialog, Select, ToggleGroup
+  on SegmentedControl, Separator, Button; AspectRatio is native CSS).
+  bits-ui is retired — `scripts/check-architecture.mjs` fails CI if it
+  returns. Visual identity lives in `src/routes/layout.css` (`.btn-*`,
+  `.chip`, `.field`, single-source tokens; `@ui-sdk/core/layer.css` first).
+  Measured contrast both themes: `scripts/check-contrast.mjs` (all ≥4.5:1).
+  Instant navigation: `data-sveltekit-preload-code="viewport"` +
+  `preload-data="hover"` in `src/app.html`; RTL root dir is server-rewritten
+  per language, logical properties (`start-`/`end-`/`ms-`/`me-`) throughout,
+  directional icons flip with `rtl:rotate-180` only.
+
+
+## Layers (2026-12-22, per ~/AGENTS.md)
+
+- **Domain (pure, knows nobody)** — `src/lib/domain/`: `cart.ts` (distinct-type
+  badge, totals), `shipping.ts`, `money.ts` (integer qirsh, centralized
+  rounding), `catalog.ts` (250/500/1000g separate weights, literal VIP price
+  guards: نوارة البرسيم 180/90, موالح VIP 200/100 EGP), `arabic-search.ts`
+  (normalization shared by FTS triggers, server search, and the instant
+  client index). Old paths (`#lib/cart.ts`, `#lib/shipping.ts`,
+  `#lib/server/arabic.ts`, `#lib/currency.ts`) are compatibility shims.
+- **Services** — `src/lib/server/*` (store, orders, settlement, admin,
+  addresses, rate-limit…): depend on domain + db only. Money/stock guards
+  stay inside SQL statements/triggers; 100-param chunking where batches grow.
+- **DB** — `src/lib/server/db/` (Drizzle schema/client) + `drizzle/` migrations.
+  Only services, routes (api layer), hooks, and feature server context import it.
+- **API** — `src/routes/**/+server.ts`, `+page.server.ts` actions, oRPC search
+  (`src/lib/features/search/`), `hooks.server.ts` (security headers, auth rate
+  limits, lang/dir rewrite). Fail-closed env validation in `server/env.ts`.
+- **Frontend** — UI SDK wrappers (`components/ui/`) → features
+  (`lib/features/search`, storefront components) → pages (`src/routes/`).
+- Boundaries are enforced in CI by `pnpm run check:architecture`.
+- **Deploy invariants**: Cloudflare Pages project `beeking-etman-website`;
+  production variables must remain **secret_text** (plain_text does not reach
+  the `cloudflare:workers` env); binary assets are deploy-only and restored
+  by `scripts/fetch-deploy-assets.mjs` during build — never assert their
+  on-disk existence in tests. Catalog/prices in D1 are preserved; this layer
+  migration changes no catalog rows.
 
 ## Module map
 

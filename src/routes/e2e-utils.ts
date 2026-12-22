@@ -21,10 +21,8 @@ export function clearRateLimitRows(keyPrefix: string): void {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 2_000);
     }
     const result = spawnSync(
-      "pnpm",
+      "node_modules/.bin/wrangler",
       [
-        "exec",
-        "wrangler",
         "d1",
         "execute",
         "beeking",

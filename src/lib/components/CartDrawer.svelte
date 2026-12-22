@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import { formatEGP } from "#lib/currency.ts";
   import { closeDrawer, getSyncError, getTotals, loadCart, state as cartState } from "#lib/cart-store.svelte.ts";
   import { itemId } from "#lib/cart.ts";

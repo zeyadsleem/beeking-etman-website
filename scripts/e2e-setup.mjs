@@ -77,26 +77,24 @@ mkdirSync(dirname(E2E_STATE), { recursive: true });
 if (existsSync(E2E_STATE)) rm(E2E_STATE);
 mkdirSync(E2E_STATE, { recursive: true });
 
-run("drizzle-kit migrate", "pnpm", ["exec", "drizzle-kit", "migrate"], {
+run("drizzle-kit migrate", "node_modules/.bin/drizzle-kit", ["migrate"], {
   DATABASE_URL: `file:${E2E_DB}`,
 });
 
 // 4. Seed the throwaway libsql DB.
-run("db:seed", "pnpm", ["run", "db:seed"], { DATABASE_URL: `file:${E2E_DB}` });
+run("db:seed", "node_modules/.bin/vpx", ["scripts/seed.ts"], { DATABASE_URL: `file:${E2E_DB}` });
 
 // 5. Export the throwaway DB to a throwaway SQL file. scripts/export-d1-seed.ts
 //    accepts the output path as argv[2], so we never write d1-seed.sql.
-run("export-d1-seed", "pnpm", ["exec", "vpx", "scripts/export-d1-seed.ts", E2E_SEED], {
+run("export-d1-seed", "node_modules/.bin/vpx", ["scripts/export-d1-seed.ts", E2E_SEED], {
   DATABASE_URL: `file:${E2E_DB}`,
 });
 
 // 6. Build the app once for the webServer to serve.
-if (process.env.E2E_USE_BUILD !== "1") run("build", "pnpm", ["run", "build"]);
+if (process.env.E2E_USE_BUILD !== "1") run("build", "node", ["scripts/build.mjs"]);
 
 // 7. Apply D1 migrations into the isolated miniflare state dir.
-run("wrangler d1 migrations apply", "pnpm", [
-  "exec",
-  "wrangler",
+run("wrangler d1 migrations apply", "node_modules/.bin/wrangler", [
   "d1",
   "migrations",
   "apply",
@@ -107,9 +105,7 @@ run("wrangler d1 migrations apply", "pnpm", [
 ]);
 
 // 8. Apply the throwaway seed SQL into the isolated miniflare state dir.
-run("wrangler d1 execute", "pnpm", [
-  "exec",
-  "wrangler",
+run("wrangler d1 execute", "node_modules/.bin/wrangler", [
   "d1",
   "execute",
   "beeking",

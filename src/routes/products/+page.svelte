@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Select, ToggleGroup } from "bits-ui";
+  import { Select, ToggleGroup } from "#lib/components/ui/index.ts";
   import Button from "#lib/components/Button.svelte";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";

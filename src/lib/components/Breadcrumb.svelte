@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Separator } from "bits-ui";
+  import { Separator } from "#lib/components/ui/index.ts";
   import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let {

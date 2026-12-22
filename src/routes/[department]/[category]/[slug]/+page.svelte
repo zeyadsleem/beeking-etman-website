@@ -1,7 +1,7 @@
 <script lang="ts">
   import { PackageCheck, Truck, Layers } from "@lucide/svelte";
   import { productPhotos } from "#lib/product-media.ts";
-  import { AspectRatio, ToggleGroup } from "bits-ui";
+  import { AspectRatio, ToggleGroup } from "#lib/components/ui/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Button from "#lib/components/Button.svelte";
   import Price from "#lib/components/Price.svelte";

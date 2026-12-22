@@ -1,6 +1,6 @@
 <script lang="ts">
   import X from "@lucide/svelte/icons/x";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import { onMount } from "svelte";
   import Logo from "#lib/components/Logo.svelte";
   import Sidebar from "./Sidebar.svelte";

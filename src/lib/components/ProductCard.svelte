@@ -1,6 +1,6 @@
 <script lang="ts">
   import { productPhotos } from "#lib/product-media.ts";
-  import { AspectRatio } from "bits-ui";
+  import { AspectRatio } from "#lib/components/ui/index.ts";
   import { addToCart } from "#lib/cart-store.svelte.ts";
   import { cartItemPayload } from "#lib/cart.ts";
   import Price from "./Price.svelte";

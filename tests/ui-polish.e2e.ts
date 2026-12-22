@@ -64,10 +64,8 @@ function promote(email: string): void {
   const state = process.env.E2E_D1_STATE;
   if (!state) throw new Error("An isolated E2E_D1_STATE is required");
   const result = spawnSync(
-    "pnpm",
+    "node_modules/.bin/wrangler",
     [
-      "exec",
-      "wrangler",
       "d1",
       "execute",
       "beeking",

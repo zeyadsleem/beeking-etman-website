@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AspectRatio } from "bits-ui";
+  import { AspectRatio } from "#lib/components/ui/index.ts";
   import { t, type Lang } from "#lib/i18n/messages.ts";
 
   let {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Select } from "bits-ui";
+  import { Select } from "#lib/components/ui/index.ts";
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import Button from "#lib/components/Button.svelte";
   import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";

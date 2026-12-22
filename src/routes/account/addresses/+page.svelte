@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import Button from "#lib/components/Button.svelte";
   import SectionTitle from "#lib/components/SectionTitle.svelte";
   import AddressDialog from "#lib/components/account/AddressDialog.svelte";

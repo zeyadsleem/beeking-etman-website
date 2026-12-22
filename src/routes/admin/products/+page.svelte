@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scrollable } from "#lib/actions/scrollable.ts";
   import { enhance } from "$app/forms";
-  import { Dialog } from "bits-ui";
+  import { Dialog } from "#lib/components/ui/index.ts";
   import Button from "#lib/components/Button.svelte";
   import HoneycombIcon from "#lib/components/HoneycombIcon.svelte";
   import SectionTitle from "#lib/components/SectionTitle.svelte";
