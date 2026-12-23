@@ -123,6 +123,8 @@
     }
     if (document.startViewTransition) {
       try {
+        // language swap is a plain cross-fade, not a directional page move
+        document.documentElement.dataset.vtDirection = "fade";
         const transition = document.startViewTransition(() => invalidateAll());
         await transition.finished;
       } catch {

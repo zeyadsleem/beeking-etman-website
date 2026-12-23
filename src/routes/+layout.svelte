@@ -73,10 +73,26 @@
   });
 
   // Track client-side navigations as pageviews for SPA routing.
-  afterNavigate(() => {
+  let fallbackEnter = false;
+  afterNavigate((navigation) => {
     const ph = getPostHog();
     if (ph) {
       ph.capture("$pageview");
+    }
+    // No View Transitions support: replay the same page-in on <main> so the
+    // navigation still animates instead of snapping (skipped on first load
+    // and under prefers-reduced-motion, where fallbackEnter stays false).
+    if (fallbackEnter && navigation.type !== "enter") {
+      fallbackEnter = false;
+      const main = document.getElementById("main-content");
+      if (main) {
+        main.classList.remove("page-enter");
+        void main.offsetWidth; // restart the animation
+        main.classList.add("page-enter");
+        main.addEventListener("animationend", () => main.classList.remove("page-enter"), {
+          once: true,
+        });
+      }
     }
   });
 
@@ -116,7 +132,27 @@
   });
 
   onNavigate((navigation) => {
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Direction for the page transition (see layout.css): deeper = forward,
+    // shallower = back, same depth = lateral, same path (filters/search/
+    // pagination) or admin = plain fade. CSS mirrors the drift for RTL.
+    const fromPath = navigation.from?.url.pathname ?? "";
+    const toPath = navigation.to?.url.pathname ?? "";
+    const depth = (path: string) => path.split("/").filter(Boolean).length;
+    const isAdmin = toPath === "/admin" || toPath.startsWith("/admin/");
+    document.documentElement.dataset.vtScope = isAdmin ? "admin" : "storefront";
+    document.documentElement.dataset.vtDirection =
+      isAdmin || fromPath === toPath
+        ? "fade"
+        : depth(toPath) > depth(fromPath)
+          ? "forward"
+          : depth(toPath) < depth(fromPath)
+            ? "back"
+            : "lateral";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!document.startViewTransition) {
+      fallbackEnter = true;
+      return;
+    }
     (window as any).__vtCalls = ((window as any).__vtCalls ?? 0) + 1;
     return new Promise((resolve, reject) => {
       try {

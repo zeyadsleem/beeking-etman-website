@@ -709,14 +709,97 @@ html.has-nav .animate-float-delay {
   animation: none;
 }
 
-::view-transition-old(root) {
-  /* keep the outgoing page opaque so the white background never flashes
-     through while the new page cross-fades in on top of it */
+/* Page transitions (220–320ms, Android-style): only the page content moves.
+   The header/footer live in the root snapshot, which stays put, so the
+   chrome never slides or double-fades; the named <main> cross-fades with a
+   short directional drift. Direction is set per navigation in +layout.svelte
+   (data-vt-direction) and mirrored for RTL: going deeper, the new page
+   enters from the inline-end side (left in Arabic, right in English);
+   going back it enters from the opposite side. Same-path changes (filters,
+   pagination, language swap) and admin routes are a plain fade. */
+#main-content {
+  view-transition-name: page-content;
+}
+
+:root {
+  --vt-enter-x: 0px;
+  --vt-exit-x: 0px;
+}
+html[dir="ltr"][data-vt-direction="forward"],
+html[dir="rtl"][data-vt-direction="back"] {
+  --vt-enter-x: 16px;
+  --vt-exit-x: -10px;
+}
+html[dir="rtl"][data-vt-direction="forward"],
+html[dir="ltr"][data-vt-direction="back"] {
+  --vt-enter-x: -16px;
+  --vt-exit-x: 10px;
+}
+html[dir="ltr"][data-vt-direction="lateral"] {
+  --vt-enter-x: 8px;
+  --vt-exit-x: -6px;
+}
+html[dir="rtl"][data-vt-direction="lateral"] {
+  --vt-enter-x: -8px;
+  --vt-exit-x: 6px;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--vt-enter-x)) translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes page-out {
+  from {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--vt-exit-x)) translateY(-6px) scale(0.998);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  /* chrome (header/footer) is identical across pages: no animation, and the
+     new snapshot on top means the footer lands at its new position at once
+     instead of ghosting between two positions */
   animation: none;
 }
 
-::view-transition-new(root) {
-  animation: fade-in 0.2s ease;
+/* Admin has no named <main>; fade the whole surface briefly instead. */
+html[data-vt-scope="admin"]::view-transition-new(root) {
+  animation: fade-in 0.24s ease both;
+}
+
+::view-transition-group(page-content) {
+  /* width is constant and height jumps between pages; animating the group
+     box would stretch the snapshots, so only old/new animate */
+  animation: none;
+}
+
+::view-transition-old(page-content) {
+  animation: page-out 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(page-content) {
+  animation: page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
+}
+
+/* Fallback for browsers without View Transitions: +layout.svelte adds this
+   class to <main> after a client-side navigation (never under
+   prefers-reduced-motion, which the media query below also neutralises). */
+.page-enter {
+  animation: page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Shared product-image morph: the card thumbnail morphs into the product page
@@ -726,7 +809,7 @@ html.has-nav .animate-float-delay {
    instead of staying frozen on screen. During a matched morph the fade is
    invisible because the card and detail images are the same file. */
 ::view-transition-group(.product-img) {
-  animation-duration: 0.35s;
+  animation-duration: 0.32s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
