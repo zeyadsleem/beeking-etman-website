@@ -34,7 +34,7 @@
   title={pageTitle}
   description={t(lang, `meta.store.${metaKey}`)}
   path={deptPath}
-  siteName={t(lang, "brand.name")}
+  siteName={t(lang, "brand.name")} {lang}
   noindex={Boolean(data.filters.q)}
 />
 

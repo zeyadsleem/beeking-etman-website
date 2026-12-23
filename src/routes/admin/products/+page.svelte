@@ -8,6 +8,14 @@
   import { formatEGP } from "#lib/currency.ts";
   import { t } from "#lib/i18n/messages.ts";
   import type { ActionData, PageData } from "./$types";
+  import {
+    createSortedRowModel,
+    createTable,
+    rowSortingFeature,
+    sortFns,
+    tableFeatures,
+    type ColumnDef,
+  } from "@tanstack/svelte-table";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
   const lang = $derived(data.lang);
@@ -39,6 +47,36 @@
   }
 
   const hasNextPage = $derived(data.page * data.pageSize < data.total);
+
+  // TanStack Table owns row sorting for the current server page (name/price/
+  // stock); server pagination/search/department filtering stay in the load.
+  const features = tableFeatures({
+    rowSortingFeature,
+    sortedRowModel: createSortedRowModel(),
+    sortFns,
+  });
+  const columns: ColumnDef<typeof features, ProductRow>[] = [
+    { accessorKey: "name" },
+    { accessorKey: "categoryName" },
+    { accessorKey: "price" },
+    { accessorKey: "totalStock" },
+    { accessorKey: "featured" },
+  ];
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return data.items;
+    },
+  });
+  const rows = $derived(table.getRowModel().rows.map((row) => row.original));
+  function sortBy(columnId: string) {
+    table.getColumn(columnId)?.toggleSorting();
+  }
+  function sortMark(columnId: string): string {
+    const sorted = table.getColumn(columnId)?.getIsSorted();
+    return sorted === "asc" ? " ↑" : sorted === "desc" ? " ↓" : "";
+  }
 </script>
 
 <svelte:head>
@@ -108,16 +146,16 @@
         <thead>
           <tr class="border-b border-cocoa-100 text-xs font-semibold text-cocoa-500">
             <th scope="col" class="px-4 py-3"></th>
-            <th scope="col" class="px-4 py-3 text-start">{t(lang, "account.name")}</th>
+            <th scope="col" class="px-4 py-3 text-start"><button type="button" class="font-semibold" onclick={() => sortBy("name")}>{t(lang, "account.name")}{sortMark("name")}</button></th>
             <th scope="col" class="px-4 py-3 text-start">{t(lang, "admin.products.category")}</th>
-            <th scope="col" class="px-4 py-3 text-start">{t(lang, "admin.order.unitPrice")}</th>
-            <th scope="col" class="px-4 py-3 text-start">{t(lang, "admin.products.stock")}</th>
+            <th scope="col" class="px-4 py-3 text-start"><button type="button" class="font-semibold" onclick={() => sortBy("price")}>{t(lang, "admin.order.unitPrice")}{sortMark("price")}</button></th>
+            <th scope="col" class="px-4 py-3 text-start"><button type="button" class="font-semibold" onclick={() => sortBy("totalStock")}>{t(lang, "admin.products.stock")}{sortMark("totalStock")}</button></th>
             <th scope="col" class="px-4 py-3 text-center">{t(lang, "admin.products.featured")}</th>
             <th scope="col" class="px-4 py-3 text-end"></th>
           </tr>
         </thead>
         <tbody>
-          {#each data.items as product (product.id)}
+          {#each rows as product (product.id)}
             <tr class="border-b border-cocoa-50 last:border-b-0" data-testid="admin-product-row">
               <td class="px-4 py-3">
                 {#if data.images[product.id]}

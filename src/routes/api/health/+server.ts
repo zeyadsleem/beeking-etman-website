@@ -1,13 +1,12 @@
-import { json } from "@sveltejs/kit";
-import { db } from "#lib/server/db/index.ts";
 import { sql } from "drizzle-orm";
+import { db } from "#lib/server/db/index.ts";
+import { createHonoApp } from "#lib/server/hono-app.ts";
 import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = async () => {
-  try {
+const app = createHonoApp({
+  checkDb: async () => {
     await db.run(sql`select 1`);
-    return json({ ok: true });
-  } catch {
-    return json({ ok: false }, { status: 503 });
-  }
-};
+  },
+});
+
+export const GET: RequestHandler = ({ request }) => app.fetch(request);

@@ -94,7 +94,7 @@
   title={documentTitle}
   description={t(lang, "meta.store.description")}
   path="/products"
-  siteName={t(lang, "brand.name")}
+  siteName={t(lang, "brand.name")} {lang}
   noindex={Boolean(data.filters.q)}
 />
 

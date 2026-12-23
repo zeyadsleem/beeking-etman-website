@@ -47,7 +47,7 @@
   title={t(lang, "products.categoryPageTitle", { category: data.category.name })}
   description={t(lang, "products.categorySubtitle", { category: data.category.name })}
   path={catPath}
-  siteName={t(lang, "brand.name")}
+  siteName={t(lang, "brand.name")} {lang}
 />
 
 <Breadcrumb

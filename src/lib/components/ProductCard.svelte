@@ -2,6 +2,7 @@
   import { productPhotos } from "#lib/product-media.ts";
   import { AspectRatio } from "#lib/components/ui/index.ts";
   import { addToCart } from "#lib/cart-store.svelte.ts";
+  import { toast } from "svelte-sonner";
   import { cartItemPayload } from "#lib/cart.ts";
   import Price from "./Price.svelte";
   import ProductArt from "./ProductArt.svelte";
@@ -33,6 +34,7 @@
       ...cartItemPayload(product, v),
       image: productPhotos(product, v.image)[0] ?? "",
     });
+    toast.success(t(lang, "product.added"));
     // Flash the "added" state
     added = true;
     clearTimeout(addedTimer);

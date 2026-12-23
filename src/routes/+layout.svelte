@@ -22,7 +22,13 @@
   import CartDrawer from "#lib/components/CartDrawer.svelte";
   import ScrollToTop from "#lib/components/ScrollToTop.svelte";
   import TopProgressBar from "#lib/components/TopProgressBar.svelte";
+  import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
+  import { Toaster } from "svelte-sonner";
   import type { LayoutData } from "./$types";
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
+  });
 
   let { children, data }: { children: import("svelte").Snippet; data: LayoutData } = $props();
 
@@ -142,6 +148,8 @@
   <title>{t(data.lang, "brand.tagline")}</title>
 </svelte:head>
 
+<QueryClientProvider client={queryClient}>
+<Toaster dir={getDir(data.lang)} position="bottom-center" richColors closeButton />
 <div class="{isAdminRoute ? 'min-h-screen' : 'storefront-shell flex min-h-screen flex-col'}">
   <TopProgressBar />
   {#if isAdminRoute}
@@ -157,3 +165,4 @@
   <CartDrawer lang={data.lang} />
   <ScrollToTop lang={data.lang} />
 </div>
+</QueryClientProvider>

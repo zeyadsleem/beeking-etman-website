@@ -83,7 +83,7 @@
   title={t(lang, "about.pageTitle")}
   description={t(lang, "about.heroSubtitle")}
   path="/about"
-  siteName={t(lang, "brand.name")}
+  siteName={t(lang, "brand.name")} {lang}
 />
 
 

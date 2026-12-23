@@ -27,6 +27,22 @@ Living description of the honey storefront system.
   directional icons flip with `rtl:rotate-180` only.
 
 
+
+## Essential stack completion (2026-12-23)
+
+Ready libraries actually imported (grep-verified, not just in package.json):
+Hono (`src/lib/server/hono-app.ts`, mounted at `/api/health`; oRPC search and
+Better Auth unchanged), TanStack Query (QueryClientProvider in root layout;
+search-index fetch/cache in SearchSuggestions), TanStack Table (admin products
+sorting), TanStack Form + Zod (login fields; SvelteKit action/Better Auth
+unchanged), TanStack Virtual (admin 30-day series rows), LayerChart (admin
+revenue BarChart), svelte-sonner (Toaster + add-to-cart toast), Lucide + UI SDK
+(existing), svelte-meta-tags (Seo component: canonical/OG/Twitter/robots/
+JSON-LD, og:locale ar_EG/en_US) with dynamic sitemap.xml (dedupe, priority,
+changefreq), robots.txt, manifest.webmanifest and theme-color. No Sentry or
+manual-signup services. Catalog/VIP prices/cart distinct-type badge/View
+Transition preserved.
+
 ## Layers (2026-12-22, per ~/AGENTS.md)
 
 - **Domain (pure, knows nobody)** — `src/lib/domain/`: `cart.ts` (distinct-type

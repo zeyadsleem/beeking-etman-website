@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { MetaTags, JsonLd } from "svelte-meta-tags";
   import { canonicalUrl } from "#lib/site.ts";
   import type { JsonLdObject } from "#lib/seo.ts";
+  import type { Lang } from "#lib/i18n/messages.ts";
 
   let {
     title,
     description,
     path,
     siteName,
+    lang = "ar",
     image = "/images/logo.png",
     noindex = false,
     ogType = "website",
@@ -18,6 +21,7 @@
     path: string;
     /** Localized brand name for og:site_name (t(lang, "brand.name")). */
     siteName?: string;
+    lang?: Lang;
     image?: string;
     noindex?: boolean;
     ogType?: "website" | "product";
@@ -26,33 +30,36 @@
 
   const canonical = $derived(canonicalUrl(path));
   const absoluteImage = $derived(image.startsWith("http") ? image : canonicalUrl(image));
-  // JSON-LD payloads are injected as raw text; escaping "<" keeps a crafted
-  // product name from closing the script tag early.
-  const jsonLdBlobs = $derived(
-    jsonLd.map((obj) => JSON.stringify(obj).replaceAll("<", "\\u003c")),
-  );
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  {#if noindex}
-    <meta name="robots" content="noindex, nofollow" />
-  {/if}
-  {#if siteName}
-    <meta property="og:site_name" content={siteName} />
-  {/if}
-  <meta property="og:type" content={ogType} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={absoluteImage} />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={absoluteImage} />
-  {#each jsonLdBlobs as blob (blob)}
-    <script type="application/ld+json">{blob}</script>
-  {/each}
-</svelte:head>
+<!-- SEO meta/OG/Twitter/JSON-LD rendered by svelte-meta-tags (ready library);
+     canonical/absolute URLs stay single-sourced in #lib/site.ts. -->
+<MetaTags
+  {title}
+  {description}
+  {canonical}
+  robots={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
+  openGraph={{
+    type: ogType,
+    url: canonical,
+    title,
+    description,
+    siteName,
+    locale: lang === "ar" ? "ar_EG" : "en_US",
+    images: [{ url: absoluteImage, alt: siteName ?? title }],
+  }}
+  twitter={{
+    cardType: "summary_large_image",
+    title,
+    description,
+    image: absoluteImage,
+    imageAlt: siteName ?? title,
+  }}
+  additionalMetaTags={[
+    { name: "theme-color", content: "#2e2417" },
+    { property: "og:image:alt", content: siteName ?? title },
+  ]}
+/>
+{#each jsonLd as schema, i (i)}
+  <JsonLd {schema} />
+{/each}

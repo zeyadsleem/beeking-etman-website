@@ -4,6 +4,7 @@
   import { getDir, t, type Lang } from "#lib/i18n/messages.ts";
   import { productPath } from "#lib/storefront.ts";
   import { searchClient } from "#lib/features/search/client.ts";
+  import { createQuery } from "@tanstack/svelte-query";
   import { cachedSearchIndex, filterSearchIndex, prefetchSearchIndex } from "#lib/features/search/local-index.ts";
   import Button from "./Button.svelte";
   import SearchSkeleton from "./SearchSkeleton.svelte";
@@ -44,6 +45,14 @@
   let controller: AbortController | undefined;
   let lastInitial = "";
 
+  // TanStack Query owns fetching/caching the instant-search index (staleTime
+  // mirrors the index TTL); the local-index module keeps sessionStorage sync.
+  const indexQuery = createQuery(() => ({
+    queryKey: ["search-index"],
+    queryFn: () => prefetchSearchIndex(),
+    staleTime: 2 * 60_000,
+  }));
+
   $effect(() => {
     const idle = window.requestIdleCallback?.(() => void prefetchSearchIndex().catch(() => undefined), { timeout: 1500 });
     const timer = idle === undefined ? setTimeout(() => void prefetchSearchIndex().catch(() => undefined), 300) : undefined;
@@ -69,7 +78,7 @@
       return;
     }
     open = true;
-    const index = cachedSearchIndex();
+    const index = indexQuery.data ?? cachedSearchIndex();
     if (index) {
       // Instant local filtering — no network, no debounce.
       const data = filterSearchIndex(index, q);

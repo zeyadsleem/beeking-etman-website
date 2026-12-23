@@ -49,14 +49,17 @@ export const GET: RequestHandler = async () => {
     })),
   ];
 
+  const unique = [...new Map(entries.map((entry) => [entry.path, entry])).values()];
+  const priority = (path: string) =>
+    path === "/" ? "1.0" : path.split("/").length > 3 ? "0.8" : "0.9";
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries.map(
+    ...unique.map(
       ({ path, lastmod }) =>
         `  <url><loc>${xmlEscape(`${origin}${path}`)}</loc>${
           lastmod === undefined ? "" : `<lastmod>${lastmod}</lastmod>`
-        }</url>`,
+        }<changefreq>weekly</changefreq><priority>${priority(path)}</priority></url>`,
     ),
     "</urlset>",
   ].join("\n");

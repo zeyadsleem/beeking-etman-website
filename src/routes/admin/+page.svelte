@@ -21,6 +21,9 @@
   import { formatEGP } from "#lib/currency.ts";
   import { formatDate, t } from "#lib/i18n/messages.ts";
   import type { PageData } from "./$types";
+  import { BarChart } from "layerchart";
+  import { createVirtualizer } from "@tanstack/svelte-virtual";
+  import { get } from "svelte/store";
 
   // The route's merged PageData also carries layout fields (user, categories);
   // this dashboard consumes only stats + lang, so the prop contract stays
@@ -65,6 +68,26 @@
   );
 
   const lowStockCount = $derived(stats.lowStock.length);
+
+  // LayerChart revenue bars (EGP) for the same 30-day series the table lists.
+  const chartData = $derived(
+    stats.dailySeries.map((entry) => ({ day: entry.day.slice(5), revenue: entry.revenue / 100 })),
+  );
+
+  // TanStack Virtual renders only the visible slice of the 30-row series.
+  let seriesScrollEl = $state<HTMLDivElement>();
+  const seriesVirtualizer = createVirtualizer({
+    count: 0,
+    getScrollElement: () => seriesScrollEl ?? null,
+    estimateSize: () => 41,
+    overscan: 10,
+  });
+  $effect(() => {
+    get(seriesVirtualizer).setOptions({
+      count: stats.dailySeries.length,
+      getScrollElement: () => seriesScrollEl ?? null,
+    });
+  });
 
   // Total orders across all statuses, used to size the stacked status bar.
   const statusTotal = $derived(
@@ -163,7 +186,10 @@
         />
       </div>
     {:else}
-      <div role="region" use:scrollable aria-label={t(lang, "admin.nav.dashboard")} class="max-h-[26rem] overflow-auto" data-testid="series-scroll">
+      <div class="h-44 px-3 pt-3" data-testid="revenue-chart" role="img" aria-label={t(lang, "admin.stats.last30Days")}>
+        <BarChart data={chartData} x="day" y="revenue" height={176} />
+      </div>
+      <div bind:this={seriesScrollEl} role="region" use:scrollable aria-label={t(lang, "admin.nav.dashboard")} class="max-h-[26rem] overflow-auto" data-testid="series-scroll">
         <table class="w-full text-sm" data-testid="series-table">
           <thead>
             <tr class="sticky top-0 bg-parchment text-xs font-semibold uppercase text-cocoa-400">
@@ -173,7 +199,13 @@
             </tr>
           </thead>
           <tbody>
-            {#each stats.dailySeries as entry, i (entry.day)}
+            {#if $seriesVirtualizer.getVirtualItems()[0]?.start}
+              <tr aria-hidden="true"><td colspan="3" style="height: {$seriesVirtualizer.getVirtualItems()[0].start}px; padding: 0;"></td></tr>
+            {/if}
+            {#each $seriesVirtualizer.getVirtualItems() as vRow (vRow.key)}
+              {@const entry = stats.dailySeries[vRow.index]}
+              {@const i = vRow.index}
+              {#if entry}
               <tr
                 class="border-t border-cocoa-100 transition-colors {i % 2 === 0 ? 'bg-parchment' : 'bg-cocoa-50/40'} hover:bg-honey-50/40"
               >
@@ -183,7 +215,11 @@
                   {formatEGP(entry.revenue, lang)}
                 </td>
               </tr>
+              {/if}
             {/each}
+            {#if $seriesVirtualizer.getTotalSize() - ($seriesVirtualizer.getVirtualItems().at(-1)?.end ?? 0) > 0}
+              <tr aria-hidden="true"><td colspan="3" style="height: {$seriesVirtualizer.getTotalSize() - ($seriesVirtualizer.getVirtualItems().at(-1)?.end ?? 0)}px; padding: 0;"></td></tr>
+            {/if}
           </tbody>
         </table>
       </div>

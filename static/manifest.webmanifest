@@ -1,0 +1,13 @@
+{
+  "name": "مملكة النحل عتمان الأصلي",
+  "short_name": "مملكة النحل",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7efe3",
+  "theme_color": "#2e2417",
+  "icons": [
+    { "src": "/images/logo.png", "sizes": "320x408", "type": "image/png", "purpose": "any" }
+  ]
+}

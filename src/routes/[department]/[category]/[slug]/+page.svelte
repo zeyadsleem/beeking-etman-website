@@ -79,7 +79,7 @@
   title={t(lang, "detail.pageTitle", { name: data.product.name })}
   description={metaDescription(data.product.description)}
   path={productUrl}
-  siteName={t(lang, "brand.name")}
+  siteName={t(lang, "brand.name")} {lang}
   image={data.product.image}
   ogType="product"
   jsonLd={[

@@ -44,7 +44,7 @@
   ]);
 </script>
 
-<Seo title={t(lang, "home.title")} description={t(lang, "meta.home.description")} path="/" siteName={t(lang, "brand.name")} jsonLd={[organizationJsonLd(lang), websiteJsonLd(lang)]} />
+<Seo title={t(lang, "home.title")} description={t(lang, "meta.home.description")} path="/" siteName={t(lang, "brand.name")} {lang} jsonLd={[organizationJsonLd(lang), websiteJsonLd(lang)]} />
 <Hero {lang} />
 <section id="categories" class="home-section">
   <div class="section-heading"><h2 class="headline">{lang === "ar" ? "من الخلية… وإليها" : "From the hive. For the hive."}</h2><a href="/products">{t(lang, "home.allProducts")} <Arrow size={17} /></a></div>
