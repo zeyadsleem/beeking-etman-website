@@ -65,7 +65,7 @@
     {/if}
   </a>
   <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-    <h2 class="card-title text-sm leading-relaxed text-cocoa-900 sm:text-base"><a href={href}>{product.name}</a></h2>
+    <h2 class="card-title text-sm leading-relaxed text-cocoa-900 sm:text-base"><a href={href} onclick={beginImageTransition}>{product.name}</a></h2>
     <div class="mt-auto flex flex-col gap-3">
       <div class="flex w-full flex-col gap-0.5">
         {#if product.variants.length > 1}

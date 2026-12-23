@@ -110,7 +110,7 @@
   });
 
   onNavigate((navigation) => {
-    if (!document.startViewTransition) return;
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     (window as any).__vtCalls = ((window as any).__vtCalls ?? 0) + 1;
     return new Promise((resolve, reject) => {
       try {
