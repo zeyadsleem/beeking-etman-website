@@ -42,33 +42,89 @@ export function sanitizeCartLines(input: unknown): CartLine[] {
   });
 }
 
-export function signCartCookie(secret: string, lines: CartLine[]): string {
-  const body = JSON.stringify(sanitizeCartLines(lines));
+export interface CartCookieState {
+  lines: CartLine[];
+  /** Monotonic client sequence; legacy array cookies read as version 0. */
+  version: number;
+}
+
+export function sanitizeCartVersion(input: unknown): number {
+  return typeof input === "number" && Number.isSafeInteger(input) && input > 0 ? input : 0;
+}
+
+export function signCartCookie(secret: string, lines: CartLine[], version = 0): string {
+  const body = JSON.stringify({
+    version: sanitizeCartVersion(version),
+    items: sanitizeCartLines(lines),
+  });
   return `${body}.${sign(secret, body)}`;
 }
 
-export function readCartFromString(raw: string, secret: string): CartLine[] {
+export function readCartStateFromString(raw: string, secret: string): CartCookieState {
   const { body, sig } = splitPayload(raw);
-  if (!body || !sig) return [];
+  if (!body || !sig) return { lines: [], version: 0 };
   const expected = sign(secret, body);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return [];
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return { lines: [], version: 0 };
   try {
-    return sanitizeCartLines(JSON.parse(body));
+    const parsed: unknown = JSON.parse(body);
+    if (Array.isArray(parsed)) return { lines: sanitizeCartLines(parsed), version: 0 };
+    if (typeof parsed === "object" && parsed !== null) {
+      const record = parsed as { version?: unknown; items?: unknown };
+      return {
+        lines: sanitizeCartLines(record.items),
+        version: sanitizeCartVersion(record.version),
+      };
+    }
+    return { lines: [], version: 0 };
   } catch {
-    return [];
+    return { lines: [], version: 0 };
   }
 }
 
-export function readCartCookie(cookies: Cookies, secret: string): CartLine[] {
-  const raw = cookies.get(CART_COOKIE_NAME) ?? cookies.get(LEGACY_CART_COOKIE_NAME);
-  if (!raw) return [];
-  return readCartFromString(raw, secret);
+export function readCartFromString(raw: string, secret: string): CartLine[] {
+  return readCartStateFromString(raw, secret).lines;
 }
 
-export function setCartCookie(cookies: Cookies, secret: string, lines: CartLine[]): void {
-  cookies.set(CART_COOKIE_NAME, signCartCookie(secret, lines), {
+export function readCartCookieState(cookies: Cookies, secret: string): CartCookieState {
+  const raw = cookies.get(CART_COOKIE_NAME) ?? cookies.get(LEGACY_CART_COOKIE_NAME);
+  if (!raw) return { lines: [], version: 0 };
+  return readCartStateFromString(raw, secret);
+}
+
+export function readCartCookie(cookies: Cookies, secret: string): CartLine[] {
+  return readCartCookieState(cookies, secret).lines;
+}
+
+/**
+ * A snapshot may replace the cookie only when it is newer, or when it is an
+ * exact replay of the current version (idempotent retry). Legacy clients
+ * without a version are accepted once and stamped with the next version.
+ */
+export function cartVersionDecision(
+  current: CartCookieState,
+  incomingVersion: number,
+  incomingLines: CartLine[],
+): { accept: boolean; version: number } {
+  if (incomingVersion === 0) return { accept: true, version: current.version + 1 };
+  if (incomingVersion > current.version) return { accept: true, version: incomingVersion };
+  if (
+    incomingVersion === current.version &&
+    JSON.stringify(sanitizeCartLines(incomingLines)) === JSON.stringify(current.lines)
+  ) {
+    return { accept: true, version: current.version };
+  }
+  return { accept: false, version: current.version };
+}
+
+export function setCartCookie(
+  cookies: Cookies,
+  secret: string,
+  lines: CartLine[],
+  version = 0,
+): void {
+  cookies.set(CART_COOKIE_NAME, signCartCookie(secret, lines, version), {
     path: "/",
     httpOnly: true,
     sameSite: "lax",

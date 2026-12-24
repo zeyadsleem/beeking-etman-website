@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
@@ -38,6 +38,9 @@ function expiredHoldSelection(cutoff: number): SQL | undefined {
         inArray(schema.order.paymentStatus, OPEN_PAYMENT_STATUSES),
       ),
     ),
+    // Never expire-cancel money that already arrived (or was refunded).
+    ne(schema.order.paymentStatus, "paid"),
+    ne(schema.order.paymentStatus, "refunded"),
     eq(schema.order.stockVersion, "atomic"),
     isNotNull(schema.order.holdExpiresAt),
     lte(schema.order.holdExpiresAt, cutoff),
@@ -93,6 +96,11 @@ async function cancelExpiredHold(
           and(
             eq(schema.order.id, orderId),
             inArray(schema.order.status, statuses),
+            // Re-check the money state inside the UPDATE itself: a payment
+            // verified after selection must win over expiry.
+            ne(schema.order.paymentStatus, "paid"),
+            ne(schema.order.paymentStatus, "refunded"),
+            eq(schema.order.stockVersion, "atomic"),
             isNotNull(schema.order.holdExpiresAt),
             lte(schema.order.holdExpiresAt, cutoff),
           ),

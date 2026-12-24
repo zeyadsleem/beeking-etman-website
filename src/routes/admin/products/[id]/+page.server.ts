@@ -234,6 +234,14 @@ export const actions: Actions = {
       // it like any vanished row instead of leaking which ids exist.
       if (result.reason === "name_taken")
         return fail(409, { message: t(lang, "admin.products.variantNameTaken") });
+      if (result.reason === "stock_conflict")
+        return fail(409, {
+          message: localized(
+            "تغيّر المخزون أثناء التعديل. حدّث الصفحة وراجع الرقم الحالي قبل الحفظ.",
+            "Stock changed while editing. Refresh the page and review the current value before saving.",
+            lang,
+          ),
+        });
       return fail(404, { message: t(lang, "errors.unexpected") });
     }
     logAdminAction(db, {

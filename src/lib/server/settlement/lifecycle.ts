@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { affectedRowCount } from "#lib/server/sqlite.ts";
@@ -69,7 +69,15 @@ export async function applyOrderTransition(
     db
       .update(schema.order)
       .set({ status: params.to })
-      .where(and(eq(schema.order.id, params.orderId), inArray(schema.order.status, stored))),
+      .where(
+        and(
+          eq(schema.order.id, params.orderId),
+          inArray(schema.order.status, stored),
+          // A paid order must be refunded before it can be cancelled; this
+          // closes the cancel-vs-verify race in both directions.
+          params.to === "cancelled" ? ne(schema.order.paymentStatus, "paid") : undefined,
+        ),
+      ),
   ]);
   if (affectedRowCount(flip) !== 1) {
     return { ok: false, reason: "invalid_transition" };
@@ -127,7 +135,14 @@ export async function applyPaymentTransition(
       .update(schema.order)
       .set(set)
       .where(
-        and(eq(schema.order.id, input.orderId), inArray(schema.order.paymentStatus, validFrom)),
+        and(
+          eq(schema.order.id, input.orderId),
+          inArray(schema.order.paymentStatus, validFrom),
+          // Claims/verifications/rejections can never land on a cancelled
+          // order. Refund is the explicit exception: a paid order that was
+          // cancelled under legacy/manual handling still needs its refund.
+          input.to === "refunded" ? undefined : ne(schema.order.status, "cancelled"),
+        ),
       ),
   ];
   if (input.event) {

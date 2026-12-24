@@ -169,9 +169,17 @@ export function parseVariantForm(form: FormData): ParsedVariantForm {
   const idRaw = stringField(form, "variantId").trim();
   const priceQirsh = priceToQirsh(stringField(form, "price"));
   const stock = intField(form, "stock");
+  const expectedStockRaw = stringField(form, "expectedStock").trim();
+  const expectedStock = expectedStockRaw === "" ? undefined : intField(form, "expectedStock");
   const sortOrder = intField(form, "sortOrder");
   const pastedUrl = pastedUrlOrEmpty(form);
-  if (priceQirsh === null || stock === null || sortOrder === null || pastedUrl === null) {
+  if (
+    priceQirsh === null ||
+    stock === null ||
+    expectedStock === null ||
+    sortOrder === null ||
+    pastedUrl === null
+  ) {
     return { ok: false };
   }
 
@@ -180,6 +188,7 @@ export function parseVariantForm(form: FormData): ParsedVariantForm {
     nameEn: stringField(form, "nameEn"),
     price: priceQirsh,
     stock,
+    expectedStock,
     image: pastedUrl,
     sortOrder,
   });

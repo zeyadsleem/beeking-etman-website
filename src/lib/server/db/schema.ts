@@ -213,7 +213,12 @@ export const address = sqliteTable(
       .notNull()
       .$defaultFn(() => Date.now()),
   },
-  (table) => [index("store_address_userId_idx").on(table.userId)],
+  (table) => [
+    index("store_address_userId_idx").on(table.userId),
+    uniqueIndex("store_address_user_default_unique")
+      .on(table.userId)
+      .where(sql`${table.isDefault} = 1`),
+  ],
 );
 
 export const adminAudit = sqliteTable(

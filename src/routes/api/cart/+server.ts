@@ -5,9 +5,12 @@ import { getLang } from "#lib/server/lang.ts";
 import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
 import { resolveCartItems } from "#lib/server/store.ts";
 import {
+  cartVersionDecision,
   getCartSecret,
   sanitizeCartLines,
+  sanitizeCartVersion,
   readCartCookie,
+  readCartCookieState,
   setCartCookie,
 } from "#lib/server/cart-cookie.ts";
 
@@ -34,7 +37,14 @@ export const POST: RequestHandler = async (event) => {
   } catch {
     body = null;
   }
-  const items = (body as { items?: unknown } | null)?.items;
-  setCartCookie(event.cookies, getCartSecret(getEnv()), sanitizeCartLines(items));
-  return json({ ok: true });
+  const record = body as { items?: unknown; version?: unknown } | null;
+  const lines = sanitizeCartLines(record?.items);
+  const secret = getCartSecret(getEnv());
+  const current = readCartCookieState(event.cookies, secret);
+  const decision = cartVersionDecision(current, sanitizeCartVersion(record?.version), lines);
+  if (!decision.accept) {
+    return json({ ok: false, error: "stale_cart", version: decision.version }, { status: 409 });
+  }
+  setCartCookie(event.cookies, secret, lines, decision.version);
+  return json({ ok: true, version: decision.version });
 };

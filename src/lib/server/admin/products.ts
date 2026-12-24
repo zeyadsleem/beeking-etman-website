@@ -40,6 +40,8 @@ export interface VariantInput {
   nameEn: string;
   price: number;
   stock: number;
+  /** Stock value the admin form was rendered with; updates CAS on it. */
+  expectedStock?: number;
   image: string;
   sortOrder: number;
 }
@@ -49,6 +51,7 @@ export const variantInputSchema: z.ZodType<VariantInput> = z.object({
   nameEn: z.string().trim().max(VARIANT_NAME_MAX).default(""),
   price: z.number().int().positive(),
   stock: z.number().int().min(0),
+  expectedStock: z.number().int().min(0).optional(),
   // The gallery field is optional at intake: "" means "no image pasted yet",
   // anything non-empty must be a real URL.
   image: z.union([z.literal(""), z.string().url().startsWith("https://")]).default(""),
@@ -385,7 +388,7 @@ export async function deleteProduct(
 
 export type VariantWriteResult =
   | { ok: true; id: string }
-  | { ok: false; reason: "name_taken" | "product_missing" };
+  | { ok: false; reason: "name_taken" | "product_missing" | "stock_conflict" };
 
 export async function upsertVariant(
   db: LibSQLDatabase<typeof schema>,
@@ -432,7 +435,15 @@ export async function upsertVariant(
       // Scoped to the parent product so a forged hidden field cannot move a
       // variant across products.
       .where(
-        and(eq(schema.productVariant.id, input.id), eq(schema.productVariant.productId, productId)),
+        and(
+          eq(schema.productVariant.id, input.id),
+          eq(schema.productVariant.productId, productId),
+          // CAS: a stale admin form must never resurrect stock that a
+          // checkout reserved after the form was rendered.
+          input.expectedStock === undefined
+            ? undefined
+            : eq(schema.productVariant.stock, input.expectedStock),
+        ),
       )
       .returning({ id: schema.productVariant.id });
     if (updated[0]) return { ok: true, id: updated[0].id };
@@ -443,10 +454,11 @@ export async function upsertVariant(
     // recreate-under-id path; a cross-product id is rejected with the typed
     // product_missing reason instead of crashing on the primary key.
     const owner = await db
-      .select({ productId: schema.productVariant.productId })
+      .select({ productId: schema.productVariant.productId, stock: schema.productVariant.stock })
       .from(schema.productVariant)
       .where(eq(schema.productVariant.id, input.id))
       .get();
+    if (owner && owner.productId === productId) return { ok: false, reason: "stock_conflict" };
     if (owner) return { ok: false, reason: "product_missing" };
 
     // The row vanished; honor the write under the requested id, matching the

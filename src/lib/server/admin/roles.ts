@@ -1,4 +1,4 @@
-import { and, desc, eq, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { logAdminAction } from "#lib/server/admin/audit.ts";
@@ -112,17 +112,34 @@ export async function updateUserRole(
 
   if (existing.role === role) return { ok: false, reason: "unchanged" };
 
-  // Never demote the last super-admin.
-  if (existing.role === "super-admin" && role !== "super-admin") {
-    const superAdmins = await db
-      .select({ id: schema.user.id })
-      .from(schema.user)
-      .where(and(eq(schema.user.role, "super-admin"), ne(schema.user.id, targetUserId)))
-      .limit(1);
-    if (superAdmins.length === 0) return { ok: false, reason: "lastSuperAdmin" };
+  // The last-super-admin invariant and the actor's authority are rechecked
+  // inside the UPDATE itself. Two super-admins demoting each other at the
+  // same moment therefore cannot both win: the second statement sees no
+  // remaining super-admin (and/or a demoted actor) and matches zero rows.
+  const demotingSuperAdmin = existing.role === "super-admin" && role !== "super-admin";
+  const updated = await db
+    .update(schema.user)
+    .set({ role })
+    .where(
+      and(
+        eq(schema.user.id, targetUserId),
+        // CAS on the role we read, so a concurrent role change is not
+        // silently overwritten from a stale page.
+        existing.role === null
+          ? sql`${schema.user.role} IS NULL`
+          : eq(schema.user.role, existing.role),
+        demotingSuperAdmin
+          ? sql`EXISTS (SELECT 1 FROM ${schema.user} AS other_admin WHERE other_admin.id <> ${targetUserId} AND other_admin.role = 'super-admin')`
+          : undefined,
+        actor?.id
+          ? sql`EXISTS (SELECT 1 FROM ${schema.user} AS actor_admin WHERE actor_admin.id = ${actor.id} AND actor_admin.role = 'super-admin')`
+          : undefined,
+      ),
+    )
+    .returning({ id: schema.user.id });
+  if (updated.length === 0) {
+    return { ok: false, reason: demotingSuperAdmin ? "lastSuperAdmin" : "unchanged" };
   }
-
-  await db.update(schema.user).set({ role }).where(eq(schema.user.id, targetUserId)).run();
 
   logAdminAction(db, {
     action: "role.update",

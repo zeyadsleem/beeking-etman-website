@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { z } from "zod";
 import { t, type Lang } from "#lib/i18n/messages.ts";
@@ -93,15 +93,23 @@ export async function createAddress(
   const parsed = addressSchema().safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid_input" };
 
-  const existing = await listAddresses(db, userId);
-  if (existing.length >= MAX_ADDRESSES) return { ok: false, error: "limit_reached" };
-  const makeDefault = existing.length === 0;
-
+  // Cap and first-address-default are decided inside the INSERT statement,
+  // so two concurrent creates cannot both pass a stale count check or both
+  // become default. The partial unique index is the second line of defense.
+  const now = Date.now();
   const inserted = await db
     .insert(schema.address)
-    .values({ userId, ...parsed.data, isDefault: makeDefault ? 1 : 0 })
+    .select(sql`
+      SELECT ${crypto.randomUUID()}, ${userId}, ${parsed.data.label}, ${parsed.data.name},
+             ${parsed.data.phone}, ${parsed.data.address}, ${parsed.data.city},
+             CASE WHEN (SELECT count(*) FROM ${schema.address} WHERE user_id = ${userId}) = 0
+                  THEN 1 ELSE 0 END,
+             ${now}, ${now}
+      WHERE (SELECT count(*) FROM ${schema.address} WHERE user_id = ${userId}) < ${MAX_ADDRESSES}
+    `)
     .returning();
-  return { ok: true, value: inserted[0]! };
+  if (!inserted[0]) return { ok: false, error: "limit_reached" };
+  return { ok: true, value: inserted[0] };
 }
 
 export async function updateAddress(
@@ -137,25 +145,28 @@ export async function setDefaultAddress(
     .limit(1);
   if (target.length === 0) return { ok: false, error: "not_found" };
 
-  const current = await getDefaultAddress(db, userId);
-  if (current?.id === id) return { ok: true };
-
   const now = Date.now();
-  const promoteTarget = db
-    .update(schema.address)
-    .set({ isDefault: 1, updatedAt: now })
-    .where(eq(schema.address.id, id));
-  await db.batch(
-    current
-      ? [
-          db
-            .update(schema.address)
-            .set({ isDefault: 0, updatedAt: now })
-            .where(eq(schema.address.id, current.id)),
-          promoteTarget,
-        ]
-      : [promoteTarget],
-  );
+  // Clear every other default (not just the one read earlier) and promote
+  // the target in one batch. Concurrent set-default calls serialize into
+  // exactly one default; the partial unique index enforces it in the DB.
+  const [, promoted] = await db.batch([
+    db
+      .update(schema.address)
+      .set({ isDefault: 0, updatedAt: now })
+      .where(
+        and(
+          eq(schema.address.userId, userId),
+          ne(schema.address.id, id),
+          sql`EXISTS (SELECT 1 FROM ${schema.address} AS target_address WHERE target_address.id = ${id} AND target_address.user_id = ${userId})`,
+        ),
+      ),
+    db
+      .update(schema.address)
+      .set({ isDefault: 1, updatedAt: now })
+      .where(and(eq(schema.address.id, id), eq(schema.address.userId, userId)))
+      .returning({ id: schema.address.id }),
+  ]);
+  if (!promoted[0]) return { ok: false, error: "not_found" };
   return { ok: true };
 }
 
@@ -195,7 +206,14 @@ export async function deleteAddress(
           db
             .update(schema.address)
             .set({ isDefault: 1, updatedAt: Date.now() })
-            .where(eq(schema.address.id, promotion[0].id)),
+            .where(
+              and(
+                eq(schema.address.id, promotion[0].id),
+                // Do not override a default chosen concurrently after the
+                // promotion candidate was read.
+                sql`NOT EXISTS (SELECT 1 FROM ${schema.address} AS current_default WHERE current_default.user_id = ${userId} AND current_default.is_default = 1)`,
+              ),
+            ),
         ]
       : [remove],
   );

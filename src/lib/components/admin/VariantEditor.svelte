@@ -40,6 +40,7 @@
         <form method="POST" action="?/variantSave" use:enhance class="flex flex-wrap items-end gap-x-4 gap-y-3">
           <input type="hidden" name="productId" value={productId} />
           <input type="hidden" name="variantId" value={variant.id} />
+          <input type="hidden" name="expectedStock" value={variant.stock} />
           <input type="hidden" name="nameEn" value={variant.nameEn} />
           {#if variant.image !== ""}
             <img
@@ -115,6 +116,7 @@
           <form method="POST" action="?/variantDelete" use:enhance>
             <input type="hidden" name="productId" value={productId} />
             <input type="hidden" name="variantId" value={variant.id} />
+          <input type="hidden" name="expectedStock" value={variant.stock} />
             <Button type="submit" variant="ghost" class="text-clay-700">{t(lang, "admin.products.delete")}</Button>
           </form>
         </div>
