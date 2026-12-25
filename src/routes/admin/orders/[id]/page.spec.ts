@@ -950,10 +950,14 @@ describe("admin order detail settlement actions", () => {
     const id = await seedOrder(db, { paymentStatus: "paid" });
 
     expect(
-      failureOf(await refund(fakeEvent(id, { role: "admin" }, { reference: "RF-1" }))).status,
+      failureOf(
+        await refund(fakeEvent(id, { role: "admin" }, { reference: "RF-1", expectedPaidAt: "" })),
+      ).status,
     ).toBe(400);
     expect(
-      failureOf(await refund(fakeEvent(id, { role: "admin" }, { note: "reason" }))).status,
+      failureOf(
+        await refund(fakeEvent(id, { role: "admin" }, { note: "reason", expectedPaidAt: "" })),
+      ).status,
     ).toBe(400);
     expect(await db.select().from(schema.paymentEvent)).toHaveLength(0);
   });
@@ -965,7 +969,11 @@ describe("admin order detail settlement actions", () => {
     const farFuture = 4_100_000_000_000;
     const id = await seedOrder(db, { holdExpiresAt: farFuture });
 
-    const message = successOf(await extendHold(fakeEvent(id, { role: "admin" })));
+    const message = successOf(
+      await extendHold(
+        fakeEvent(id, { role: "admin" }, { expectedHoldExpiresAt: String(farFuture) }),
+      ),
+    );
 
     expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
     const order = await db.select().from(schema.order).where(eq(schema.order.id, id)).get();
@@ -985,7 +993,10 @@ describe("admin order detail settlement actions", () => {
     const db = currentDb();
     const id = await seedOrder(db, { status: "shipped" });
 
-    expect(failureOf(await extendHold(fakeEvent(id, { role: "admin" }))).status).toBe(409);
+    expect(
+      failureOf(await extendHold(fakeEvent(id, { role: "admin" }, { expectedHoldExpiresAt: "" })))
+        .status,
+    ).toBe(409);
     expect(await db.select().from(schema.paymentEvent)).toHaveLength(0);
   });
 });

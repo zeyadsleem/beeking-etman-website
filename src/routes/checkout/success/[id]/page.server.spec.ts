@@ -362,19 +362,17 @@ describe("claim action", () => {
     });
   });
 
-  it("records the claim even when the notification insert fails", async () => {
+  it("fails atomically when the notification insert fails", async () => {
     const id = await seedOrder();
     const cookies = cookieJar();
     await setOrderAccessCookie(cookies, id, "secret");
     const db = mockState.db as Awaited<ReturnType<typeof buildDb>>;
     await db.run(`DROP TABLE store_notification`);
 
-    await expect(actions.claim(claimEvent(id, cookies))).resolves.toMatchObject({
-      claimSubmitted: true,
-    });
+    await expect(actions.claim(claimEvent(id, cookies))).rejects.toThrow();
 
     const order = await db.select().from(schema.order);
-    expect(order[0]?.paymentStatus).toBe("pending_review");
+    expect(order[0]?.paymentStatus).not.toBe("pending_review");
   });
 
   it("answers a duplicate claim with the friendly already-claimed error", async () => {
