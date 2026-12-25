@@ -1,7 +1,10 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { affectedRowCount } from "#lib/server/sqlite.ts";
+import { outboxInsertStatement, type OutboxRowInput } from "#lib/server/outbox.ts";
+
+export type { OutboxRowInput };
 import {
   allowedTransitions,
   type OrderStatus,
@@ -56,7 +59,14 @@ export type TransitionResult = { ok: true } | { ok: false; reason: "invalid_tran
  */
 export async function applyOrderTransition(
   db: LibSQLDatabase<typeof schema>,
-  params: { orderId: string; from: readonly OrderStatus[]; to: OrderStatus },
+  params: {
+    orderId: string;
+    from: readonly OrderStatus[];
+    to: OrderStatus;
+    /** Outbox rows inserted in the same batch, only if the flip matched. */
+    notifications?: readonly OutboxRowInput[];
+    now?: number;
+  },
 ): Promise<TransitionResult> {
   // Only statuses that may legally reach `to` take part in the match; a mixed
   // `from` array can never move an illegal stored state.
@@ -65,7 +75,7 @@ export async function applyOrderTransition(
     return { ok: false, reason: "invalid_transition" };
   }
   const stored = [...new Set(validFrom.flatMap(storedOrderStatusValues))];
-  const [flip] = await db.batch([
+  const statements: BatchStatement[] = [
     db
       .update(schema.order)
       .set({ status: params.to })
@@ -77,8 +87,10 @@ export async function applyOrderTransition(
           // closes the cancel-vs-verify race in both directions.
           params.to === "cancelled" ? ne(schema.order.paymentStatus, "paid") : undefined,
         ),
-      ),
-  ]);
+      ) as BatchStatement,
+    ...(params.notifications ?? []).map((row) => outboxInsertStatement(db, row, params.now)),
+  ];
+  const [flip] = await db.batch(statements as unknown as Parameters<typeof db.batch>[0]);
   if (affectedRowCount(flip) !== 1) {
     return { ok: false, reason: "invalid_transition" };
   }
@@ -101,6 +113,21 @@ export interface PaymentTransitionInput {
    * so a partial failure can never leave a state change without its trail.
    */
   event?: Omit<PaymentEventInput, "orderId" | "now">;
+  /**
+   * ABA guard: the exact claim/payment identity the actor saw when deciding.
+   * Status alone is not identity — claim A can be rejected and claim B opened
+   * (same `pending_review`), and a stale admin page must not verify B while
+   * intending A. Each provided field is matched inside the UPDATE; `null`
+   * means "must be NULL".
+   */
+  expected?: {
+    claimedAt?: number | null;
+    reference?: string | null;
+    paidAt?: number | null;
+    reviewedAt?: number | null;
+  };
+  /** Outbox rows inserted in the same batch, only if the flip matched. */
+  notifications?: readonly OutboxRowInput[];
 }
 
 /**
@@ -130,6 +157,19 @@ export async function applyPaymentTransition(
   // `payment_reviewed_at` records the latest settlement decision.
   if (input.to === "failed" || input.to === "refunded") set.paymentReviewedAt = now;
 
+  const expectedConditions: SQL[] = [];
+  const matchNullable = (
+    column: Parameters<typeof isNull>[0],
+    value: number | string | null | undefined,
+  ) => {
+    if (value === undefined) return;
+    expectedConditions.push(value === null ? isNull(column) : eq(column, value as never));
+  };
+  matchNullable(schema.order.paymentClaimedAt, input.expected?.claimedAt);
+  matchNullable(schema.order.paymentReference, input.expected?.reference);
+  matchNullable(schema.order.paidAt, input.expected?.paidAt);
+  matchNullable(schema.order.paymentReviewedAt, input.expected?.reviewedAt);
+
   const statements: BatchStatement[] = [
     db
       .update(schema.order)
@@ -138,15 +178,19 @@ export async function applyPaymentTransition(
         and(
           eq(schema.order.id, input.orderId),
           inArray(schema.order.paymentStatus, validFrom),
+          ...expectedConditions,
           // Claims/verifications/rejections can never land on a cancelled
           // order. Refund is the explicit exception: a paid order that was
           // cancelled under legacy/manual handling still needs its refund.
           input.to === "refunded" ? undefined : ne(schema.order.status, "cancelled"),
         ),
-      ),
+      ) as BatchStatement,
   ];
   if (input.event) {
     statements.push(paymentEventStatement(db, { ...input.event, orderId: input.orderId, now }));
+  }
+  for (const row of input.notifications ?? []) {
+    statements.push(outboxInsertStatement(db, row, now));
   }
   const results: readonly unknown[] = await db.batch(
     statements as unknown as Parameters<typeof db.batch>[0],

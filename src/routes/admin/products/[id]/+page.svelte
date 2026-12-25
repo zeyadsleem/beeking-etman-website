@@ -66,6 +66,7 @@
         categoryId: data.categoryId,
         featured: data.product.featured,
         slug: data.product.slug,
+        version: data.product.version,
         department: data.department,
       }}
       action="?/details"

@@ -20,7 +20,7 @@ export interface AddressInput {
 
 export type SavedAddress = typeof schema.address.$inferSelect;
 
-export type AddressError = "invalid_input" | "limit_reached" | "not_found";
+export type AddressError = "invalid_input" | "limit_reached" | "not_found" | "stale_conflict";
 
 type Db = LibSQLDatabase<typeof schema>;
 
@@ -117,16 +117,42 @@ export async function updateAddress(
   userId: string,
   id: string,
   input: AddressInput,
+  expectedUpdatedAt?: number,
 ): Promise<Result<SavedAddress>> {
   const parsed = addressSchema().safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid_input" };
 
+  // CAS on updatedAt (the row's version token): a stale tab 409s instead of
+  // overwriting a newer edit. The new stamp always advances past the
+  // expected one so same-millisecond edits still change the token.
   const updated = await db
     .update(schema.address)
-    .set({ ...parsed.data, updatedAt: Date.now() })
-    .where(and(eq(schema.address.id, id), eq(schema.address.userId, userId)))
+    .set({
+      ...parsed.data,
+      updatedAt:
+        expectedUpdatedAt === undefined ? Date.now() : Math.max(Date.now(), expectedUpdatedAt + 1),
+    })
+    .where(
+      and(
+        eq(schema.address.id, id),
+        eq(schema.address.userId, userId),
+        expectedUpdatedAt === undefined
+          ? undefined
+          : eq(schema.address.updatedAt, expectedUpdatedAt),
+      ),
+    )
     .returning();
-  if (updated.length === 0) return { ok: false, error: "not_found" };
+  if (updated.length === 0) {
+    if (expectedUpdatedAt !== undefined) {
+      const existing = await db
+        .select({ id: schema.address.id })
+        .from(schema.address)
+        .where(and(eq(schema.address.id, id), eq(schema.address.userId, userId)))
+        .limit(1);
+      if (existing.length > 0) return { ok: false, error: "stale_conflict" };
+    }
+    return { ok: false, error: "not_found" };
+  }
   return { ok: true, value: updated[0]! };
 }
 

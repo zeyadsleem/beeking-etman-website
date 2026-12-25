@@ -155,6 +155,8 @@
       <div class="mt-4 flex flex-wrap items-start gap-4">
         {#if data.settlement.canVerify}
           <form method="POST" action="?/mark_paid" class="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="expectedClaimedAt" value={data.order.paymentClaimedAt ?? ""} />
+            <input type="hidden" name="expectedReference" value={data.order.paymentReference ?? ""} />
             <label class="field-label">
               {t(lang, "admin.order.fieldReferenceOptional")}
               <input name="reference" class="field" maxlength="200" autocomplete="off" />
@@ -168,6 +170,8 @@
         {/if}
         {#if data.settlement.canReject}
           <form method="POST" action="?/reject_claim" class="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="expectedClaimedAt" value={data.order.paymentClaimedAt ?? ""} />
+            <input type="hidden" name="expectedReference" value={data.order.paymentReference ?? ""} />
             <label class="field-label">
               {t(lang, "admin.order.fieldNote")}
               <input name="note" class="field" maxlength="200" required autocomplete="off" />
@@ -177,6 +181,7 @@
         {/if}
         {#if data.settlement.canRefund}
           <form method="POST" action="?/refund" class="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="expectedPaidAt" value={data.order.paidAt ?? ""} />
             <label class="field-label">
               {t(lang, "admin.order.fieldReason")}
               <input name="note" class="field" maxlength="200" required autocomplete="off" />
@@ -190,6 +195,7 @@
         {/if}
         {#if data.settlement.canExtendHold}
           <form method="POST" action="?/extend_hold">
+            <input type="hidden" name="expectedHoldExpiresAt" value={data.order.holdExpiresAt ?? ""} />
             <Button type="submit" variant="ghost">
               {t(lang, "admin.order.extendHold", { hours: HOLD_EXTENSION_HOURS })}
             </Button>
@@ -204,6 +210,7 @@
       {#each data.transitions as next (next)}
         <form method="POST" action="?/update">
           <input type="hidden" name="status" value={next} />
+          <input type="hidden" name="expectedStatus" value={data.order.status} />
           {#if next === "cancelled"}
             <button type="button" class={CANCEL_BUTTON_CLASS} onclick={() => { cancelConfirmOpen = true; cancelError = null; }}>
               {t(lang, "admin.order.cancel")}
@@ -311,6 +318,7 @@
         class="mt-5 flex items-center justify-end gap-2"
       >
         <input type="hidden" name="status" value="cancelled" />
+          <input type="hidden" name="expectedStatus" value={data.order.status} />
         <Dialog.Close class="btn-outline">{t(lang, "addresses.cancel")}</Dialog.Close>
         <Button type="submit" variant="primary">{t(lang, "admin.order.cancel")}</Button>
       </form>

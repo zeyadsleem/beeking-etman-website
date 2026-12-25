@@ -24,10 +24,10 @@ import * as schema from "#lib/server/db/schema.ts";
 import { getLang } from "#lib/server/lang.ts";
 import { isAdminRole } from "#lib/server/admin/roles.ts";
 import {
-  sendOrderStatusUpdate,
-  sendPaymentConfirmed,
-  sendPaymentFailed,
-  sendRefund,
+  buildOrderStatusNotifications,
+  buildPaymentConfirmedNotifications,
+  buildPaymentFailedNotifications,
+  buildRefundNotifications,
 } from "#lib/server/email.ts";
 import {
   adminOrderWhatsappText,
@@ -96,8 +96,25 @@ export const load: PageServerLoad = async (event) => {
 interface SettlementPlan {
   run: (actorUserId: string | null, now: number) => Promise<SettlementActionResult>;
   auditDetails: Record<string, unknown>;
-  /** Best-effort customer notification for a successful action. */
-  notify?: (db: LibSQLDatabase<typeof schema>, orderId: string) => Promise<void>;
+}
+
+/**
+ * ABA identity fields rendered as hidden inputs. `undefined` = field absent
+ * or malformed (stale/foreign form) — the action must 409, never guess.
+ * Empty string is the rendered form of a NULL column.
+ */
+function expectedTimestamp(form: FormData, name: string): number | null | undefined {
+  const raw = form.get(name);
+  if (typeof raw !== "string") return undefined;
+  if (raw === "") return null;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+function expectedText(form: FormData, name: string): string | null | undefined {
+  const raw = form.get(name);
+  if (typeof raw !== "string") return undefined;
+  return raw === "" ? null : raw;
 }
 
 // The failure payload stays concrete: `ReturnType<typeof fail>` would widen it
@@ -105,7 +122,7 @@ interface SettlementPlan {
 async function runSettlementAction(
   event: RequestEvent,
   action: "mark_paid" | "reject_claim" | "refund" | "extend_hold",
-  plan: (form: FormData) => SettlementPlan,
+  plan: (form: FormData) => SettlementPlan | null,
 ): Promise<{ success: string } | ActionFailure<{ message: string }>> {
   // Defense-in-depth: the /admin layout guard only covers page loads, not
   // POSTs, so every mutating action re-checks the role before reading the body.
@@ -113,7 +130,12 @@ async function runSettlementAction(
   if (!isAdminRole(event.locals.user?.role)) {
     return fail(403, { message: t(lang, "errors.unexpected") });
   }
-  const { run, auditDetails, notify } = plan(await event.request.formData());
+  const planned = plan(await event.request.formData());
+  if (!planned) {
+    // Missing ABA identity: this form was not rendered from current state.
+    return fail(409, { message: t(lang, "admin.order.invalidTransition") });
+  }
+  const { run, auditDetails } = planned;
 
   let result: SettlementActionResult;
   try {
@@ -133,15 +155,8 @@ async function runSettlementAction(
     });
   }
 
-  // Best-effort settlement email — never block the recorded admin action.
-  if (notify) {
-    try {
-      await notify(db, event.params.id);
-    } catch (e) {
-      console.error(`[admin/order] ${action} notification failed`, e);
-    }
-  }
-
+  // The customer notification already committed atomically with the
+  // transition (outbox row in the same batch); delivery is the jobs drain.
   logAdminAction(db, {
     action: `order.payment_${action}`,
     targetType: "order",
@@ -154,25 +169,27 @@ async function runSettlementAction(
 
 export const actions: Actions = {
   update: async (event) => {
-    // Defense-in-depth: the /admin layout guard only covers page loads, not
-    // POSTs, so every mutating action re-checks the role server-side.
     if (!isAdminRole(event.locals.user?.role))
       return fail(403, { message: t(getLang(event), "errors.unexpected") });
 
-    // Form fields are untrusted boundary input: coerce and re-validate the
-    // status. The order id is the route param, never the submitted value.
     const form = await event.request.formData();
     const id = event.params.id;
-    const nextRaw = String(form.get("status") ?? "");
-    const next = parseOrderStatus(nextRaw);
-    if (!next) return fail(400, { message: t(getLang(event), "errors.unexpected") });
+    const next = parseOrderStatus(String(form.get("status") ?? ""));
+    const expectedFrom = parseOrderStatus(String(form.get("expectedStatus") ?? ""));
+    if (!next || !expectedFrom)
+      return fail(409, { message: t(getLang(event), "admin.order.invalidTransition") });
 
     let result: TransitionResult;
     try {
-      result = await transitionOrderStatus(db, id, next);
-    } catch {
-      // Restock failure after a committed cancel flip is already logged
-      // loudly by the service; surface it as a retryable server failure.
+      const notifications = await buildOrderStatusNotifications(
+        db,
+        id,
+        next,
+        `${id}:${expectedFrom}->${next}`,
+      );
+      result = await transitionOrderStatus(db, id, next, { expectedFrom, notifications });
+    } catch (e) {
+      console.error("[admin/order] status transition failed", e);
       return fail(500, { message: t(getLang(event), "errors.unexpected") });
     }
     if (!result.ok) {
@@ -188,14 +205,6 @@ export const actions: Actions = {
       return fail(409, { message: t(getLang(event), "admin.order.invalidTransition") });
     }
 
-    // Best-effort status-update email — never block the admin action.
-    try {
-      await sendOrderStatusUpdate(db, id, next);
-    } catch (e) {
-      console.error("[admin/order] status update email failed", e);
-    }
-
-    // Best-effort audit log — must not fail the originating operation.
     logAdminAction(db, {
       action: "order.status_change",
       targetType: "order",
@@ -211,26 +220,53 @@ export const actions: Actions = {
     runSettlementAction(event, "mark_paid", (form) => {
       const reference = String(form.get("reference") ?? "");
       const note = String(form.get("note") ?? "");
+      const claimedAt = expectedTimestamp(form, "expectedClaimedAt");
+      const claimReference = expectedText(form, "expectedReference");
+      if (claimedAt === undefined || claimReference === undefined) return null;
       return {
-        run: (actorUserId, now) =>
-          verifyPayment(db, { orderId: event.params.id, reference, note, actorUserId, now }),
+        run: async (actorUserId, now) =>
+          verifyPayment(db, {
+            orderId: event.params.id,
+            reference,
+            note,
+            actorUserId,
+            now,
+            expected: { claimedAt, reference: claimReference },
+            notifications: await buildPaymentConfirmedNotifications(
+              db,
+              event.params.id,
+              `${event.params.id}:paid:${claimedAt ?? "unpaid"}`,
+            ),
+          }),
         auditDetails: {
           to: "paid",
           reference: cleanSettlementText(reference),
           note: cleanSettlementText(note),
         },
-        notify: sendPaymentConfirmed,
       };
     }),
 
   reject_claim: (event) =>
     runSettlementAction(event, "reject_claim", (form) => {
       const note = String(form.get("note") ?? "");
+      const claimedAt = expectedTimestamp(form, "expectedClaimedAt");
+      const claimReference = expectedText(form, "expectedReference");
+      if (claimedAt === undefined || claimReference === undefined) return null;
       return {
-        run: (actorUserId, now) =>
-          rejectClaim(db, { orderId: event.params.id, note, actorUserId, now }),
+        run: async (actorUserId, now) =>
+          rejectClaim(db, {
+            orderId: event.params.id,
+            note,
+            actorUserId,
+            now,
+            expected: { claimedAt, reference: claimReference },
+            notifications: await buildPaymentFailedNotifications(
+              db,
+              event.params.id,
+              `${event.params.id}:failed:${claimedAt ?? "none"}`,
+            ),
+          }),
         auditDetails: { to: "failed", note: cleanSettlementText(note) },
-        notify: sendPaymentFailed,
       };
     }),
 
@@ -238,22 +274,40 @@ export const actions: Actions = {
     runSettlementAction(event, "refund", (form) => {
       const reference = String(form.get("reference") ?? "");
       const note = String(form.get("note") ?? "");
+      const paidAt = expectedTimestamp(form, "expectedPaidAt");
+      if (paidAt === undefined) return null;
       return {
-        run: (actorUserId, now) =>
-          refundPayment(db, { orderId: event.params.id, reference, note, actorUserId, now }),
+        run: async (actorUserId, now) =>
+          refundPayment(db, {
+            orderId: event.params.id,
+            reference,
+            note,
+            actorUserId,
+            now,
+            expected: { paidAt },
+            notifications: await buildRefundNotifications(
+              db,
+              event.params.id,
+              cleanSettlementText(reference) ?? "",
+              `${event.params.id}:refund:${paidAt ?? "none"}`,
+            ),
+          }),
         auditDetails: {
           to: "refunded",
           reference: cleanSettlementText(reference),
           note: cleanSettlementText(note),
         },
-        notify: (actionDb, orderId) =>
-          sendRefund(actionDb, orderId, cleanSettlementText(reference) ?? ""),
       };
     }),
 
   extend_hold: (event) =>
-    runSettlementAction(event, "extend_hold", () => ({
-      run: (actorUserId, now) => extendHold(db, { orderId: event.params.id, actorUserId, now }),
-      auditDetails: { hours: HOLD_EXTENSION_HOURS },
-    })),
+    runSettlementAction(event, "extend_hold", (form) => {
+      const expectedHoldExpiresAt = expectedTimestamp(form, "expectedHoldExpiresAt");
+      if (expectedHoldExpiresAt === undefined) return null;
+      return {
+        run: (actorUserId, now) =>
+          extendHold(db, { orderId: event.params.id, actorUserId, now, expectedHoldExpiresAt }),
+        auditDetails: { hours: HOLD_EXTENSION_HOURS },
+      };
+    }),
 };

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { parsePaymentMethod, parsePaymentStatus } from "#lib/settlement/types.ts";
-import { applyPaymentTransition } from "./lifecycle";
+import { applyPaymentTransition, type OutboxRowInput } from "./lifecycle";
 
 export type ClaimResult =
   | { ok: true }
@@ -30,6 +30,8 @@ export interface ClaimInput {
   reference?: string | null;
   actorUserId?: string | null;
   now?: number;
+  /** Notification rows committed atomically with the claim transition. */
+  notifications?: readonly OutboxRowInput[];
 }
 
 /**
@@ -73,6 +75,7 @@ export async function submitClaim(
     to: "pending_review",
     reference,
     now: input.now,
+    notifications: input.notifications,
     event: {
       type: "claim",
       actor: "customer",

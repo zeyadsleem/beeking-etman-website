@@ -78,9 +78,23 @@ export const actions: Actions = {
         values: Record<string, FormDataEntryValue>;
       });
     }
-    const result = await updateAddress(db, event.locals.user.id, id, parsed.data);
+    const expectedRaw = typeof form.expectedUpdatedAt === "string" ? form.expectedUpdatedAt : "";
+    const expectedUpdatedAt = Number(expectedRaw);
+    if (expectedRaw === "" || !Number.isSafeInteger(expectedUpdatedAt)) {
+      return fail(409, { errors: { label: t(lang, "errors.unexpected") }, values: form });
+    }
+    const result = await updateAddress(
+      db,
+      event.locals.user.id,
+      id,
+      parsed.data,
+      expectedUpdatedAt,
+    );
     if (!result.ok)
-      return fail(404, { errors: { label: t(lang, "addresses.notFound") }, values: form });
+      return fail(result.error === "stale_conflict" ? 409 : 404, {
+        errors: { label: t(lang, "addresses.notFound") },
+        values: form,
+      });
     return { saved: true };
   },
 

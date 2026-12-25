@@ -1,4 +1,4 @@
-import { and, asc, eq, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, notExists, or, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { z } from "zod";
 import * as schema from "#lib/server/db/schema.ts";
@@ -63,6 +63,7 @@ export interface AdminCategoryRow {
   slug: string;
   productCount: number;
   department: string;
+  version: number;
 }
 
 export async function listCategoriesWithCounts(
@@ -98,6 +99,7 @@ export async function listCategoriesWithCounts(
       nameEn: schema.category.nameEn,
       slug: schema.category.slug,
       department: schema.category.department,
+      version: schema.category.version,
       // count(product.id) — not count(*) — keeps empty categories at 0
       // through the left join instead of inflating them to 1.
       productCount: sql<number>`count(${schema.product.id})`,
@@ -110,7 +112,9 @@ export async function listCategoriesWithCounts(
   return rows.map((row) => ({ ...row, productCount: Number(row.productCount) }));
 }
 
-export type CategoryWriteResult = { ok: true; id: string } | { ok: false; reason: "slug_taken" };
+export type CategoryWriteResult =
+  | { ok: true; id: string }
+  | { ok: false; reason: "slug_taken" | "stale_conflict" };
 
 export interface CategoryWriteInput {
   id?: string;
@@ -118,6 +122,8 @@ export interface CategoryWriteInput {
   nameEn: string;
   slug: string;
   department?: "honey" | "equipment";
+  /** Version the edit form rendered; required by callers editing existing rows. */
+  expectedVersion?: number;
 }
 
 export async function upsertCategory(
@@ -147,10 +153,18 @@ export async function upsertCategory(
   if (input.id !== undefined) {
     const updated = await db
       .update(schema.category)
-      .set(values)
-      .where(eq(schema.category.id, input.id))
+      .set({ ...values, version: sql`${schema.category.version} + 1` })
+      .where(
+        and(
+          eq(schema.category.id, input.id),
+          input.expectedVersion === undefined
+            ? undefined
+            : eq(schema.category.version, input.expectedVersion),
+        ),
+      )
       .returning({ id: schema.category.id });
     if (updated[0]) return { ok: true, id: updated[0].id };
+    if (input.expectedVersion !== undefined) return { ok: false, reason: "stale_conflict" };
     // The row vanished between rendering and submit; honor the write by
     // creating it under the requested id ("upsert").
     const created = await db
@@ -192,6 +206,22 @@ export async function deleteCategory(
     .where(eq(schema.product.categoryId, id));
   if (Number(countRow?.count ?? 0) > 0) return { ok: false, reason: "has_products" };
 
-  await db.delete(schema.category).where(eq(schema.category.id, id));
+  // Gated in-statement (plus the 0021 trigger) so a product created
+  // concurrently into this category is never orphaned.
+  const deleted = await db
+    .delete(schema.category)
+    .where(
+      and(
+        eq(schema.category.id, id),
+        notExists(
+          db
+            .select({ id: schema.product.id })
+            .from(schema.product)
+            .where(eq(schema.product.categoryId, id)),
+        ),
+      ),
+    )
+    .returning({ id: schema.category.id });
+  if (!deleted[0]) return { ok: false, reason: "has_products" };
   return { ok: true };
 }

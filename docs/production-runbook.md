@@ -291,11 +291,12 @@ order to `cancelled`, appends an `expiry` event, and the 0019 restock trigger
 returns the reserved stock exactly once. A `pending_review` claim becomes
 `failed`.
 
-**The job is not wired yet.** It runs only from the EM-4 worker's
-`scheduled()` handler (SET-7/EM-4). Until that worker deploys, holds never
-expire in production and stock stays reserved indefinitely.
+The job is wired (2026-12-25): `maybeRunJobs` in hooks claims a D1 lease
+(`store_job_lease`) at most every 4 minutes; the `beeking-jobs-cron` Worker
+fetches `/api/health` every 5 minutes so it ticks with zero traffic.
+Expiry notifications commit atomically with each cancellation.
 
-To verify a release (after EM-4 ships, or after invoking the job manually):
+To verify a release:
 
 ```sh
 wrangler d1 execute beeking --remote --command "SELECT id, number, status, payment_status, hold_expires_at FROM store_order WHERE id = '<order-id>'"
@@ -337,7 +338,7 @@ Findings mapped to existing tickets:
 | Password-reset email rendering and escaping                                                | OPS-1 / OPS-2  |
 | Per-account (not only per-IP) login throttling                                             | OPS-3          |
 | Security headers / CSP                                                                     | OPS-9 / OPS-10 |
-| Hold-expiry worker absent (no cron runtime)                                                | SET-7 / EM-4   |
+| Hold-expiry worker absent (no cron runtime) — closed 2026-12-25 (jobs lease + cron Worker) | SET-7 / EM-4   |
 
 ### Hotfix
 

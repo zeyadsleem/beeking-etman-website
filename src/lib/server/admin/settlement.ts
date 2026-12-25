@@ -1,7 +1,11 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
-import { applyPaymentTransition, paymentEventStatement } from "#lib/server/settlement/lifecycle.ts";
+import {
+  applyPaymentTransition,
+  paymentEventStatement,
+  type OutboxRowInput,
+} from "#lib/server/settlement/lifecycle.ts";
 import { HOLD_EXTENSION_HOURS } from "#lib/settlement/types.ts";
 import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
 
@@ -15,6 +19,19 @@ export interface AdminSettlementInput {
   note?: string | null;
   actorUserId?: string | null;
   now?: number;
+  /**
+   * ABA identity the admin page rendered (claim time + reference, or paid
+   * time for refunds). Required by the route; matched inside the UPDATE so a
+   * stale page cannot act on a newer claim it never saw.
+   */
+  expected?: {
+    claimedAt?: number | null;
+    reference?: string | null;
+    paidAt?: number | null;
+    reviewedAt?: number | null;
+  };
+  /** Customer notification rows committed atomically with the transition. */
+  notifications?: readonly OutboxRowInput[];
 }
 
 /** Trim and length-cap admin free text; `null` when nothing usable remains. */
@@ -44,6 +61,8 @@ export async function verifyPayment(
       reference: reference ?? undefined,
       reviewedBy: input.actorUserId ?? null,
       now: input.now,
+      expected: input.expected,
+      notifications: input.notifications,
       event: {
         type: "verified",
         actor: "admin",
@@ -71,6 +90,8 @@ export async function rejectClaim(
       to: "failed",
       reviewedBy: input.actorUserId ?? null,
       now: input.now,
+      expected: input.expected,
+      notifications: input.notifications,
       event: {
         type: "rejected",
         actor: "admin",
@@ -102,6 +123,8 @@ export async function refundPayment(
       to: "refunded",
       reviewedBy: input.actorUserId ?? null,
       now: input.now,
+      expected: input.expected,
+      notifications: input.notifications,
       event: {
         type: "refund",
         actor: "admin",
@@ -120,6 +143,8 @@ export interface ExtendHoldInput {
   orderId: string;
   actorUserId?: string | null;
   now?: number;
+  /** Deadline the admin page rendered; replay/stale submits 409 instead of extending twice. */
+  expectedHoldExpiresAt?: number | null;
 }
 
 /** Extends the hold window by 24 h while the order is still pre-shipment. */
@@ -141,6 +166,11 @@ export async function extendHold(
           and(
             eq(schema.order.id, input.orderId),
             inArray(schema.order.status, ["pending_confirmation", "confirmed", "processing"]),
+            input.expectedHoldExpiresAt === undefined
+              ? undefined
+              : input.expectedHoldExpiresAt === null
+                ? isNull(schema.order.holdExpiresAt)
+                : eq(schema.order.holdExpiresAt, input.expectedHoldExpiresAt),
           ),
         ),
       paymentEventStatement(db, {

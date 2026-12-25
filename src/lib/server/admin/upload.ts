@@ -68,9 +68,10 @@ export type UploadResult =
 export interface KvLikeNamespace {
   put(key: string, value: ArrayBuffer): Promise<void>;
   get(key: string, options: { type: "arrayBuffer" }): Promise<ArrayBuffer | null>;
-  list?: (opts?: { prefix?: string; limit?: number }) => Promise<{
+  list?: (opts?: { prefix?: string; limit?: number; cursor?: string }) => Promise<{
     keys: Array<{ name: string; size?: number }>;
     list_complete: boolean;
+    cursor?: string;
     cache_status: string | null;
   }>;
 }
@@ -93,15 +94,20 @@ export async function estimateKvUsage(ns: KvLikeNamespace): Promise<KvUsageEstim
   if (!ns.list) return { imageCount: 0, estimatedBytes: 0, warnLevel: "ok" };
 
   try {
+    // KV list() paginates with an opaque cursor: it MUST be passed back or
+    // every call returns page 1 forever (the >1000-keys infinite loop).
+    // Bounded pages as a second guard against a misbehaving cursor.
     let cursor: string | undefined;
-    do {
-      const result = await ns.list({ prefix: "products/", limit: 1000 });
+    for (let page = 0; page < 100; page++) {
+      const result = await ns.list({ prefix: "products/", limit: 1000, cursor });
       for (const key of result.keys) {
         imageCount += 1;
         estimatedBytes += key.size ?? 0;
       }
-      cursor = result.list_complete ? undefined : (result.keys.at(-1)?.name ?? undefined);
-    } while (cursor);
+      if (result.list_complete) break;
+      if (!result.cursor || result.cursor === cursor) break;
+      cursor = result.cursor;
+    }
   } catch (error) {
     console.error("[upload] failed to estimate KV usage", error);
   }

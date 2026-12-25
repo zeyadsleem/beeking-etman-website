@@ -61,6 +61,8 @@ const order: DetailOrder = {
   paymentMethod: "instapay",
   paymentReference: null,
   paymentReviewedBy: null,
+  paymentClaimedAt: null,
+  paymentReviewedAt: null,
   holdExpiresAt: null,
   paidAt: null,
   createdAt: Date.parse("2026-08-23T10:00:00Z"),

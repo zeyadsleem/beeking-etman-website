@@ -3,7 +3,8 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "#lib/server/db/schema.ts";
 import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
 import { TRANSFER_PAYMENT_METHODS } from "#lib/settlement/types.ts";
-import { paymentEventStatement } from "./lifecycle";
+import { paymentEventStatement, type BatchStatement } from "./lifecycle";
+import { outboxInsertStatement, type OutboxRowInput } from "#lib/server/outbox.ts";
 
 /**
  * The job acts only after the deadline plus this grace period, so a slow
@@ -71,42 +72,60 @@ function expiryRuleStatuses(storedStatus: string): readonly ReleasedHoldStatus[]
  * trigger releases the reservation. Both a replayed run and a concurrent one
  * therefore cancel nothing and append nothing after the first match.
  */
+export interface ExpiredHoldSnapshot {
+  id: string;
+  number: string;
+  email: string;
+  name: string;
+  status: string;
+}
+
 async function cancelExpiredHold(
   db: LibSQLDatabase<typeof schema>,
-  orderId: string,
-  storedStatus: string,
+  order: ExpiredHoldSnapshot,
   cutoff: number,
   now: number,
+  buildNotifications?: (
+    order: ExpiredHoldSnapshot,
+    previous: ReleasedHoldStatus,
+  ) => OutboxRowInput[],
 ): Promise<boolean> {
+  const orderId = order.id;
+  const storedStatus = order.status;
   const statuses = expiryRuleStatuses(storedStatus);
-  const [flip] = await retryOnBusy(() =>
-    db.batch([
-      db
-        .update(schema.order)
-        .set({
-          status: "cancelled",
-          // An open claim failed with the hold; an untouched `unpaid` row stays
-          // honest, so the funnel never counts a payment that never arrived.
-          paymentStatus: sql`CASE WHEN ${schema.order.paymentStatus} = 'pending_review' THEN 'failed' ELSE ${schema.order.paymentStatus} END`,
-          // Mirror `applyPaymentTransition`'s `failed` stamp: only a rejected
-          // claim records a review decision; a plain `unpaid` row keeps null.
-          paymentReviewedAt: sql`CASE WHEN ${schema.order.paymentStatus} = 'pending_review' THEN ${now} ELSE ${schema.order.paymentReviewedAt} END`,
-        })
-        .where(
-          and(
-            eq(schema.order.id, orderId),
-            inArray(schema.order.status, statuses),
-            // Re-check the money state inside the UPDATE itself: a payment
-            // verified after selection must win over expiry.
-            ne(schema.order.paymentStatus, "paid"),
-            ne(schema.order.paymentStatus, "refunded"),
-            eq(schema.order.stockVersion, "atomic"),
-            isNotNull(schema.order.holdExpiresAt),
-            lte(schema.order.holdExpiresAt, cutoff),
-          ),
+  const notifications = buildNotifications?.(order, releasedHoldStatus(storedStatus)) ?? [];
+  const statements: BatchStatement[] = [
+    db
+      .update(schema.order)
+      .set({
+        status: "cancelled",
+        // An open claim failed with the hold; an untouched `unpaid` row stays
+        // honest, so the funnel never counts a payment that never arrived.
+        paymentStatus: sql`CASE WHEN ${schema.order.paymentStatus} = 'pending_review' THEN 'failed' ELSE ${schema.order.paymentStatus} END`,
+        // Mirror `applyPaymentTransition`'s `failed` stamp: only a rejected
+        // claim records a review decision; a plain `unpaid` row keeps null.
+        paymentReviewedAt: sql`CASE WHEN ${schema.order.paymentStatus} = 'pending_review' THEN ${now} ELSE ${schema.order.paymentReviewedAt} END`,
+      })
+      .where(
+        and(
+          eq(schema.order.id, orderId),
+          inArray(schema.order.status, statuses),
+          // Re-check the money state inside the UPDATE itself: a payment
+          // verified after selection must win over expiry.
+          ne(schema.order.paymentStatus, "paid"),
+          ne(schema.order.paymentStatus, "refunded"),
+          eq(schema.order.stockVersion, "atomic"),
+          isNotNull(schema.order.holdExpiresAt),
+          lte(schema.order.holdExpiresAt, cutoff),
         ),
-      paymentEventStatement(db, { orderId, type: "expiry", actor: "system", now }),
-    ]),
+      ),
+    paymentEventStatement(db, { orderId, type: "expiry", actor: "system", now }),
+    // Notification rows ride the same batch, gated on changes()=1 chain:
+    // cancel + event + notification commit or roll back together.
+    ...notifications.map((row) => outboxInsertStatement(db, row, now)),
+  ];
+  const [flip] = await retryOnBusy(() =>
+    db.batch(statements as unknown as Parameters<typeof db.batch>[0]),
   );
   return affectedRowCount(flip) === 1;
 }
@@ -118,21 +137,34 @@ async function cancelExpiredHold(
  * and never undoes or aborts a released hold. The caller supplies the clock
  * so tests and the worker share one deterministic deadline.
  */
+export const EXPIRY_BATCH_LIMIT = 50;
+
 export async function releaseExpiredHolds(
   db: LibSQLDatabase<typeof schema>,
   now: number = Date.now(),
   onReleased?: (released: readonly ReleasedHold[]) => Promise<void>,
+  buildNotifications?: (
+    order: ExpiredHoldSnapshot,
+    previous: ReleasedHoldStatus,
+  ) => OutboxRowInput[],
 ): Promise<ReleasedHold[]> {
   const cutoff = now - HOLD_EXPIRY_GRACE_MS;
   const expired = await db
-    .select({ id: schema.order.id, status: schema.order.status })
+    .select({
+      id: schema.order.id,
+      number: schema.order.number,
+      email: schema.order.email,
+      name: schema.order.name,
+      status: schema.order.status,
+    })
     .from(schema.order)
     .where(expiredHoldSelection(cutoff))
-    .orderBy(schema.order.holdExpiresAt, schema.order.id);
+    .orderBy(schema.order.holdExpiresAt, schema.order.id)
+    .limit(EXPIRY_BATCH_LIMIT);
 
   const released: ReleasedHold[] = [];
   for (const order of expired) {
-    if (await cancelExpiredHold(db, order.id, order.status, cutoff, now)) {
+    if (await cancelExpiredHold(db, order, cutoff, now, buildNotifications)) {
       released.push({ id: order.id, previousStatus: releasedHoldStatus(order.status) });
     }
   }

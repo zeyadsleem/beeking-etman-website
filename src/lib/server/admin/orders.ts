@@ -16,8 +16,10 @@ import {
   canTransitionOrder,
   storedOrderStatusValues,
   type BatchStatement,
+  type OutboxRowInput,
 } from "#lib/server/settlement/lifecycle.ts";
 import { affectedRowCount, retryOnBusy } from "#lib/server/sqlite.ts";
+import { outboxInsertStatement } from "#lib/server/outbox.ts";
 
 export { allowedTransitions, ORDER_STATUSES, parseOrderStatus };
 export type { OrderStatus };
@@ -142,6 +144,8 @@ export async function listOrders(
 export interface AdminOrderSettlement {
   paymentReference: string | null;
   paymentReviewedBy: string | null;
+  paymentClaimedAt: number | null;
+  paymentReviewedAt: number | null;
   holdExpiresAt: number | null;
   paidAt: number | null;
 }
@@ -159,6 +163,8 @@ export async function getOrderWithItems(
       shippingCost: schema.order.shippingCost,
       paymentReference: schema.order.paymentReference,
       paymentReviewedBy: schema.order.paymentReviewedBy,
+      paymentClaimedAt: schema.order.paymentClaimedAt,
+      paymentReviewedAt: schema.order.paymentReviewedAt,
       holdExpiresAt: schema.order.holdExpiresAt,
       paidAt: schema.order.paidAt,
     })
@@ -185,6 +191,8 @@ export async function getOrderWithItems(
       shippingCost: row.shippingCost,
       paymentReference: row.paymentReference,
       paymentReviewedBy: row.paymentReviewedBy,
+      paymentClaimedAt: row.paymentClaimedAt,
+      paymentReviewedAt: row.paymentReviewedAt,
       holdExpiresAt: row.holdExpiresAt,
       paidAt: row.paidAt,
     },
@@ -200,6 +208,7 @@ async function cancelLegacyOrder(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   currentStatus: string,
+  notifications?: readonly OutboxRowInput[],
 ): Promise<TransitionResult> {
   const items = await db
     .select({ variantId: schema.orderItem.variantId })
@@ -234,9 +243,17 @@ async function cancelLegacyOrder(
         )
     : null;
 
-  const statements: [BatchStatement, ...BatchStatement[]] = restock
-    ? [statusUpdate, restock]
-    : [statusUpdate];
+  // Notification inserts must directly follow the flip (changes() chain);
+  // the restock update is gated on the flip too and goes last — its own
+  // changes() result is not read by anything after it. When restock exists
+  // it must still see changes()=1 from the flip, so notifications (which
+  // also leave changes()=1 on success) sit between flip and restock.
+  const notificationStatements = (notifications ?? []).map((row) => outboxInsertStatement(db, row));
+  const statements: [BatchStatement, ...BatchStatement[]] = [
+    statusUpdate as BatchStatement,
+    ...notificationStatements,
+    ...(restock ? [restock as BatchStatement] : []),
+  ];
   const [flip] = await retryOnBusy(() => db.batch(statements));
   if (affectedRowCount(flip) !== 1) {
     return { ok: false, reason: "invalid_transition" };
@@ -248,6 +265,11 @@ export async function transitionOrderStatus(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   next: OrderStatus,
+  opts: {
+    /** Status the admin page rendered; a stale page 409s instead of acting blind. */
+    expectedFrom?: OrderStatus;
+    notifications?: readonly OutboxRowInput[];
+  } = {},
 ): Promise<TransitionResult> {
   const current = await db
     .select({
@@ -264,10 +286,20 @@ export async function transitionOrderStatus(
   if (!from || !canTransitionOrder(from, next)) {
     return { ok: false, reason: "invalid_transition" };
   }
-
-  if (next === "cancelled" && current.stockVersion === "legacy") {
-    return cancelLegacyOrder(db, orderId, current.status);
+  if (opts.expectedFrom !== undefined && opts.expectedFrom !== from) {
+    return { ok: false, reason: "invalid_transition" };
   }
 
-  return retryOnBusy(() => applyOrderTransition(db, { orderId, from: [from], to: next }));
+  if (next === "cancelled" && current.stockVersion === "legacy") {
+    return cancelLegacyOrder(db, orderId, current.status, opts.notifications);
+  }
+
+  return retryOnBusy(() =>
+    applyOrderTransition(db, {
+      orderId,
+      from: [from],
+      to: next,
+      notifications: opts.notifications,
+    }),
+  );
 }

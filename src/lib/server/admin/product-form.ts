@@ -31,7 +31,8 @@ export type ProductFormFailureReason =
   | "unsupported"
   | "storage_unavailable"
   | "slug_taken"
-  | "category_missing";
+  | "category_missing"
+  | "stale_conflict";
 
 export interface ProductFormFailure {
   status: number;
@@ -53,6 +54,8 @@ export function productFormFailure(reason: ProductFormFailureReason): ProductFor
       return { status: 409, messageKey: "admin.products.slugTaken" };
     case "category_missing":
       return { status: 409, messageKey: "admin.products.categoryMissing" };
+    case "stale_conflict":
+      return { status: 409, messageKey: "admin.products.staleConflict" };
   }
 }
 
@@ -137,10 +140,21 @@ export async function applyProductForm(
 
   const coverUrl = uploadedUrl ?? pastedUrl;
 
+  // Edit forms must carry the version they rendered (CAS); a missing or
+  // malformed version is a stale form and 409s rather than overwriting.
+  let expectedVersion: number | undefined;
+  if (productId !== undefined) {
+    const raw = stringField(form, "expectedVersion").trim();
+    const parsedVersion = Number(raw);
+    if (raw === "" || !Number.isSafeInteger(parsedVersion) || parsedVersion < 1) {
+      return { ok: false, reason: "stale_conflict" };
+    }
+    expectedVersion = parsedVersion;
+  }
   const written =
     productId === undefined
       ? await createProduct(db, input, slugBase)
-      : await updateProduct(db, productId, input, slugBase);
+      : await updateProduct(db, productId, input, slugBase, expectedVersion);
   if (!written.ok) return { ok: false, reason: written.reason };
 
   if (coverUrl !== "") {
@@ -177,6 +191,8 @@ export function parseVariantForm(form: FormData): ParsedVariantForm {
     priceQirsh === null ||
     stock === null ||
     expectedStock === null ||
+    // Existing variant without its rendered stock: CAS would be void.
+    (idRaw !== "" && expectedStock === undefined) ||
     sortOrder === null ||
     pastedUrl === null
   ) {

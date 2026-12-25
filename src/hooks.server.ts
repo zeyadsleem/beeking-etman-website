@@ -1,13 +1,14 @@
 import type { Handle } from "@sveltejs/kit/hooks";
 import { building } from "$app/env";
 import { env as workerEnv, waitUntil } from "cloudflare:workers";
-import { ensureEnvValidated, registerEnv, type BeekingEnv } from "#lib/server/env.ts";
+import { background, ensureEnvValidated, registerEnv, type BeekingEnv } from "#lib/server/env.ts";
 import { auth } from "#lib/server/auth.ts";
 import { db } from "#lib/server/db/index.ts";
 import { getLang } from "#lib/server/lang.ts";
 import { clientAddressKey, createDbRateLimiter, AUTH_RATE_LIMITS } from "#lib/server/rate-limit.ts";
 import { getDir, t } from "#lib/i18n/messages.ts";
 import { applySecurityHeaders } from "#lib/server/security-headers.ts";
+import { maybeRunJobs } from "#lib/server/jobs.ts";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 
 // Kit 3 + adapter-cloudflare 10: bindings/secrets come from
@@ -65,6 +66,11 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 // hydration flips direction after paint, shifting the whole layout (CLS).
 export const handle: Handle = async ({ event, resolve }) => {
   ensureEnvValidated();
+  // Hold expiry + outbox drain (Pages has no cron; the beeking-jobs-cron
+  // Worker ticks the site every 5 min and real traffic ticks it too). The
+  // D1 lease inside maybeRunJobs makes concurrent runs impossible; this is
+  // background work and never blocks or fails the request.
+  if (!building) background(maybeRunJobs(db));
   const lang = getLang(event);
   const response = await handleBetterAuth({
     event,

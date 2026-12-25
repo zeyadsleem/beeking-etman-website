@@ -8,7 +8,7 @@ import * as schema from "#lib/server/db/schema.ts";
 import { t, type MessageKey } from "#lib/i18n/messages.ts";
 import { receivingAccountFor, settlementConfig } from "#lib/server/settlement/config.ts";
 import { submitClaim, type ClaimResult } from "#lib/server/settlement/claims.ts";
-import { sendPaymentClaimed } from "#lib/server/email.ts";
+import { buildPaymentClaimedNotifications } from "#lib/server/email.ts";
 import { customerOrderWhatsappText, whatsappLink } from "#lib/server/settlement/whatsapp.ts";
 import { parsePaymentMethod, parsePaymentStatus } from "#lib/settlement/types.ts";
 import { clientAddressKey, createDbRateLimiter } from "#lib/server/rate-limit.ts";
@@ -153,20 +153,23 @@ export const actions: Actions = {
     }
 
     const rawReference = (await event.request.formData()).get("reference");
+    const now = Date.now();
+    // Notifications commit atomically with the claim transition (outbox rows
+    // in the same batch); a lost response + retry cannot duplicate them.
+    const notifications = await buildPaymentClaimedNotifications(
+      db,
+      row.id,
+      `${row.id}:claim:${now}`,
+    );
     const result = await submitClaim(db, {
       orderId: row.id,
       reference: typeof rawReference === "string" ? rawReference : null,
       actorUserId: event.locals.user?.id ?? null,
+      now,
+      notifications,
     });
     if (!result.ok) {
       return fail(400, { claimError: t(lang, CLAIM_FAILURE_KEYS[result.reason]) });
-    }
-
-    // Best-effort settlement notifications — never fail a recorded claim.
-    try {
-      await sendPaymentClaimed(db, row.id);
-    } catch (e) {
-      console.error("[checkout/success] claim notification failed", e);
     }
     return { claimSubmitted: true };
   },

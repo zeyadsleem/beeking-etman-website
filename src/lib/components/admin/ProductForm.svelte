@@ -15,7 +15,7 @@
   }: {
     lang: Lang;
     categories: Array<{ id: string; name: string; department: string }>;
-    value?: (ProductInput & { slug?: string }) | null;
+    value?: (ProductInput & { slug?: string; version?: number }) | null;
     action: string;
     submitLabel: string;
     department?: Department;
@@ -77,6 +77,9 @@
     };
   }}
 >
+  {#if value?.version !== undefined}
+    <input type="hidden" name="expectedVersion" value={value.version} />
+  {/if}
   <div class="grid gap-4 sm:grid-cols-2">
     <label class="field-label">
       {t(lang, "admin.products.name")}

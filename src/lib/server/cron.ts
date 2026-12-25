@@ -1,14 +1,10 @@
 /**
- * Cron-trigger skeleton for abandoned-cart recovery.
+ * Legacy cron skeleton (abandoned-cart recovery, not implemented).
  *
- * Cloudflare cron triggers require a Workers deployment (not Pages).
- * To activate:
- *   1. Create a Worker entry that imports this handler.
- *   2. Add a `[[cron]]` section to `wrangler.jsonc` (see that file for the
- *      commented-out example) or to a dedicated `wrangler.workers.jsonc`.
- *   3. The domain must have email sending onboarded (see README).
- *
- * Schedule: daily at 08:00 UTC (10:00 Cairo time).
+ * Hold expiry + outbox delivery are wired for real in `#lib/server/jobs.ts`,
+ * ticked by the standalone `workers/beeking-jobs-cron/` Worker (Pages has no
+ * cron runtime) and opportunistically from hooks. This handler remains only
+ * as the abandoned-cart placeholder.
  */
 
 import type { ScheduledEvent, ExecutionContext } from "@cloudflare/workers-types";

@@ -7,7 +7,7 @@
  * blocks an order or status change.
  */
 
-import { eq, or, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { getEnv } from "#lib/server/env.ts";
 import * as schema from "#lib/server/db/schema.ts";
@@ -21,6 +21,14 @@ import {
 } from "#lib/settlement/types.ts";
 import { receivingAccountFor, settlementConfig } from "#lib/server/settlement/config.ts";
 import type { ReleasedHoldStatus } from "#lib/server/settlement/expiry.ts";
+import {
+  enqueueOutboxRow,
+  flushOutboxRows,
+  type FlushResult,
+  type OutboxRowInput,
+} from "#lib/server/outbox.ts";
+
+export type { FlushResult, OutboxRowInput };
 
 // ---------------------------------------------------------------------------
 // Email sending
@@ -84,56 +92,65 @@ export type OutboxType =
 
 /**
  * Persist an email in the durable outbox (`store_notification`) as a
- * `pending` row so a transient failure never loses the message; the email
- * worker's drain delivers it. The body stores a JSON payload `{html,text}`.
+ * `pending` row. The idempotency key dedupes replays of the same logical
+ * message; transition notifications should instead ride the transition batch
+ * via the `build*Notifications` functions below.
  */
 export async function enqueueEmail(
   db: LibSQLDatabase<typeof schema>,
   email: OutboxEmail,
   type: OutboxType,
+  idempotencyKey?: string,
 ): Promise<void> {
-  await db.insert(schema.notification).values({
+  await enqueueOutboxRow(db, {
     type,
-    channel: "email",
     recipient: email.recipient,
     subject: email.subject,
-    body: JSON.stringify({ html: email.html, text: email.text }),
-    status: "pending",
+    html: email.html,
+    text: email.text,
+    idempotencyKey: idempotencyKey ?? `${type}:${crypto.randomUUID()}`,
   });
 }
 
-/**
- * Attempt to send every pending row in the outbox. Marks each row `sent`
- * (with `sentAt`) on success, or `failed` if the send throws. Best-effort:
- * individual failures never abort the rest of the queue.
- */
-export async function flushOutbox(db: LibSQLDatabase<typeof schema>): Promise<void> {
-  const pending = await db
-    .select()
-    .from(schema.notification)
-    .where(or(eq(schema.notification.status, "pending"), isNull(schema.notification.status)));
+/** Enqueue pre-built rows standalone (deduped by idempotency key). */
+export async function enqueueNotifications(
+  db: LibSQLDatabase<typeof schema>,
+  rows: readonly OutboxRowInput[],
+): Promise<void> {
+  for (const row of rows) await enqueueOutboxRow(db, row);
+}
 
-  for (const row of pending) {
-    try {
-      const payload = JSON.parse(row.body) as { html?: string; text?: string };
-      await sendEmail({
-        to: row.recipient,
-        subject: row.subject,
-        html: payload.html ?? "",
-        text: payload.text ?? "",
-      });
-      await db
-        .update(schema.notification)
-        .set({ status: "sent", sentAt: Date.now() })
-        .where(eq(schema.notification.id, row.id));
-    } catch (e) {
-      console.error("[email] outbox send failed", row.id, e);
-      await db
-        .update(schema.notification)
-        .set({ status: "failed" })
-        .where(eq(schema.notification.id, row.id));
-    }
+/**
+ * Deliver due outbox rows with atomic claim/lease, bounded retries and
+ * backoff (see outbox.ts). When the EMAIL binding is absent rows stay
+ * `pending` — they are NEVER marked sent for a send that did not happen.
+ */
+export async function flushOutbox(
+  db: LibSQLDatabase<typeof schema>,
+  opts: { now?: number; limit?: number } = {},
+): Promise<FlushResult & { skippedNoBinding: boolean }> {
+  const binding = getEnv().EMAIL;
+  if (!binding) {
+    console.warn("[email] EMAIL binding unavailable — outbox rows stay pending");
+    return { claimed: 0, sent: 0, failed: 0, dead: 0, skippedNoBinding: true };
   }
+  const fromAddress =
+    getEnv().EMAIL_FROM || "Beeking Etman <noreply@beeking-etman-website.pages.dev>";
+  const result = await flushOutboxRows(
+    db,
+    async (message) => {
+      const sent = await binding.send({
+        to: message.to,
+        from: fromAddress,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+      });
+      return { providerMessageId: sent?.messageId ?? null };
+    },
+    opts,
+  );
+  return { ...result, skippedNoBinding: false };
 }
 
 // ---------------------------------------------------------------------------
@@ -222,10 +239,10 @@ interface OrderConfirmationItem {
   unitPrice: number;
 }
 
-export async function sendOrderConfirmation(
+export async function buildOrderConfirmationNotifications(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
-): Promise<void> {
+): Promise<OutboxRowInput[]> {
   const row = await db
     .select({
       id: schema.order.id,
@@ -245,7 +262,7 @@ export async function sendOrderConfirmation(
     .get();
   if (!row) {
     console.error("[email] order confirmation skipped — order not found:", orderId);
-    return;
+    return [];
   }
 
   const items = await db
@@ -275,17 +292,31 @@ export async function sendOrderConfirmation(
   const html = buildOrderConfirmationHtml(row, items, trackingUrl, method, transferAccount);
   const text = buildOrderConfirmationText(row, items, trackingUrl, method, transferAccount);
 
-  await enqueueEmail(db, { recipient: row.email, subject, html, text }, "order_received");
+  return [
+    {
+      type: "order_received",
+      recipient: row.email,
+      subject,
+      html,
+      text,
+      idempotencyKey: `order_received:${row.id}:${row.email}`,
+    },
+    ...buildAdminNotifications(row, items, trackingUrl),
+  ];
+}
 
-  await enqueueAdminNotification(db, row, items, trackingUrl);
+export async function sendOrderConfirmation(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+): Promise<void> {
+  await enqueueNotifications(db, await buildOrderConfirmationNotifications(db, orderId));
 }
 
 /**
  * Enqueue a new-order notification to every address in ADMIN_NOTIFY_EMAILS
  * (comma-separated). No-ops when the env var is unset/empty.
  */
-async function enqueueAdminNotification(
-  db: LibSQLDatabase<typeof schema>,
+function buildAdminNotifications(
   order: {
     id: string;
     number: string;
@@ -299,9 +330,9 @@ async function enqueueAdminNotification(
   },
   items: OrderConfirmationItem[],
   trackingUrl: string,
-): Promise<void> {
+): OutboxRowInput[] {
   const recipients = adminRecipients();
-  if (recipients.length === 0) return;
+  if (recipients.length === 0) return [];
 
   const subject = localized(
     `طلب جديد ${order.number} — ${order.name}`,
@@ -311,9 +342,14 @@ async function enqueueAdminNotification(
   const html = buildAdminNotificationHtml(order, items, trackingUrl);
   const text = buildAdminNotificationText(order, items, trackingUrl);
 
-  for (const recipient of recipients) {
-    await enqueueEmail(db, { recipient, subject, html, text }, "admin_alert");
-  }
+  return recipients.map((recipient) => ({
+    type: "admin_alert",
+    recipient,
+    subject,
+    html,
+    text,
+    idempotencyKey: `admin_alert:${order.id}:${recipient}`,
+  }));
 }
 
 function buildAdminNotificationHtml(
@@ -650,24 +686,34 @@ const STATUS_LABELS: Record<OrderStatus, { ar: string; en: string }> = {
 
 type StatusUpdateKind = "status" | "expiry" | "expiry_payment";
 
+export async function buildOrderStatusNotifications(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+  newStatus: OrderStatus,
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
+  return buildStatusNotifications(db, orderId, newStatus, "status", dedupeKey);
+}
+
 export async function sendOrderStatusUpdate(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   newStatus: OrderStatus,
 ): Promise<void> {
-  await enqueueStatusUpdate(db, orderId, newStatus, "status");
+  await enqueueNotifications(
+    db,
+    await buildOrderStatusNotifications(db, orderId, newStatus, `${orderId}:${newStatus}`),
+  );
 }
 
-/**
- * Enqueue-only status update shared by the admin status action and the expiry
- * job; the email worker's drain delivers it.
- */
-async function enqueueStatusUpdate(
+/** Status-update rows shared by the admin status action and the expiry job. */
+async function buildStatusNotifications(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   newStatus: OrderStatus,
   kind: StatusUpdateKind,
-): Promise<void> {
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
   const row = await db
     .select({
       id: schema.order.id,
@@ -680,9 +726,18 @@ async function enqueueStatusUpdate(
     .get();
   if (!row) {
     console.error("[email] status update skipped — order not found:", orderId);
-    return;
+    return [];
   }
+  return statusNotificationRows(row, newStatus, kind, dedupeKey);
+}
 
+/** Pure builder from an already-loaded order row (expiry batch path). */
+export function statusNotificationRows(
+  row: { id: string; number: string; email: string; name: string },
+  newStatus: OrderStatus,
+  kind: StatusUpdateKind,
+  dedupeKey: string,
+): OutboxRowInput[] {
   const trackingUrl = trackingUrlFor(row.id);
   const statusLabel = STATUS_LABELS[newStatus];
 
@@ -695,7 +750,16 @@ async function enqueueStatusUpdate(
   const html = buildStatusUpdateHtml(row, newStatus, statusLabel, trackingUrl, kind);
   const text = buildStatusUpdateText(row, newStatus, statusLabel, trackingUrl, kind);
 
-  await enqueueEmail(db, { recipient: row.email, subject, html, text }, "status_update");
+  return [
+    {
+      type: "status_update",
+      recipient: row.email,
+      subject,
+      html,
+      text,
+      idempotencyKey: `status_update:${dedupeKey}:${row.email}`,
+    },
+  ];
 }
 
 /**
@@ -889,12 +953,14 @@ function settlementEmailBodyHtml(
 }
 
 /** Customer acknowledgement that a claim was recorded; no promise of payment. */
-export async function sendPaymentClaimed(
+export async function buildPaymentClaimedNotifications(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
-): Promise<void> {
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
   const order = await loadSettlementOrder(db, orderId);
-  if (!order) return;
+  if (!order) return [];
+  const rows: OutboxRowInput[] = [];
 
   const trackingUrl = trackingUrlFor(order.id);
   const heading = localized("تم استلام إشعار التحويل", "Transfer notice received", "ar");
@@ -917,22 +983,20 @@ export async function sendPaymentClaimed(
     localized("المبلغ المُعلن", "Claimed amount", "ar"),
   );
 
-  await enqueueEmail(
-    db,
-    {
-      recipient: order.email,
-      subject,
-      html: settlementEmailBodyHtml(
-        heading,
-        intro,
-        detailHtml,
-        trackingUrl,
-        localized("متابعة الطلب", "View order", "ar"),
-      ),
-      text: `${heading}\n\n${intro}\n\n${detailText}\n\n${trackingUrl}`,
-    },
-    "payment_claimed",
-  );
+  rows.push({
+    type: "payment_claimed",
+    recipient: order.email,
+    subject,
+    html: settlementEmailBodyHtml(
+      heading,
+      intro,
+      detailHtml,
+      trackingUrl,
+      localized("متابعة الطلب", "View order", "ar"),
+    ),
+    text: `${heading}\n\n${intro}\n\n${detailText}\n\n${trackingUrl}`,
+    idempotencyKey: `payment_claimed:${dedupeKey}:${order.email}`,
+  });
 
   const recipients = adminRecipients();
   if (recipients.length > 0) {
@@ -957,22 +1021,37 @@ export async function sendPaymentClaimed(
     const adminText = `${localized("طلب مراجعة تحويل", "Transfer review needed", "ar")}\n\n${adminIntro}\n\n${settlementOrderSummaryText(order, localized("المبلغ المُعلن", "Claimed amount", "ar"))}\n\n${adminUrl}`;
 
     for (const recipient of recipients) {
-      await enqueueEmail(
-        db,
-        { recipient, subject: adminSubject, html: adminHtml, text: adminText },
-        "payment_claimed",
-      );
+      rows.push({
+        type: "payment_claimed",
+        recipient,
+        subject: adminSubject,
+        html: adminHtml,
+        text: adminText,
+        idempotencyKey: `payment_claimed:${dedupeKey}:${recipient}`,
+      });
     }
   }
+  return rows;
 }
 
-/** Confirms a verified payment; only sent after the admin marks the order paid. */
-export async function sendPaymentConfirmed(
+export async function sendPaymentClaimed(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
 ): Promise<void> {
+  await enqueueNotifications(
+    db,
+    await buildPaymentClaimedNotifications(db, orderId, `${orderId}:${Date.now()}`),
+  );
+}
+
+/** Confirms a verified payment; only sent after the admin marks the order paid. */
+export async function buildPaymentConfirmedNotifications(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
   const order = await loadSettlementOrder(db, orderId);
-  if (!order) return;
+  if (!order) return [];
 
   const trackingUrl = trackingUrlFor(order.id);
   const heading = localized("تم تأكيد الدفع", "Payment confirmed", "ar");
@@ -995,9 +1074,9 @@ export async function sendPaymentConfirmed(
     localized("المبلغ المدفوع", "Paid amount", "ar"),
   );
 
-  await enqueueEmail(
-    db,
+  return [
     {
+      type: "payment_confirmed",
       recipient: order.email,
       subject,
       html: settlementEmailBodyHtml(
@@ -1008,18 +1087,29 @@ export async function sendPaymentConfirmed(
         localized("متابعة الطلب", "View order", "ar"),
       ),
       text: `${heading}\n\n${intro}\n\n${detailText}\n\n${trackingUrl}`,
+      idempotencyKey: `payment_confirmed:${dedupeKey}:${order.email}`,
     },
-    "payment_confirmed",
+  ];
+}
+
+export async function sendPaymentConfirmed(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+): Promise<void> {
+  await enqueueNotifications(
+    db,
+    await buildPaymentConfirmedNotifications(db, orderId, `${orderId}:${Date.now()}`),
   );
 }
 
 /** Customer notice that a claim was rejected; the order page carries the retry path. */
-export async function sendPaymentFailed(
+export async function buildPaymentFailedNotifications(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
-): Promise<void> {
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
   const order = await loadSettlementOrder(db, orderId);
-  if (!order) return;
+  if (!order) return [];
 
   const trackingUrl = trackingUrlFor(order.id);
   const heading = localized("لم نتمكن من تأكيد التحويل", "Transfer could not be confirmed", "ar");
@@ -1042,9 +1132,9 @@ export async function sendPaymentFailed(
     localized("المبلغ المُعلن", "Claimed amount", "ar"),
   );
 
-  await enqueueEmail(
-    db,
+  return [
     {
+      type: "payment_failed",
       recipient: order.email,
       subject,
       html: settlementEmailBodyHtml(
@@ -1055,8 +1145,18 @@ export async function sendPaymentFailed(
         localized("إعادة المحاولة", "Try again", "ar"),
       ),
       text: `${heading}\n\n${intro}\n\n${detailText}\n\n${trackingUrl}`,
+      idempotencyKey: `payment_failed:${dedupeKey}:${order.email}`,
     },
-    "payment_failed",
+  ];
+}
+
+export async function sendPaymentFailed(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+): Promise<void> {
+  await enqueueNotifications(
+    db,
+    await buildPaymentFailedNotifications(db, orderId, `${orderId}:${Date.now()}`),
   );
 }
 
@@ -1065,13 +1165,14 @@ export async function sendPaymentFailed(
  * copy states the recording and the shop's manual return, never a payout the
  * system performs.
  */
-export async function sendRefund(
+export async function buildRefundNotifications(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   reference: string,
-): Promise<void> {
+  dedupeKey: string,
+): Promise<OutboxRowInput[]> {
   const order = await loadSettlementOrder(db, orderId);
-  if (!order) return;
+  if (!order) return [];
 
   const trackingUrl = trackingUrlFor(order.id);
   const heading = localized("تم تسجيل استرداد المبلغ", "Refund recorded", "ar");
@@ -1089,9 +1190,9 @@ export async function sendRefund(
   <p style="margin:0;font-size:14px;">${escapeHtml(localized("رقم مرجع الاسترداد", "Refund reference", "ar"))}: <strong>${escapeHtml(reference)}</strong></p>`;
   const detailText = `${settlementOrderSummaryText(order, localized("المبلغ المسترد", "Refunded amount", "ar"))}\n${localized("رقم مرجع الاسترداد", "Refund reference", "ar")}: ${reference}`;
 
-  await enqueueEmail(
-    db,
+  return [
     {
+      type: "refund",
       recipient: order.email,
       subject,
       html: settlementEmailBodyHtml(
@@ -1102,8 +1203,19 @@ export async function sendRefund(
         localized("متابعة الطلب", "View order", "ar"),
       ),
       text: `${heading}\n\n${intro}\n\n${detailText}\n\n${trackingUrl}`,
+      idempotencyKey: `refund:${dedupeKey}:${order.email}`,
     },
-    "refund",
+  ];
+}
+
+export async function sendRefund(
+  db: LibSQLDatabase<typeof schema>,
+  orderId: string,
+  reference: string,
+): Promise<void> {
+  await enqueueNotifications(
+    db,
+    await buildRefundNotifications(db, orderId, reference, `${orderId}:${Date.now()}`),
   );
 }
 
@@ -1112,15 +1224,31 @@ export async function sendRefund(
  * job runs inside the email worker, whose drain delivers pending rows on the
  * same tick. The pre-cancel status selects the rule-specific copy.
  */
+export function buildHoldExpiredNotifications(
+  row: { id: string; number: string; email: string; name: string },
+  previousStatus: ReleasedHoldStatus,
+): OutboxRowInput[] {
+  return statusNotificationRows(
+    row,
+    "cancelled",
+    previousStatus === "pending_confirmation" ? "expiry" : "expiry_payment",
+    `${row.id}:expiry`,
+  );
+}
+
 export async function sendHoldExpired(
   db: LibSQLDatabase<typeof schema>,
   orderId: string,
   previousStatus: ReleasedHoldStatus,
 ): Promise<void> {
-  await enqueueStatusUpdate(
+  await enqueueNotifications(
     db,
-    orderId,
-    "cancelled",
-    previousStatus === "pending_confirmation" ? "expiry" : "expiry_payment",
+    await buildStatusNotifications(
+      db,
+      orderId,
+      "cancelled",
+      previousStatus === "pending_confirmation" ? "expiry" : "expiry_payment",
+      `${orderId}:expiry`,
+    ),
   );
 }

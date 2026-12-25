@@ -70,6 +70,7 @@
       >
         {#if address !== null}
           <input type="hidden" name="id" value={address.id} />
+          <input type="hidden" name="expectedUpdatedAt" value={address.updatedAt} />
         {/if}
 
         <div class="grid gap-3 sm:grid-cols-2">

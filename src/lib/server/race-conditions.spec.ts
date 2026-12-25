@@ -47,9 +47,11 @@ async function buildDb() {
     actor TEXT NOT NULL DEFAULT 'system', actor_user_id TEXT, method TEXT,
     reference TEXT, note TEXT, created_at INTEGER NOT NULL)`);
   await db.run(`CREATE TABLE store_category (
+    version INTEGER NOT NULL DEFAULT 1,
     id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, name_en TEXT NOT NULL DEFAULT '',
     slug TEXT NOT NULL UNIQUE, department TEXT NOT NULL DEFAULT 'honey', parent_id TEXT)`);
   await db.run(`CREATE TABLE store_product (
+    version INTEGER NOT NULL DEFAULT 1,
     id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, name_en TEXT NOT NULL DEFAULT '',
     slug TEXT NOT NULL UNIQUE, description TEXT NOT NULL,
     description_en TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL,

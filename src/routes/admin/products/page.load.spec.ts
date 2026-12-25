@@ -51,12 +51,14 @@ async function buildDb(): Promise<void> {
   await db.run(`DROP TABLE IF EXISTS store_category`);
   await db.run(`
     CREATE TABLE store_category (
+    version INTEGER NOT NULL DEFAULT 1,
       id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, name_en TEXT NOT NULL DEFAULT '',
       slug TEXT NOT NULL UNIQUE,
       department TEXT NOT NULL DEFAULT 'honey', parent_id TEXT
     )`);
   await db.run(`
     CREATE TABLE store_product (
+    version INTEGER NOT NULL DEFAULT 1,
       id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, name_en TEXT NOT NULL DEFAULT '',
       slug TEXT NOT NULL UNIQUE, description TEXT NOT NULL,
       description_en TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL,

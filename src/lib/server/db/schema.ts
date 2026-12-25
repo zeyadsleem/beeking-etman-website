@@ -20,6 +20,8 @@ export const category = sqliteTable("store_category", {
   slug: text("slug").notNull().unique(),
   department: text("department").notNull().default("honey"),
   parentId: text("parent_id").references((): AnySQLiteColumn => category.id),
+  // Optimistic-concurrency version: every update CASes on it and bumps it.
+  version: integer("version").notNull().default(1),
 });
 
 export const product = sqliteTable(
@@ -52,6 +54,7 @@ export const product = sqliteTable(
     published: integer("published", { mode: "boolean" }).notNull().default(true),
     costPrice: integer("cost_price"),
     weightGrams: integer("weight_grams"),
+    version: integer("version").notNull().default(1),
   },
   (table) => [index("store_product_categoryId_idx").on(table.categoryId)],
 );
@@ -414,7 +417,7 @@ export const notification = sqliteTable(
     body: text("body").notNull(),
     status: text("status").notNull().default("pending"), // pending | sending | sent | failed | dead
     attemptCount: integer("attempt_count").notNull().default(0),
-    nextAttemptAt: integer("next_attempt_at"), // epoch ms; NULL = parked
+    nextAttemptAt: integer("next_attempt_at"), // epoch ms; NULL = due (legacy) / dead
     lastError: text("last_error"),
     providerMessageId: text("provider_message_id"),
     lockedAt: integer("locked_at"), // lease owner timestamp, epoch ms
@@ -437,5 +440,12 @@ export const notification = sqliteTable(
       .where(sql`${table.idempotencyKey} IS NOT NULL`),
   ],
 );
+
+// Single-row-per-job lease/throttle for background jobs (hold expiry +
+// outbox drain). The claim is one conditional upsert; see jobs.ts.
+export const jobLease = sqliteTable("store_job_lease", {
+  name: text("name").primaryKey(),
+  lockedUntil: integer("locked_until").notNull().default(0),
+});
 
 export * from "./auth.schema";

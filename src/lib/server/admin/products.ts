@@ -80,6 +80,7 @@ export interface AdminProductRow {
   variantCount: number;
   createdAt: number;
   department: string;
+  version: number;
 }
 
 interface AdminProductDetailRow extends AdminProductRow {
@@ -108,6 +109,7 @@ async function fetchAdminProductRows(
       price: sql<number>`coalesce(min(${schema.productVariant.price}), 0)`,
       featured: schema.product.featured,
       department: schema.product.department,
+      version: schema.product.version,
       createdAt: schema.product.createdAt,
       categoryName: schema.category.name,
       totalStock: sql<number>`coalesce(sum(${schema.productVariant.stock}), 0)`,
@@ -145,6 +147,7 @@ function toAdminProductRow(row: AdminProductDetailRow): AdminProductRow {
     variantCount: row.variantCount,
     createdAt: row.createdAt,
     department: row.department,
+    version: row.version,
   };
 }
 
@@ -218,7 +221,7 @@ export async function getProductForEdit(
 
 export type ProductWriteResult =
   | { ok: true; id: string }
-  | { ok: false; reason: "slug_taken" | "category_missing" };
+  | { ok: false; reason: "slug_taken" | "category_missing" | "stale_conflict" };
 
 async function categoryExists(
   db: LibSQLDatabase<typeof schema>,
@@ -315,6 +318,7 @@ export async function updateProduct(
   id: string,
   input: ProductInput,
   slug: string,
+  expectedVersion?: number,
 ): Promise<ProductWriteResult> {
   if (!(await categoryExists(db, input.categoryId))) {
     return { ok: false, reason: "category_missing" };
@@ -337,10 +341,18 @@ export async function updateProduct(
   const values = productWriteValues(input, finalSlug);
   const updated = await db
     .update(schema.product)
-    .set(values)
-    .where(eq(schema.product.id, id))
+    .set({ ...values, version: sql`${schema.product.version} + 1` })
+    .where(
+      and(
+        eq(schema.product.id, id),
+        expectedVersion === undefined ? undefined : eq(schema.product.version, expectedVersion),
+      ),
+    )
     .returning({ id: schema.product.id });
   if (updated[0]) return { ok: true, id: updated[0].id };
+  // With an expected version, no match means a concurrent edit (or delete)
+  // won: 409, never resurrect or overwrite the newer state.
+  if (expectedVersion !== undefined) return { ok: false, reason: "stale_conflict" };
   // The row vanished between rendering and submit; honor the write by
   // creating it under the requested id ("upsert") — same decision as
   // upsertCategory in the sibling service.
@@ -376,13 +388,55 @@ export async function deleteProduct(
     .get();
   if (reference) return { ok: false, reason: "referenced_by_orders" };
 
-  // Children first (images → variants → product); SQLite does not enforce the
-  // declared FKs, so nothing cascades on our behalf.
-  await db.batch([
-    db.delete(schema.productImage).where(eq(schema.productImage.productId, id)),
-    db.delete(schema.productVariant).where(eq(schema.productVariant.productId, id)),
-    db.delete(schema.product).where(eq(schema.product.id, id)),
+  // Product first, gated in-statement on no order item referencing it (the
+  // 0021 triggers are the second line against a concurrent checkout insert);
+  // children delete only if the product actually went away.
+  const [deleted] = await db.batch([
+    db
+      .delete(schema.product)
+      .where(
+        and(
+          eq(schema.product.id, id),
+          notExists(
+            db
+              .select({ id: schema.orderItem.id })
+              .from(schema.orderItem)
+              .where(eq(schema.orderItem.productId, id)),
+          ),
+        ),
+      ),
+    db
+      .delete(schema.productImage)
+      .where(
+        and(
+          eq(schema.productImage.productId, id),
+          notExists(
+            db
+              .select({ id: schema.product.id })
+              .from(schema.product)
+              .where(eq(schema.product.id, id)),
+          ),
+        ),
+      ),
+    db
+      .delete(schema.productVariant)
+      .where(
+        and(
+          eq(schema.productVariant.productId, id),
+          notExists(
+            db
+              .select({ id: schema.product.id })
+              .from(schema.product)
+              .where(eq(schema.product.id, id)),
+          ),
+        ),
+      ),
   ]);
+  // affectedRowCount via returning-less batch result
+  const changes = (deleted as { rowsAffected?: number; meta?: { changes?: number } }) ?? {};
+  if ((changes.rowsAffected ?? changes.meta?.changes ?? 0) !== 1) {
+    return { ok: false, reason: "referenced_by_orders" };
+  }
   return { ok: true };
 }
 
@@ -429,6 +483,9 @@ export async function upsertVariant(
   };
 
   if (input.id !== undefined) {
+    // CAS is mandatory for existing variants: without the rendered stock a
+    // stale form could resurrect reserved stock, so refuse instead.
+    if (input.expectedStock === undefined) return { ok: false, reason: "stock_conflict" };
     const updated = await db
       .update(schema.productVariant)
       .set(values)
@@ -440,9 +497,7 @@ export async function upsertVariant(
           eq(schema.productVariant.productId, productId),
           // CAS: a stale admin form must never resurrect stock that a
           // checkout reserved after the form was rendered.
-          input.expectedStock === undefined
-            ? undefined
-            : eq(schema.productVariant.stock, input.expectedStock),
+          eq(schema.productVariant.stock, input.expectedStock),
         ),
       )
       .returning({ id: schema.productVariant.id });
