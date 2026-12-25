@@ -437,7 +437,11 @@ describe("admin order detail update action", () => {
   it("rejects guests with 403 even though the layout guards pages", async () => {
     const id = await seedOrder(currentDb());
 
-    const result = failureOf(await update(fakeEvent(id, {}, { id, status: "shipped" })));
+    const result = failureOf(await update(fakeEvent(id, {}, {
+      id,
+      status: "shipped",
+      expectedStatus: "confirmed",
+    })));
 
     expect(result.status).toBe(403);
     expect(result.message).toBe(t("ar", "errors.unexpected"));
@@ -447,7 +451,9 @@ describe("admin order detail update action", () => {
     const id = await seedOrder(currentDb());
 
     const result = failureOf(
-      await update(fakeEvent(id, { role: "user" }, { id, status: "shipped" })),
+      await update(fakeEvent(id, {
+        role: "user",
+      }, { id, status: "shipped", expectedStatus: "confirmed" })),
     );
 
     expect(result.status).toBe(403);
@@ -470,7 +476,9 @@ describe("admin order detail update action", () => {
     const id = await seedOrder(db);
 
     const message = successOf(
-      await update(fakeEvent(id, { role: "admin" }, { id, status: "confirmed" })),
+      await update(fakeEvent(id, {
+        role: "admin",
+      }, { id, status: "confirmed", expectedStatus: "pending_confirmation" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.updated"));
@@ -489,8 +497,12 @@ describe("admin order detail update action", () => {
     const db = currentDb();
     const id = await seedOrder(db, { status: "confirmed" });
 
-    successOf(await update(fakeEvent(id, { role: "admin" }, { id, status: "shipped" })));
-    successOf(await update(fakeEvent(id, { role: "admin" }, { id, status: "delivered" })));
+    successOf(await update(fakeEvent(id, {
+      role: "admin",
+    }, { id, status: "shipped", expectedStatus: "confirmed" })));
+    successOf(await update(fakeEvent(id, {
+      role: "admin",
+    }, { id, status: "delivered", expectedStatus: "shipped" })));
 
     const notifications = await db.select().from(schema.notification);
     expect(notifications).toHaveLength(2);
@@ -514,7 +526,10 @@ describe("admin order detail update action", () => {
     const id = await seedOrder(db);
 
     const message = successOf(
-      await update(fakeEvent(id, { role: "admin", langCookie: "en" }, { id, status: "cancelled" })),
+      await update(fakeEvent(id, {
+        role: "admin",
+        langCookie: "en",
+      }, { id, status: "cancelled", expectedStatus: "pending_confirmation" })),
     );
 
     expect(message).toBe(t("en", "admin.order.updated"));
@@ -525,7 +540,9 @@ describe("admin order detail update action", () => {
     const id = await seedOrder(db, { status: "delivered" });
 
     const result = failureOf(
-      await update(fakeEvent(id, { role: "admin" }, { id, status: "shipped" })),
+      await update(
+        fakeEvent(id, { role: "admin" }, { id, status: "shipped", expectedStatus: "delivered" }),
+      ),
     );
 
     expect(result.status).toBe(409);
@@ -540,7 +557,7 @@ describe("admin order detail update action", () => {
         fakeEvent(
           crypto.randomUUID(),
           { role: "admin" },
-          { id: crypto.randomUUID(), status: "shipped" },
+          { id: crypto.randomUUID(), status: "shipped", expectedStatus: "confirmed" },
         ),
       ),
     ).rejects.toMatchObject({ status: 404 });
@@ -554,7 +571,9 @@ describe("admin order detail update action", () => {
     await seedOrderItem(db, id, { productId, variantId, quantity: 2 });
 
     const message = successOf(
-      await update(fakeEvent(id, { role: "admin" }, { id, status: "cancelled" })),
+      await update(fakeEvent(id, {
+        role: "admin",
+      }, { id, status: "cancelled", expectedStatus: "pending_confirmation" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.updated"));
@@ -577,7 +596,9 @@ describe("admin order detail update action", () => {
     await db.run(`DROP TABLE store_product_variant`);
 
     const result = failureOf(
-      await update(fakeEvent(id, { role: "admin" }, { id, status: "cancelled" })),
+      await update(fakeEvent(id, {
+        role: "admin",
+      }, { id, status: "cancelled", expectedStatus: "pending_confirmation" })),
     );
 
     expect(result.status).toBe(500);
@@ -590,7 +611,9 @@ describe("admin order detail update action", () => {
     const second = await seedOrder(db);
 
     const message = successOf(
-      await update(fakeEvent(first, { role: "admin" }, { id: second, status: "confirmed" })),
+      await update(fakeEvent(first, {
+        role: "admin",
+      }, { id: second, status: "confirmed", expectedStatus: "pending_confirmation" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.updated"));
@@ -608,7 +631,10 @@ describe("admin order detail settlement actions", () => {
     const id = await seedOrder(db, { paymentStatus: "pending_review", paymentMethod: "instapay" });
 
     const message = successOf(
-      await markPaid(fakeEvent(id, { role: "admin", userId: "admin-1" }, { reference: "TRX-7" })),
+      await markPaid(fakeEvent(id, {
+        role: "admin",
+        userId: "admin-1",
+      }, { reference: "TRX-7", expectedClaimedAt: "", expectedReference: "" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
@@ -649,7 +675,9 @@ describe("admin order detail settlement actions", () => {
     });
 
     const message = successOf(
-      await markPaid(fakeEvent(id, { role: "admin" }, { note: "cash counted" })),
+      await markPaid(fakeEvent(id, {
+        role: "admin",
+      }, { note: "cash counted", expectedClaimedAt: "", expectedReference: "TRX-9" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
@@ -688,7 +716,9 @@ describe("admin order detail settlement actions", () => {
     const db = currentDb();
     const id = await seedOrder(db, { paymentStatus: "unpaid" });
 
-    const result = failureOf(await markPaid(fakeEvent(id, { role: "admin" }, {})));
+    const result = failureOf(await markPaid(
+        fakeEvent(id, { role: "admin" }, { expectedClaimedAt: "", expectedReference: "" }),
+      ));
 
     expect(result.status).toBe(400);
     expect(result.message).toBe(t("ar", "admin.order.invalidInput"));
@@ -704,7 +734,10 @@ describe("admin order detail settlement actions", () => {
     await db.run(`DROP TABLE store_notification`);
 
     const message = successOf(
-      await markPaid(fakeEvent(id, { role: "admin", userId: "admin-1" }, { reference: "TRX-7" })),
+      await markPaid(fakeEvent(id, {
+        role: "admin",
+        userId: "admin-1",
+      }, { reference: "TRX-7", expectedClaimedAt: "", expectedReference: "" })),
     );
 
     expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
