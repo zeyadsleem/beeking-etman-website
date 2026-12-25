@@ -331,6 +331,7 @@ const DETAILS_FIELDS = {
   slug: "royal-sidr",
   description: "وصف محدث أطول",
   descriptionEn: "Updated description",
+  expectedVersion: "1",
 };
 
 describe("admin edit product details action", () => {
@@ -660,6 +661,7 @@ const VARIANT_FIELDS = {
   nameEn: "500g glass",
   price: "149.50",
   stock: "7",
+  expectedStock: "5",
   sortOrder: "3",
   imageUrl: "",
 };

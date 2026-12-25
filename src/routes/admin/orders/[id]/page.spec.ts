@@ -802,12 +802,12 @@ describe("admin order detail settlement actions", () => {
     expect(await db.select().from(schema.notification)).toHaveLength(0);
   });
 
-  it("keeps the recorded payment when the notification insert fails", async () => {
+  it("fails atomically when the notification insert fails", async () => {
     const db = currentDb();
     const id = await seedOrder(db, { paymentStatus: "pending_review", paymentMethod: "instapay" });
     await db.run(`DROP TABLE store_notification`);
 
-    const message = successOf(
+    const result = failureOf(
       await markPaid(
         fakeEvent(
           id,
@@ -820,10 +820,10 @@ describe("admin order detail settlement actions", () => {
       ),
     );
 
-    expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
+    expect(result.status).toBe(500);
     const order = await db.select().from(schema.order).where(eq(schema.order.id, id)).get();
-    expect(order?.paymentStatus).toBe("paid");
-    expect(await auditRowsFor("order.payment_mark_paid")).toHaveLength(1);
+    expect(order?.paymentStatus).toBe("pending_review");
+    expect(await auditRowsFor("order.payment_mark_paid")).toHaveLength(0);
   });
 
   it("maps a settled order to 409 for mark_paid", async () => {
@@ -843,7 +843,13 @@ describe("admin order detail settlement actions", () => {
     const id = await seedOrder(db, { paymentStatus: "pending_review" });
 
     const message = successOf(
-      await rejectClaim(fakeEvent(id, { role: "admin" }, { note: "no transfer found" })),
+      await rejectClaim(
+        fakeEvent(
+          id,
+          { role: "admin" },
+          { note: "no transfer found", expectedClaimedAt: "", expectedReference: "" },
+        ),
+      ),
     );
 
     expect(message).toBe(t("ar", "admin.order.paymentRecorded"));
@@ -878,7 +884,13 @@ describe("admin order detail settlement actions", () => {
     const db = currentDb();
     const id = await seedOrder(db, { paymentStatus: "pending_review" });
 
-    expect(failureOf(await rejectClaim(fakeEvent(id, { role: "admin" }, {}))).status).toBe(400);
+    expect(
+      failureOf(
+        await rejectClaim(
+          fakeEvent(id, { role: "admin" }, { expectedClaimedAt: "", expectedReference: "" }),
+        ),
+      ).status,
+    ).toBe(400);
     expect(await db.select().from(schema.paymentEvent)).toHaveLength(0);
   });
 
@@ -888,7 +900,15 @@ describe("admin order detail settlement actions", () => {
 
     const message = successOf(
       await refund(
-        fakeEvent(id, { role: "admin" }, { note: "customer changed mind", reference: "RF-1" }),
+        fakeEvent(
+          id,
+          { role: "admin" },
+          {
+            note: "customer changed mind",
+            reference: "RF-1",
+            expectedPaidAt: "",
+          },
+        ),
       ),
     );
 
