@@ -468,6 +468,7 @@ describe("listAdminProducts", () => {
       department: "honey",
       totalStock: 7,
       variantCount: 2,
+      version: 1,
       createdAt: 1_700_000_000_000,
     });
     expect(byId.get(bare)?.totalStock).toBe(0);
@@ -507,6 +508,7 @@ describe("getProductForEdit", () => {
       department: "honey",
       totalStock: 12,
       variantCount: 3,
+      version: 1,
       createdAt: 1_700_000_000_000,
     });
     expect(result.variants.map((v) => v.id)).toEqual([small, medium, large]);
@@ -718,7 +720,7 @@ describe("upsertVariant", () => {
     const result = await upsertVariant(
       db,
       productId,
-      variantInput({ id: variantId, name: "500g", stock: 8 }),
+      variantInput({ id: variantId, name: "500g", stock: 8, expectedStock: 5 }),
     );
 
     expect(result).toEqual({ ok: true, id: variantId });
@@ -733,7 +735,7 @@ describe("upsertVariant", () => {
     await seedVariant(db, productId, { name: "1kg" });
 
     expect(
-      await upsertVariant(db, productId, variantInput({ id: small, name: "250g", stock: 2 })),
+      await upsertVariant(db, productId, variantInput({ id: small, name: "250g", stock: 2, expectedStock: 5 })),
     ).toEqual({ ok: true, id: small });
     expect(await upsertVariant(db, productId, variantInput({ id: small, name: "1kg" }))).toEqual({
       ok: false,

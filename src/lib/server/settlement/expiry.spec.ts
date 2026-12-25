@@ -570,7 +570,7 @@ describe("runSettlementJobs", () => {
   it("releases expired holds and hands them to the notifier", async () => {
     const { orderId, variantId, quantity } = await seedHold(db, { holdExpiresAt: EXPIRED_AT });
 
-    const result = await runSettlementJobs(db, NOW, notifier(db));
+    const result = await runSettlementJobs(db, NOW);
 
     expect(result).toEqual([released(orderId, "pending_confirmation")]);
     expect((await orderRow(db, orderId)).status).toBe("cancelled");

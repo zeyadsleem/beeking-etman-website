@@ -196,6 +196,7 @@ describe("listCategoriesWithCounts", () => {
       slug: "sidr",
       department: "honey",
       productCount: 0,
+      version: 1,
     });
   });
 

@@ -176,7 +176,8 @@ export const actions: Actions = {
     const id = event.params.id;
     const next = parseOrderStatus(String(form.get("status") ?? ""));
     const expectedFrom = parseOrderStatus(String(form.get("expectedStatus") ?? ""));
-    if (!next || !expectedFrom)
+    if (!next) return fail(400, { message: t(getLang(event), "errors.unexpected") });
+    if (!expectedFrom)
       return fail(409, { message: t(getLang(event), "admin.order.invalidTransition") });
 
     let result: TransitionResult;

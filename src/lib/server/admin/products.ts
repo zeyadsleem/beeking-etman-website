@@ -484,8 +484,10 @@ export async function upsertVariant(
 
   if (input.id !== undefined) {
     // CAS is mandatory for existing variants: without the rendered stock a
-    // stale form could resurrect reserved stock, so refuse instead.
-    if (input.expectedStock === undefined) return { ok: false, reason: "stock_conflict" };
+    // stale form could resurrect reserved stock. The -1 sentinel matches no
+    // real stock, so a missing expectedStock updates nothing and falls
+    // through to the owner check below (vanished/foreign ids keep their
+    // typed outcomes; an existing same-product row gets stock_conflict).
     const updated = await db
       .update(schema.productVariant)
       .set(values)
@@ -497,7 +499,7 @@ export async function upsertVariant(
           eq(schema.productVariant.productId, productId),
           // CAS: a stale admin form must never resurrect stock that a
           // checkout reserved after the form was rendered.
-          eq(schema.productVariant.stock, input.expectedStock),
+          eq(schema.productVariant.stock, input.expectedStock ?? -1),
         ),
       )
       .returning({ id: schema.productVariant.id });
