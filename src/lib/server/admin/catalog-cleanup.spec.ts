@@ -81,7 +81,12 @@ describe("catalog authority", () => {
 
   it("accepts product details without a price and leaves variants and gallery untouched", async () => {
     const { db } = await database();
-    const fields = { name: "Updated", description: "Honey", categoryId: "c", expectedVersion: "1" };
+    const fields = {
+      name: "Updated",
+      description: "Honey",
+      categoryId: "c",
+      expectedVersion: "1",
+    };
     expect(productInputSchema.safeParse(fields).success).toBe(true);
     await db.insert(schema.productImage).values({ productId: "p", url: "/gallery.png" });
     const form = new FormData();

@@ -720,7 +720,12 @@ describe("upsertVariant", () => {
     const result = await upsertVariant(
       db,
       productId,
-      variantInput({ id: variantId, name: "500g", stock: 8, expectedStock: 5 }),
+      variantInput({
+        id: variantId,
+        name: "500g",
+        stock: 8,
+        expectedStock: 5,
+      }),
     );
 
     expect(result).toEqual({ ok: true, id: variantId });
@@ -735,7 +740,11 @@ describe("upsertVariant", () => {
     await seedVariant(db, productId, { name: "1kg" });
 
     expect(
-      await upsertVariant(db, productId, variantInput({ id: small, name: "250g", stock: 2, expectedStock: 5 })),
+      await upsertVariant(
+        db,
+        productId,
+        variantInput({ id: small, name: "250g", stock: 2, expectedStock: 5 }),
+      ),
     ).toEqual({ ok: true, id: small });
     expect(await upsertVariant(db, productId, variantInput({ id: small, name: "1kg" }))).toEqual({
       ok: false,
